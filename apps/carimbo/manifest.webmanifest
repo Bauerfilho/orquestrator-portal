@@ -1,0 +1,32 @@
+{
+  "name": "Carimbo",
+  "short_name": "Carimbo",
+  "description": "A mesa de carimbos da casa: cada lugar onde a marca aparece, no papel ou na tela, ganha um link curto e um QR com etiqueta de campanha, e o Carimbo conta quantas leituras, visitas e compras cada um trouxe. Põe o cartaz da feira e o boletim lado a lado, coisa que nenhuma métrica de site faz sozinha.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e6d7bf",
+  "theme_color": "#e6d7bf",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "gerado_por": "laboratorio/publicar.py"
+}

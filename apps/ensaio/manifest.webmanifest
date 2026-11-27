@@ -1,0 +1,32 @@
+{
+  "name": "Ensaio",
+  "short_name": "Ensaio",
+  "description": "As cópias de segurança de tudo o que a casa não pode perder e, sobretudo, os ensaios de restauração: uma vez por mês uma cópia volta num ambiente de teste e é conferida contra o original. Para a empresa pequena que tem backup e nunca tentou voltar de um: o Ensaio separa a cópia só feita da cópia provada e diz, sem enfeite, quanto se perderia e quanto se demoraria num dia ruim.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f1ea",
+  "theme_color": "#f5f1ea",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "gerado_por": "laboratorio/publicar.py"
+}

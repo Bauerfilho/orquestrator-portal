@@ -1,0 +1,32 @@
+{
+  "name": "Encomenda",
+  "short_name": "Encomenda",
+  "description": "Rastreador de pacotes para quem compra em várias lojas: cada compra fica num trilho só, do pedido feito ao fim do prazo de troca. A semana mostra o que chega em que dia e o que está parado; e, quando o pacote é entregue, o Encomenda não o esquece: o trilho se fecha no anel do prazo de troca e na data da garantia daquele item.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ebe1cf",
+  "theme_color": "#ebe1cf",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "gerado_por": "laboratorio/publicar.py"
+}

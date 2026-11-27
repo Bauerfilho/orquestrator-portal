@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mala</title>
+<meta name="description" content="O inventário de quem vive em duas casas: cada objeto que importa tem endereço (a casa da capital, a casa do interior ou a própria mala), e antes de pegar a estrada a Mala compara o que você usa do outro lado com o que já está lá. A lista da bagagem sai sozinha, e a casa que fica se fecha item por item.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mala">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#efe7d8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#16181a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<style>:root[data-tema=claro]{background:#efe7d8}:root[data-tema=escuro]{background:#16181a}</style>
+
+<style id="app-estilo">
+/* ===== Mala =====
+   TESE VISUAL: lona crua de fundo, linha de caneta preta e um único laranja de etiqueta de despacho que só veste o que está
+   em trânsito (a mala); a casa da capital é ardósia fria e a do interior é barro quente, discretas, porque a cor diz onde a
+   coisa mora; títulos e números numa sans condensada de etiqueta, objetos na sans do sistema, e todo objeto é uma etiqueta
+   com furo e canto cortado.
+   TESE DE INTERAÇÃO: o toque responde em 120 ms, a etiqueta atravessa de uma zona para outra em 300 ms com mola sem quique,
+   as folhas sobem em 340 ms e saem em 200; nada se move sozinho, nada se apaga sem desfazer e nenhuma conta é guardada à mão:
+   a bagagem é sempre recalculada a partir de onde as coisas estão. */
+:root{
+  --ml-fonte:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,"Segoe UI",Roboto,sans-serif;
+  --ml-cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --ml-fundo:#efe7d8;--ml-papel:#fbf7ef;--ml-papel2:#f5efe3;--ml-tinta:#211c16;--ml-suave:#5a5044;--ml-leve:#8a7e70;
+  --ml-fio:rgba(33,28,22,.12);--ml-fio2:rgba(33,28,22,.22);
+  --ml-etq:#f2782a;--ml-etq2:#e2681a;--ml-sobre-etq:#211c16;--ml-etq-tx:#a5400a;--ml-etq-bg:#fbe2cf;
+  --ml-faixa:#dcc7a4;--ml-faixa-tx:#4b4134;--ml-costura:rgba(33,28,22,.42);
+  --ml-gyn:#47657f;--ml-gyn-bg:#e2e7e9;--ml-gyn-tx:#3f5d77;
+  --ml-rv:#8a4d1a;--ml-rv-bg:#f2e3cd;--ml-rv-tx:#82481a;
+  --ml-ok:#2f6b3f;--ml-ok-bg:#dcebd9;
+  --ml-vidro:rgba(251,247,239,.95);--ml-veu:rgba(33,28,22,.4);
+  --ml-sombra:0 1px 1px rgba(33,28,22,.05),0 8px 22px -12px rgba(33,28,22,.28);
+  --ml-sombra2:0 2px 6px rgba(33,28,22,.1),0 24px 60px -20px rgba(33,28,22,.45);
+  --ml-mola:cubic-bezier(.2,.8,.2,1);--ml-sai:cubic-bezier(.4,0,1,1);
+  --ml-t1:.12s;--ml-t2:.2s;--ml-t3:.3s;--ml-t4:.34s;
+  color-scheme:light;
+}
+:root[data-tema=escuro]{
+  --ml-fundo:#16181a;--ml-papel:#212427;--ml-papel2:#1c1f21;--ml-tinta:#ede6d9;--ml-suave:#aaa194;--ml-leve:#8b8378;
+  --ml-fio:rgba(237,230,217,.1);--ml-fio2:rgba(237,230,217,.2);
+  --ml-etq:#ff8a3d;--ml-etq2:#ff9c58;--ml-sobre-etq:#1a120b;--ml-etq-tx:#ffa466;--ml-etq-bg:rgba(255,138,61,.15);
+  --ml-faixa:#2a231d;--ml-faixa-tx:#d8c8b1;--ml-costura:rgba(255,138,61,.55);
+  --ml-gyn:#8fb0cc;--ml-gyn-bg:#1a2026;--ml-gyn-tx:#a3c0d8;
+  --ml-rv:#e2a26a;--ml-rv-bg:#241d17;--ml-rv-tx:#e9ae7a;
+  --ml-ok:#7fd093;--ml-ok-bg:rgba(127,208,147,.14);
+  --ml-vidro:rgba(33,36,39,.95);--ml-veu:rgba(0,0,0,.6);
+  --ml-sombra:0 1px 1px rgba(0,0,0,.3),0 10px 26px -12px rgba(0,0,0,.7);
+  --ml-sombra2:0 2px 6px rgba(0,0,0,.45),0 26px 64px -20px rgba(0,0,0,.9);
+  color-scheme:dark;
+}
+html,body{margin:0}
+body{background:var(--ml-fundo)}
+
+/* ===== base: a casca tem a altura da tela; quem rola são as casas e o painel ===== */
+#app{container:app / inline-size;position:relative;height:100vh;height:calc(100dvh - var(--stand-barra,0px));overflow:hidden;
+  background:var(--ml-fundo);color:var(--ml-tinta);font:400 17px/1.35 var(--ml-fonte);-webkit-font-smoothing:antialiased}
+#app *,#app *::before,#app *::after{box-sizing:border-box}
+#app h1,#app h2,#app h3,#app p,#app ul,#app ol{margin:0;padding:0}
+#app ul,#app ol{list-style:none}
+#app button,#app input{font:inherit;color:inherit;letter-spacing:inherit}
+#app button{cursor:pointer;border:0;background:none;padding:0;margin:0;text-align:inherit;-webkit-tap-highlight-color:transparent}
+#app button:disabled{cursor:default}
+#app svg{display:block;flex:none}
+#app :focus-visible{outline:2.5px solid var(--ml-etq-tx);outline-offset:2px}
+#app .ml-num{font-variant-numeric:tabular-nums}
+#app .ml-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .ml-ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .ml-cond{font-family:var(--ml-cond);font-stretch:condensed}
+#app .ml-rot{font:700 12px/1.2 var(--ml-cond);font-stretch:condensed;letter-spacing:.12em;text-transform:uppercase}
+
+#app .ml-casca{position:relative;height:100%;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"topo" "gyn" "faixa" "rv"}
+#app[data-estado="2"] .ml-casca,#app[data-estado="3"] .ml-casca{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"topo" "painel"}
+#app[data-estado="2"] .ml-casa,#app[data-estado="3"] .ml-casa,#app[data-estado="2"] .ml-faixa,#app[data-estado="3"] .ml-faixa{display:none}
+#app[data-estado="1"] .ml-painel{display:none}
+
+/* ===== topo ===== */
+#app .ml-topo{grid-area:topo;position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 8px 8px 16px;
+  background:var(--ml-fundo);border-bottom:1px solid var(--ml-fio)}
+#app .ml-marca{display:flex;align-items:center;gap:8px;margin-right:auto;font:700 25px/1 var(--ml-cond);font-stretch:condensed;letter-spacing:-.01em}
+#app .ml-marca i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px 8px 8px 8px;background:var(--ml-etq);color:var(--ml-sobre-etq);transform:rotate(-8deg)}
+#app .ml-marca .ml-ic{width:19px;height:19px;stroke-width:2.1}
+#app .ml-nav{display:none}
+/* o título grande recolhe na barra quando sai da vista (celular) */
+#app .ml-recolhe{display:none;min-width:0;padding-left:10px;border-left:1.5px solid var(--ml-fio2);font:700 18px/1.1 var(--ml-cond);font-stretch:condensed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:ml-entra var(--ml-t2) var(--ml-mola)}
+#app .ml-topo[data-recolhido] .ml-recolhe{display:block;flex:1 1 0;margin-right:auto}
+#app .ml-topo[data-recolhido] .ml-marca{margin-right:0;gap:0;font-size:0}
+#app .ml-redondo{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--ml-tinta);transition:background-color var(--ml-t1),transform var(--ml-t1)}
+#app .ml-redondo:active{transform:scale(.92)}
+#app .ml-teste{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;font:700 14px/1 var(--ml-cond);font-stretch:condensed;letter-spacing:.06em;text-transform:uppercase;color:var(--ml-etq-tx)}
+#app .ml-teste .ml-ic{width:18px;height:18px}
+#app .ml-teste b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;background:var(--ml-etq);color:var(--ml-sobre-etq);font-weight:700;letter-spacing:0}
+#app .ml-busca{position:relative;display:none;flex:1 1 100%;order:5}
+#app .ml-busca .ml-ic{position:absolute;left:12px;top:50%;margin-top:-9px;width:18px;height:18px;color:var(--ml-suave);pointer-events:none}
+#app .ml-busca input{width:100%;height:44px;padding:0 44px 0 38px;border:1.5px solid var(--ml-fio2);border-radius:12px;background:var(--ml-papel);color:var(--ml-tinta);font-size:16px}
+#app .ml-busca input::placeholder{color:var(--ml-suave)}
+#app .ml-busca input:focus{outline:2.5px solid var(--ml-etq-tx);outline-offset:0;border-color:transparent}
+#app .ml-busca .ml-limpar{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center;color:var(--ml-suave)}
+#app .ml-busca .ml-limpar .ml-ic{position:static;margin:0;width:16px;height:16px;stroke-width:2.4}
+#app .ml-topo[data-busca] .ml-busca{display:block}
+#app .ml-achado{display:none;flex:1 1 100%;order:6;align-items:center;gap:8px;min-height:36px;padding:6px 10px;border-radius:10px;background:var(--ml-etq-bg);font-size:14px;line-height:1.3}
+#app .ml-achado[data-visivel]{display:flex}
+#app .ml-achado .ml-ic{width:18px;height:18px;color:var(--ml-etq-tx)}
+#app .ml-achado b{font-weight:650}
+
+/* ===== as duas casas ===== */
+#app .ml-casa{position:relative;min-height:0;display:flex;flex-direction:column;background:var(--ml-cbg);--ml-cor:var(--ml-ctx)}
+#app .ml-casa[data-casa=gyn]{grid-area:gyn;--ml-cbg:var(--ml-gyn-bg);--ml-ctx:var(--ml-gyn-tx);--ml-cfio:var(--ml-gyn)}
+#app .ml-casa[data-casa=rv]{grid-area:rv;--ml-cbg:var(--ml-rv-bg);--ml-ctx:var(--ml-rv-tx);--ml-cfio:var(--ml-rv)}
+#app .ml-casa-cab{display:flex;align-items:center;gap:10px;padding:10px 6px 6px 16px}
+#app .ml-casa-glifo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1.6px solid var(--ml-cfio);color:var(--ml-ctx);flex:none}
+#app .ml-casa-glifo .ml-ic{width:20px;height:20px}
+#app .ml-casa-nome{flex:1;min-width:0}
+#app .ml-casa-nome b{display:block;font:700 19px/1.05 var(--ml-cond);font-stretch:condensed;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .ml-casa-nome small{display:block;margin-top:2px;color:var(--ml-ctx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .ml-conta{font:700 26px/1 var(--ml-cond);font-stretch:condensed;color:var(--ml-ctx);font-variant-numeric:tabular-nums;min-width:26px;text-align:right}
+#app .ml-casa-mais{color:var(--ml-ctx)}
+#app .ml-casa-rolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 14px}
+#app .ml-casa[data-casa=rv] .ml-casa-rolo{padding-bottom:96px}
+#app .ml-fichas{display:flex;flex-wrap:wrap;gap:8px}
+#app .ml-item-ficha{display:flex;flex:1 1 150px;min-width:0;max-width:100%}
+#app .ml-item-ficha>.ml-ficha{flex:1 1 auto}
+#app .ml-vazio-casa{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;border:1.5px dashed var(--ml-fio2);border-radius:12px;font-size:14px;color:var(--ml-suave);width:100%}
+#app [data-alvo]{box-shadow:inset 0 0 0 2.5px var(--ml-etq)}
+#app .ml-casa[data-alvo]{background:color-mix(in srgb,var(--ml-cbg) 80%,var(--ml-etq))}
+
+/* ===== a etiqueta (ficha de objeto) ===== */
+#app .ml-ficha{position:relative;isolation:isolate;display:flex;align-items:center;gap:6px;flex:1 1 148px;max-width:100%;min-width:0;min-height:50px;
+  padding:7px 10px 7px 27px;border-radius:6px;color:var(--ml-tinta);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  transition:opacity var(--ml-t2),transform var(--ml-t1)}
+#app .ml-ficha:active{transform:scale(.97)}
+#app .ml-forma{position:absolute;inset:0;z-index:-1;background:var(--ml-fio2);
+  clip-path:polygon(11px 0,100% 0,100% 100%,11px 100%,0 calc(100% - 11px),0 11px)}
+#app .ml-forma::before{content:"";position:absolute;inset:1px;background:var(--ml-papel);
+  clip-path:polygon(10.5px 0,100% 0,100% 100%,10.5px 100%,0 calc(100% - 10.5px),0 10.5px)}
+#app .ml-furo{position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--ml-cbg,var(--ml-fundo));box-shadow:0 0 0 1.6px var(--ml-cor,var(--ml-leve))}
+#app .ml-ficha-txt{flex:1;min-width:0;display:block}
+#app .ml-nome{display:block;font-size:15px;font-weight:600;line-height:1.2;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#app .ml-faixa .ml-nome{display:block;white-space:nowrap;text-overflow:ellipsis}
+#app .ml-lugar{margin-top:2px;font-size:13px;line-height:1.2;color:var(--ml-suave);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#app .ml-faixa .ml-lugar{display:block;white-space:nowrap;text-overflow:ellipsis}
+#app .ml-selo{flex:none;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;font:700 12px/1 var(--ml-cond);font-stretch:condensed;letter-spacing:.04em;font-style:normal}
+#app .ml-selo[data-tipo=duas]{border:1.5px solid var(--ml-cor);color:var(--ml-cor)}
+#app .ml-selo[data-tipo=viaja]{background:var(--ml-etq-bg);color:var(--ml-etq-tx);width:24px;height:24px;padding:0}
+#app .ml-selo .ml-ic{width:16px;height:16px;stroke-width:2.2}
+#app .ml-ficha[data-arrastando]{opacity:.3}
+#app .ml-ficha[data-nova]{animation:ml-pousa var(--ml-t4) var(--ml-mola)}
+@keyframes ml-pousa{from{transform:translateY(-8px) rotate(-2deg);opacity:.4}to{transform:none;opacity:1}}
+#app[data-buscando] .ml-ficha:not([data-achado]){opacity:.3}
+#app .ml-ficha[data-achado]{outline:2.5px solid var(--ml-etq-tx);outline-offset:2px;border-radius:8px}
+#app .ml-fantasma{position:absolute;left:0;top:0;z-index:40;pointer-events:none;width:180px;opacity:.96;transform-origin:30% 50%;filter:drop-shadow(0 14px 18px rgba(0,0,0,.28))}
+#app .ml-fantasma .ml-ficha{width:100%;transform:rotate(-4deg)}
+#app .ml-fantasma[hidden]{display:none}
+#app .ml-fantasma[data-de=gyn]{--ml-cor:var(--ml-gyn-tx);--ml-cbg:var(--ml-gyn-bg)}
+#app .ml-fantasma[data-de=rv]{--ml-cor:var(--ml-rv-tx);--ml-cbg:var(--ml-rv-bg)}
+#app .ml-fantasma[data-mala]{--ml-cor:var(--ml-sobre-etq);--ml-cbg:var(--ml-faixa)}
+#app .ml-fantasma[data-mala] .ml-forma{background:var(--ml-etq2)}
+#app .ml-fantasma[data-mala] .ml-forma::before{background:var(--ml-etq)}
+#app .ml-fantasma[data-mala] .ml-lugar{color:var(--ml-sobre-etq)}
+
+/* ===== a mala: faixa costurada entre as casas ===== */
+#app .ml-faixa{grid-area:faixa;position:relative;z-index:2;display:flex;flex-direction:column;gap:6px;min-width:0;padding:9px 0 10px;background:var(--ml-faixa);color:var(--ml-tinta);
+  border-top:2px dashed var(--ml-costura);border-bottom:2px dashed var(--ml-costura);box-shadow:0 0 0 3px var(--ml-faixa)}
+#app .ml-faixa-cab{display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;min-width:0}
+#app .ml-faixa-cab .ml-rot{color:var(--ml-faixa-tx)}
+#app .ml-faixa-cab .ml-conta{color:var(--ml-tinta);font-size:22px;min-width:0}
+#app .ml-faixa-glifo{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ml-etq);color:var(--ml-sobre-etq);flex:none}
+#app .ml-faixa-glifo .ml-ic{width:17px;height:17px;stroke-width:2.1}
+#app .ml-ir{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:12px;font-size:14px;font-weight:650;color:var(--ml-tinta);white-space:nowrap}
+#app .ml-ir b{font:700 16px/1 var(--ml-cond);font-stretch:condensed;padding:3px 7px;border-radius:6px;background:var(--ml-etq);color:var(--ml-sobre-etq)}
+#app .ml-ir .ml-ic{width:15px;height:15px;stroke-width:2.4}
+#app .ml-faixa .ml-fichas{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior:contain;padding:2px 16px 4px;scrollbar-width:none;min-height:56px}
+#app .ml-faixa .ml-fichas::-webkit-scrollbar{display:none}
+#app .ml-faixa .ml-item-ficha{flex:0 0 auto;max-width:210px}
+#app .ml-faixa .ml-ficha{--ml-cbg:var(--ml-faixa);--ml-cor:var(--ml-sobre-etq)}
+#app .ml-faixa .ml-forma{background:var(--ml-etq2)}
+#app .ml-faixa .ml-forma::before{background:var(--ml-etq)}
+#app .ml-faixa .ml-ficha,#app .ml-fantasma[data-mala] .ml-ficha{color:var(--ml-sobre-etq)}
+#app .ml-faixa .ml-ficha .ml-lugar{color:var(--ml-sobre-etq)}
+#app .ml-faixa-vazia{display:flex;align-items:center;min-height:50px;padding:0 14px;margin:0 16px;border:1.5px dashed var(--ml-costura);border-radius:10px;font-size:14px;color:var(--ml-faixa-tx);white-space:nowrap}
+#app .ml-pista{display:flex;align-items:center;gap:7px;padding:0 16px;font-size:13px;line-height:1.3;color:var(--ml-faixa-tx)}
+#app .ml-pista .ml-ic{width:17px;height:17px}
+/* buscando, a dica de arrastar sai: a altura dela volta às casas e a etiqueta achada em Rio Verde cabe acima da doca */
+#app[data-buscando] .ml-pista{display:none}
+#app .ml-faixa[data-alvo]{background:color-mix(in srgb,var(--ml-faixa) 70%,var(--ml-etq))}
+
+/* ===== painel: partida, fechar a casa e (na tela larga) o resumo da mala ===== */
+#app .ml-painel{grid-area:painel;position:relative;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 112px}
+/* na partida o fim da lista tem o respiro da doca e do aviso juntos (96 + 54 + folga): a última linha mexida sobe acima do aviso */
+#app[data-estado="2"] .ml-painel{padding-bottom:160px}
+#app .ml-vista{display:none;max-width:620px;margin:0 auto}
+#app[data-estado="1"] .ml-vista[data-vista=resumo],#app[data-estado="2"] .ml-vista[data-vista=partida],#app[data-estado="3"] .ml-vista[data-vista=fechar]{display:block}
+#app[data-troca] .ml-vista{animation:ml-entra var(--ml-t3) var(--ml-mola)}
+@keyframes ml-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#app .ml-titulo{padding:4px 2px 14px}
+#app .ml-titulo .ml-rot{color:var(--ml-etq-tx)}
+#app .ml-titulo h1{margin-top:4px;font:700 34px/1.02 var(--ml-cond);font-stretch:condensed;letter-spacing:-.015em}
+#app .ml-titulo p{margin-top:6px;font-size:15px;line-height:1.35;color:var(--ml-suave)}
+#app .ml-seg{display:flex;gap:3px;padding:3px;margin:0 0 14px;border-radius:13px;background:var(--ml-fio)}
+#app .ml-seg button{flex:1;min-height:44px;padding:4px 8px;border-radius:10px;font-size:14.5px;font-weight:650;line-height:1.15;color:var(--ml-suave);text-align:center;transition:color var(--ml-t1),background-color var(--ml-t1)}
+#app .ml-seg button small{display:block;font-size:12.5px;font-weight:500}
+#app .ml-seg button[aria-pressed=true]{background:var(--ml-papel);color:var(--ml-tinta);box-shadow:0 1px 2px rgba(33,28,22,.14),0 3px 8px -3px rgba(33,28,22,.2)}
+
+/* a etiqueta grande da partida: código de despacho e o contador */
+#app .ml-despacho{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:end;padding:18px 18px 16px 40px;margin-bottom:20px;color:var(--ml-sobre-etq)}
+#app .ml-despacho .ml-forma{background:var(--ml-etq2);clip-path:polygon(22px 0,100% 0,100% 100%,22px 100%,0 calc(100% - 22px),0 22px)}
+#app .ml-despacho .ml-forma::before{background:var(--ml-etq);clip-path:polygon(21px 0,100% 0,100% 100%,21px 100%,0 calc(100% - 21px),0 21px)}
+#app .ml-despacho .ml-furo{left:15px;width:13px;height:13px;margin-top:-6.5px;background:var(--ml-fundo);box-shadow:0 0 0 2px var(--ml-sobre-etq)}
+#app .ml-rota{font:700 46px/.9 var(--ml-cond);font-stretch:condensed;letter-spacing:-.01em;white-space:nowrap}
+#app .ml-rota span{display:inline-block;margin:0 6px;font-size:28px;vertical-align:6px}
+#app .ml-rota-sub{grid-column:1;font-size:14px;font-weight:600;line-height:1.3}
+#app .ml-contador{grid-row:1/3;grid-column:2;text-align:right}
+#app .ml-contador b{display:block;font:700 64px/.85 var(--ml-cond);font-stretch:condensed;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#app .ml-contador small{display:block;margin-top:4px;font:700 12px/1.1 var(--ml-cond);font-stretch:condensed;letter-spacing:.1em;text-transform:uppercase}
+#app .ml-pontos{grid-column:1/-1;display:flex;gap:3px;margin-top:10px}
+#app .ml-pontos i{flex:1;height:5px;border-radius:3px;background:rgba(26,18,11,.22)}
+#app .ml-pontos i[data-cheio]{background:var(--ml-sobre-etq)}
+
+/* listas em cartão */
+#app .ml-secao{margin-bottom:20px}
+#app .ml-secao-cab{display:flex;align-items:baseline;gap:8px;padding:0 4px 8px;color:var(--ml-suave)}
+#app .ml-secao-cab small{margin-left:auto;font:700 15px/1 var(--ml-cond);font-stretch:condensed;font-variant-numeric:tabular-nums}
+#app .ml-cartao{background:var(--ml-papel);border-radius:18px;box-shadow:var(--ml-sombra);overflow:hidden}
+#app .ml-linha{display:flex;align-items:center;gap:4px;min-height:58px;padding:0 8px 0 0}
+#app .ml-linha+.ml-linha,#app .ml-linha+.ml-motivos,#app .ml-motivos+.ml-linha{border-top:1px solid var(--ml-fio)}
+#app .ml-marcar{display:grid;place-items:center;width:52px;height:56px;flex:none}
+#app .ml-caixa{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;border:1.8px solid var(--ml-leve);transition:background-color var(--ml-t1),border-color var(--ml-t1),transform var(--ml-t1)}
+#app .ml-caixa .ml-ic{width:16px;height:16px;stroke-width:2.8;color:var(--ml-sobre-etq);opacity:0;transform:scale(.6);transition:opacity var(--ml-t1),transform var(--ml-t3) var(--ml-mola)}
+#app .ml-marcar:active .ml-caixa{transform:scale(.88)}
+#app .ml-marcar[aria-pressed=true] .ml-caixa{background:var(--ml-etq);border-color:var(--ml-etq)}
+#app .ml-marcar[aria-pressed=true] .ml-caixa .ml-ic{opacity:1;transform:none}
+#app .ml-linha-txt{flex:1;min-width:0;padding:9px 0}
+#app .ml-linha-txt b{display:block;font-size:16.5px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+#app .ml-linha-txt small{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:13px;line-height:1.3;color:var(--ml-suave)}
+#app .ml-linha-txt small i{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ml-leve)}
+#app .ml-linha-txt small i[data-casa=gyn]{background:var(--ml-gyn)}
+#app .ml-linha-txt small i[data-casa=rv]{background:var(--ml-rv)}
+#app .ml-linha-txt small i[data-casa=mala]{background:var(--ml-etq)}
+#app .ml-linha[data-feito] .ml-linha-txt b{color:var(--ml-suave);text-decoration:line-through;text-decoration-thickness:1.5px}
+#app .ml-linha-sem{padding-left:16px}
+#app .ml-tag{flex:none;display:inline-flex;align-items:center;min-height:26px;padding:0 9px;border-radius:7px;font:700 12.5px/1 var(--ml-cond);font-stretch:condensed;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+#app .ml-tag[data-tipo=la]{background:var(--ml-ok-bg);color:var(--ml-ok)}
+#app .ml-tag[data-tipo=tirar]{background:var(--ml-etq-bg);color:var(--ml-etq-tx)}
+#app .ml-mini{flex:none;min-height:44px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:650;color:var(--ml-etq-tx);white-space:nowrap}
+#app .ml-vazio{display:grid;justify-items:center;gap:6px;padding:26px 20px;text-align:center}
+#app .ml-vazio svg{width:56px;height:56px;color:var(--ml-etq)}
+#app .ml-vazio strong{font:700 22px/1.1 var(--ml-cond);font-stretch:condensed}
+#app .ml-vazio span{font-size:14.5px;color:var(--ml-suave);max-width:32ch}
+
+/* fechar a casa */
+#app .ml-progresso{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+#app .ml-progresso .ml-pontos{flex:1;margin:0}
+#app .ml-progresso .ml-pontos i{height:7px;background:var(--ml-fio2)}
+#app .ml-progresso .ml-pontos i[data-cheio]{background:var(--ml-tinta)}
+#app .ml-progresso .ml-pontos i[data-adiado]{background:var(--ml-etq)}
+#app .ml-progresso b{font:700 17px/1 var(--ml-cond);font-stretch:condensed;white-space:nowrap}
+#app .ml-adiado{display:inline-flex;align-items:center;gap:6px;margin-top:5px;padding:3px 9px;border-radius:7px;background:var(--ml-etq-bg);color:var(--ml-etq-tx);font-size:13px;font-weight:600}
+#app .ml-motivos{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px 14px 16px;animation:ml-entra var(--ml-t3) var(--ml-mola)}
+#app .ml-motivos button{min-height:44px;padding:0 13px;border-radius:999px;border:1.5px solid var(--ml-fio2);font-size:14px;font-weight:600;color:var(--ml-tinta)}
+#app .ml-motivos button:active{transform:scale(.96)}
+#app .ml-chave{display:flex;align-items:center;gap:14px;padding:14px 16px}
+#app .ml-chave-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--ml-etq-bg);color:var(--ml-etq-tx);flex:none}
+#app .ml-chave b{display:block;font-size:16.5px;font-weight:650}
+#app .ml-chave small{display:block;margin-top:2px;font-size:13.5px;line-height:1.3;color:var(--ml-suave)}
+#app .ml-pronto-pe{position:sticky;bottom:-112px;z-index:3;margin:4px -16px -112px;padding:12px 16px 112px;background:linear-gradient(to bottom,transparent,var(--ml-fundo) 18px)}
+#app .ml-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;font-size:16px;font-weight:650;white-space:nowrap;transition:transform var(--ml-t1),background-color var(--ml-t1),opacity var(--ml-t1)}
+#app .ml-btn:active{transform:scale(.97)}
+#app .ml-btn-pri{background:var(--ml-tinta);color:var(--ml-fundo)}
+#app .ml-btn-etq{background:var(--ml-etq);color:var(--ml-sobre-etq)}
+#app .ml-btn-sec{background:var(--ml-fio);color:var(--ml-tinta)}
+#app .ml-btn-largo{width:100%;min-height:54px;border-radius:16px;font-size:17px}
+#app .ml-btn[aria-disabled=true]{background:color-mix(in srgb,var(--ml-tinta) 11%,var(--ml-fundo));color:var(--ml-suave)}
+#app .ml-carimbo{display:inline-block;margin:12px 0 2px 4px;padding:6px 12px;border:3px solid var(--ml-ok);border-radius:8px;color:var(--ml-ok);font:700 19px/1 var(--ml-cond);font-stretch:condensed;letter-spacing:.08em;text-transform:uppercase;text-align:center;transform:rotate(-4deg);animation:ml-carimba var(--ml-t4) var(--ml-mola);background:var(--ml-fundo)}
+#app .ml-carimbo small{display:block;margin-top:3px;font-size:13px;letter-spacing:.04em}
+@keyframes ml-carimba{from{opacity:0;transform:rotate(-4deg) scale(1.4)}to{opacity:1;transform:rotate(-4deg)}}
+#app .ml-dica{display:flex;gap:10px;padding:13px 14px;border-radius:14px;border:1.5px dashed var(--ml-fio2);font-size:14px;line-height:1.4;color:var(--ml-suave)}
+#app .ml-dica .ml-ic{color:var(--ml-etq-tx)}
+#app .ml-dica-txt{flex:1;min-width:0;align-self:center;color:var(--ml-tinta)}
+#app .ml-dica .ml-mini{align-self:center;margin:-8px -8px -8px 0}
+
+/* ===== doca de abas (celular) ===== */
+#app .ml-doca{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding:18px 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none;
+  background:linear-gradient(to bottom,transparent,var(--ml-fade,transparent) 18px)}
+#app[data-estado="2"] .ml-doca,#app[data-estado="3"] .ml-doca{--ml-fade:var(--ml-fundo)}
+#app[data-estado="1"] .ml-doca{--ml-fade:var(--ml-rv-bg)}
+#app .ml-abas{pointer-events:auto;display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--ml-vidro);border:1px solid var(--ml-fio);box-shadow:var(--ml-sombra2);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6)}
+#app .ml-abas button{position:relative;display:grid;justify-items:center;gap:2px;min-width:92px;min-height:50px;padding:6px 12px 5px;border-radius:999px;font-size:12px;font-weight:650;color:var(--ml-suave);transition:color var(--ml-t1),background-color var(--ml-t2)}
+#app .ml-abas button[aria-current=page]{background:var(--ml-tinta);color:var(--ml-fundo)}
+#app .ml-abas em{position:absolute;top:2px;left:calc(50% + 9px);min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:var(--ml-etq);color:var(--ml-sobre-etq);font:750 13px/21px var(--ml-fonte);box-shadow:0 0 0 2px var(--ml-vidro);font-style:normal;text-align:center}
+#app .ml-abas em:empty{display:none}
+
+/* ===== véu, folhas e aviso ===== */
+#app .ml-veu{position:absolute;inset:0;z-index:20;background:var(--ml-veu);opacity:0;pointer-events:none;transition:opacity var(--ml-t2)}
+#app[data-folha] .ml-veu{opacity:1;pointer-events:auto}
+#app .ml-folha{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:92%;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 18px;
+  background:var(--ml-papel);border-radius:26px 26px 0 0;box-shadow:var(--ml-sombra2);transform:translateY(105%);visibility:hidden;transition:transform var(--ml-t2) var(--ml-sai),visibility 0s var(--ml-t2)}
+#app[data-folha=objeto] .ml-folha[data-folha=objeto],#app[data-folha=novo] .ml-folha[data-folha=novo],#app[data-folha=planos] .ml-folha[data-folha=planos]{transform:none;visibility:visible;transition:transform var(--ml-t4) var(--ml-mola),visibility 0s}
+#app .ml-puxador{width:38px;height:5px;margin:0 auto 12px;border-radius:99px;background:var(--ml-fio2)}
+#app .ml-folha-topo{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+#app .ml-folha-topo h2{flex:1;min-width:0;font:700 26px/1.05 var(--ml-cond);font-stretch:condensed;letter-spacing:-.01em}
+#app .ml-folha-topo p{margin-top:4px;font-size:14px;color:var(--ml-suave)}
+#app .ml-fechar{display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;margin:-4px -6px 0 0;border-radius:50%;color:var(--ml-suave)}
+#app .ml-fechar i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ml-fio)}
+#app .ml-fechar .ml-ic{width:15px;height:15px;stroke-width:2.6}
+#app .ml-campo{display:block;margin:0 0 7px 2px;color:var(--ml-suave)}
+#app .ml-destinos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+#app .ml-destinos button{display:grid;justify-items:center;gap:4px;min-height:74px;padding:10px 6px;border-radius:14px;border:1.5px solid var(--ml-fio2);font-size:13.5px;font-weight:650;line-height:1.15;text-align:center}
+#app .ml-destinos button .ml-ic{color:var(--ml-dc,var(--ml-tinta))}
+#app .ml-destinos button[aria-pressed=true]{border-color:var(--ml-tinta);background:var(--ml-papel2);box-shadow:inset 0 0 0 1px var(--ml-tinta)}
+#app .ml-entrada{display:block;width:100%;min-height:50px;margin-bottom:16px;padding:0 14px;border:1.5px solid var(--ml-fio2);border-radius:14px;background:var(--ml-papel2);color:var(--ml-tinta);font-size:17px}
+#app .ml-entrada::placeholder{color:var(--ml-suave)}
+#app .ml-entrada:focus{outline:2.5px solid var(--ml-etq-tx);outline-offset:0;border-color:transparent}
+#app .ml-nota{font-size:14px;line-height:1.4;color:var(--ml-suave);margin:-6px 2px 16px}
+#app .ml-folha-acoes{display:flex;gap:8px;flex-wrap:wrap}
+#app .ml-folha-acoes .ml-btn{flex:1 1 140px}
+#app .ml-perigo{color:#b2321f}
+:root[data-tema=escuro] #app .ml-perigo{color:#ff8f80}
+#app .ml-segundo{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:-4px 0 16px;border-radius:14px;background:var(--ml-etq-bg);font-size:14px;line-height:1.35}
+#app .ml-segundo b{display:block;font-size:15px}
+#app .ml-segundo .ml-btn{flex:none;min-height:44px;padding:0 14px;font-size:14.5px}
+#app .ml-preco{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0 0 4px}
+#app .ml-preco b{font:700 44px/1 var(--ml-cond);font-stretch:condensed;letter-spacing:-.01em;white-space:nowrap}
+#app .ml-preco span{font-size:15px;color:var(--ml-suave)}
+#app .ml-planos{display:grid;gap:8px;margin:14px 0 16px}
+#app .ml-plano{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--ml-fio2);text-align:left}
+#app .ml-plano-bola{width:22px;height:22px;border-radius:50%;border:2px solid var(--ml-leve);flex:none;display:grid;place-items:center}
+#app .ml-plano[aria-checked=true]{border-color:var(--ml-tinta);box-shadow:inset 0 0 0 1px var(--ml-tinta);background:var(--ml-papel2)}
+#app .ml-plano[aria-checked=true] .ml-plano-bola{border-color:var(--ml-etq);background:radial-gradient(circle,var(--ml-etq) 0 5px,transparent 5.5px)}
+#app .ml-plano-txt{flex:1;min-width:0}
+#app .ml-plano-txt b{display:block;font-size:16px;font-weight:650}
+#app .ml-plano-txt small{display:block;margin-top:2px;font-size:13px;color:var(--ml-suave);line-height:1.3}
+#app .ml-plano em{font:700 20px/1 var(--ml-cond);font-stretch:condensed;font-style:normal;white-space:nowrap}
+#app .ml-vantagens{display:grid;gap:11px;margin:0 0 14px}
+#app .ml-vantagens li{display:flex;gap:12px;font-size:15px;line-height:1.35}
+#app .ml-vantagens li .ml-ic{color:var(--ml-etq-tx)}
+#app .ml-vantagens li small{display:block;font-size:13px;color:var(--ml-suave)}
+#app .ml-compra-pe,#app .ml-novo-pe{position:sticky;bottom:-18px;z-index:2;margin:0 -18px -18px;padding:12px 18px 18px;background:var(--ml-papel);border-top:1px solid var(--ml-fio);display:grid;gap:4px}
+#app .ml-miudo{font-size:12.5px;line-height:1.35;color:var(--ml-suave);text-align:center}
+#app .ml-btn-texto{min-height:44px;font-size:15px;font-weight:600;color:var(--ml-etq-tx)}
+#app .ml-aviso{position:absolute;left:14px;right:14px;bottom:96px;z-index:30;display:flex;align-items:center;gap:10px;width:-webkit-fit-content;width:fit-content;margin:0 auto;min-height:48px;padding:5px 6px 5px 18px;border-radius:24px;
+  background:var(--ml-tinta);color:var(--ml-fundo);font-size:15px;line-height:1.3;font-weight:550;box-shadow:var(--ml-sombra2);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity var(--ml-t2),transform var(--ml-t2) var(--ml-sai)}
+#app .ml-aviso[data-visivel]{opacity:1;transform:none;pointer-events:auto;transition:opacity var(--ml-t2),transform var(--ml-t3) var(--ml-mola)}
+#app .ml-aviso[data-topo]{top:12px;bottom:auto;transform:translateY(-14px)}
+#app .ml-aviso[data-topo][data-visivel]{transform:none}
+#app .ml-aviso:has(>button[hidden]){padding-right:18px}
+#app .ml-aviso span{min-width:0;padding:4px 0}
+#app .ml-aviso button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;color:var(--ml-etq);font-weight:700;white-space:nowrap}
+:root[data-tema=claro] #app .ml-aviso button,#app .ml-aviso button{color:#ff9a55}
+:root[data-tema=escuro] #app .ml-aviso button{color:#a5400a}
+#app .ml-aviso button[hidden]{display:none}
+
+@media (hover:hover) and (pointer:fine){
+  #app .ml-redondo:hover,#app .ml-casa-mais:hover,#app .ml-ir:hover,#app .ml-mini:hover,#app .ml-teste:hover{background:var(--ml-fio)}
+  #app .ml-ficha:hover .ml-forma{background:var(--ml-tinta)}
+  #app .ml-faixa .ml-ficha:hover .ml-forma{background:var(--ml-sobre-etq)}
+  #app .ml-btn-pri:hover{opacity:.88}
+  #app .ml-btn-etq:hover{background:var(--ml-etq2)}
+  #app .ml-motivos button:hover,#app .ml-destinos button:hover,#app .ml-plano:hover{border-color:var(--ml-tinta)}
+  #app .ml-abas button:not([aria-current=page]):hover,#app .ml-nav button:not([aria-pressed=true]):hover{color:var(--ml-tinta)}
+  #app .ml-ficha{cursor:grab}
+}
+
+/* ===== iPad: as casas à esquerda, a mala à direita ===== */
+@container app (min-width:700px){
+  #app .ml-casca,#app[data-estado] .ml-casca{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr);
+    grid-template-areas:"topo topo" "gyn painel" "faixa painel" "rv painel"}
+  #app[data-estado] .ml-casa,#app[data-estado] .ml-faixa{display:flex}
+  #app[data-estado] .ml-painel{display:block;border-left:1px solid var(--ml-fio);padding:22px 26px 40px}
+  #app .ml-doca,#app .ml-pista{display:none}
+  #app .ml-casa[data-casa=rv] .ml-casa-rolo{padding-bottom:16px}
+  #app .ml-topo{padding:10px 18px;gap:10px;flex-wrap:wrap}
+  #app .ml-marca{margin-right:6px}
+  #app .ml-nav{display:flex;gap:3px;padding:3px;border-radius:13px;background:var(--ml-fio);margin-right:auto}
+  #app .ml-nav button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border-radius:10px;font-size:14.5px;font-weight:650;color:var(--ml-suave);white-space:nowrap}
+  #app .ml-nav button em{min-width:20px;height:20px;padding:0 5px;border-radius:6px;background:var(--ml-etq);color:var(--ml-sobre-etq);font:700 13px/20px var(--ml-cond);font-stretch:condensed;font-style:normal;text-align:center}
+  #app .ml-nav button em:empty{display:none}
+  #app .ml-nav button[aria-pressed=true]{background:var(--ml-papel);color:var(--ml-tinta);box-shadow:0 1px 2px rgba(33,28,22,.14),0 3px 8px -3px rgba(33,28,22,.2)}
+  #app .ml-busca{display:block;order:0;flex:0 1 240px}
+  #app .ml-topo [data-acao=buscar]{display:none}
+  #app .ml-achado{min-height:40px}
+  #app .ml-folha{left:50%;right:auto;bottom:auto;top:10%;width:min(560px,calc(100% - 48px));max-height:80%;padding:22px 22px 20px;border-radius:24px;
+    transform:translate(-50%,-10px) scale(.98);opacity:0;transition:transform var(--ml-t2) var(--ml-sai),opacity var(--ml-t2),visibility 0s var(--ml-t2)}
+  #app[data-folha=objeto] .ml-folha[data-folha=objeto],#app[data-folha=novo] .ml-folha[data-folha=novo],#app[data-folha=planos] .ml-folha[data-folha=planos]{transform:translate(-50%,0);opacity:1;transition:transform var(--ml-t4) var(--ml-mola),opacity var(--ml-t2),visibility 0s}
+  #app .ml-puxador{display:none}
+  #app .ml-compra-pe,#app .ml-novo-pe{bottom:-20px;margin:0 -22px -20px;padding:12px 22px 20px}
+  #app .ml-aviso{bottom:26px}
+  #app .ml-pronto-pe{bottom:-40px;margin:4px -26px -40px;padding:12px 26px 40px}
+}
+@container app (min-width:700px) and (max-width:899px){
+  #app .ml-busca{display:none}
+  #app .ml-topo [data-acao=buscar]{display:grid}
+  #app .ml-topo[data-busca] .ml-busca{display:block;order:5;flex:1 1 100%}
+}
+/* ===== Mac: casa da capital · a mala · casa do interior ===== */
+@container app (min-width:1100px){
+  #app .ml-casca,#app[data-estado] .ml-casca{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-areas:"topo topo topo" "gyn faixa rv" "gyn painel rv"}
+  #app[data-estado] .ml-painel{border-left:1px solid var(--ml-fio);border-right:1px solid var(--ml-fio);padding:22px 28px 40px}
+  #app .ml-faixa{border-top:0;border-left:1px solid var(--ml-fio);border-right:1px solid var(--ml-fio);box-shadow:none;padding:14px 0 14px}
+  #app .ml-faixa::after{content:"";position:absolute;left:0;right:0;bottom:-2px;border-bottom:2px dashed var(--ml-costura)}
+  #app .ml-faixa{border-bottom:0}
+  #app .ml-faixa .ml-fichas{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;max-height:178px;scrollbar-width:thin;padding:2px 18px 4px}
+  #app .ml-faixa .ml-item-ficha{flex:1 1 150px;max-width:250px}
+  #app .ml-faixa-cab{padding:0 12px 0 18px}
+  #app .ml-casa-cab{padding:16px 10px 10px 20px}
+  #app .ml-casa-rolo{padding:4px 18px 20px}
+  #app .ml-busca{flex-basis:300px}
+}
+@container app (max-width:359px){
+  #app .ml-abas button{min-width:76px;padding:6px 8px 5px}
+  #app .ml-teste span{display:none}
+  #app .ml-rota{font-size:38px}
+  #app .ml-contador b{font-size:54px}
+  #app .ml-casa-glifo{display:none}
+  #app .ml-pista-mais{display:none}
+  #app .ml-rota-sub{font-size:13px}
+  #app .ml-folha .ml-seg{flex-wrap:wrap}
+  #app .ml-folha .ml-seg button{flex:1 1 40%}
+}
+@media (prefers-reduced-motion:reduce){
+  #app *,#app *::before,#app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
+<style>html,body{margin:0}</style>
+<script>document.documentElement.dataset.tema = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";</script>
+<script>matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) { document.documentElement.dataset.tema = e.matches ? "escuro" : "claro"; });</script>
+</head>
+<body>
+<main id="app" data-estado="1">
+  <svg class="ml-so-leitor" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="ml-i-etiqueta" viewBox="0 0 24 24"><path d="M9 3.5h10.5v17H9l-4.5-4.5V8z"/><circle cx="9.2" cy="12" r="1.6"/><path d="M13 9.5h4M13 14.5h3"/></symbol>
+      <symbol id="ml-i-predio" viewBox="0 0 24 24"><path d="M5 20.5V5.5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 15 5.5v15M15 10h3.5a1.5 1.5 0 0 1 1.5 1.5v9M3.5 20.5h17M8 8h4M8 11.5h4M8 15h4"/></symbol>
+      <symbol id="ml-i-casa" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7M6 9.5v11h12v-11"/><path d="M10 20.5v-5.5h4v5.5"/></symbol>
+      <symbol id="ml-i-mala" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12.5" rx="2.5"/><path d="M9 7.5V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2v2.3M8 7.5V20M16 7.5V20"/></symbol>
+      <symbol id="ml-i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></symbol>
+      <symbol id="ml-i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="ml-i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="ml-i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+      <symbol id="ml-i-seta" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="ml-i-chave" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h8.5M17 12v3M20 12v2.5"/></symbol>
+      <symbol id="ml-i-estrada" viewBox="0 0 24 24"><path d="M11 21V3.5M11 5h7l2.5 2.5L18 10h-7M11 12.5H6l-2.5 2.5L6 17.5h5"/></symbol>
+      <symbol id="ml-i-cadeado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2.5"/></symbol>
+      <symbol id="ml-i-duas" viewBox="0 0 24 24"><rect x="3.5" y="6" width="10" height="13" rx="2"/><path d="M10.5 6V5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 20.5 5v11a1.5 1.5 0 0 1-1.5 1.5h-5.5"/></symbol>
+      <symbol id="ml-i-sacola" viewBox="0 0 24 24"><path d="M5 8.5h14l-1 12H6z"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/></symbol>
+      <symbol id="ml-i-lixo" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+      <symbol id="ml-i-selo" viewBox="0 0 24 24"><path d="M12 3l2.4 1.8 3-.2.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3-.2L12 21l-2.4-1.8-3 .2-.9-2.9-2.4-1.8 1-2.8-1-2.8 2.4-1.8.9-2.9 3 .2z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.6"/></symbol>
+      <symbol id="ml-i-pessoas" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14.2a5.5 5.5 0 0 1 3 5.3"/></symbol>
+      <symbol id="ml-i-vaivem" viewBox="0 0 24 24"><path d="M4 8.5h15l-3.5-3.5M20 15.5H5l3.5 3.5"/></symbol>
+      <symbol id="ml-i-mao" viewBox="0 0 24 24"><path d="M8 12.5V5.8a1.5 1.5 0 0 1 3 0V11M11 10.5V4.8a1.5 1.5 0 0 1 3 0v5.7M14 10.5V6.3a1.5 1.5 0 0 1 3 0v7.2c0 4-2.6 7-6.3 7-2.7 0-4.2-1.3-5.6-3.6l-2-3.4a1.5 1.5 0 0 1 2.5-1.6L8 13.5"/></symbol>
+    </defs>
+  </svg>
+  <div class="ml-casca">
+    <header class="ml-topo">
+      <div class="ml-marca"><i><svg class="ml-ic" aria-hidden="true"><use href="#ml-i-etiqueta"/></svg></i>Mala</div>
+      <span class="ml-recolhe" aria-hidden="true"></span>
+      <nav class="ml-nav" aria-label="Seções"></nav>
+      <label class="ml-busca"><span class="ml-so-leitor">Procurar um objeto</span><svg class="ml-ic" aria-hidden="true"><use href="#ml-i-busca"/></svg><input type="text" enterkeyhint="search" placeholder="Cadê o…? carregador, crachá" autocomplete="off"><button type="button" class="ml-limpar" data-acao="limpar-busca" aria-label="Limpar a busca"><svg class="ml-ic" aria-hidden="true"><use href="#ml-i-fechar"/></svg></button></label>
+      <button type="button" class="ml-redondo" data-acao="buscar" aria-label="Procurar um objeto"><svg class="ml-ic" aria-hidden="true"><use href="#ml-i-busca"/></svg></button>
+      <button type="button" class="ml-teste" data-acao="planos" aria-label="Mala Completa: ver os planos (teste, viagem 1 de 2)"><svg class="ml-ic" aria-hidden="true"><use href="#ml-i-selo"/></svg><span>Teste</span><b>1/2</b></button>
+      <p class="ml-achado" role="status" aria-live="polite"></p>
+    </header>
+    <section class="ml-casa" data-casa="gyn" aria-label="Apartamento, Goiânia"></section>
+    <section class="ml-faixa" aria-label="Na mala"></section>
+    <section class="ml-casa" data-casa="rv" aria-label="Casa da mãe, Rio Verde"></section>
+    <section class="ml-painel" aria-label="Partida e fechamento">
+      <div class="ml-vista" data-vista="resumo"></div>
+      <div class="ml-vista" data-vista="partida"></div>
+      <div class="ml-vista" data-vista="fechar"></div>
+    </section>
+    <div class="ml-doca"><nav class="ml-abas" aria-label="Seções"></nav></div>
+    <div class="ml-veu" data-acao="fechar-folha"></div>
+    <section class="ml-folha" data-folha="objeto" role="dialog" aria-modal="true" aria-labelledby="ml-t-objeto">
+      <div class="ml-puxador" aria-hidden="true"></div>
+      <div class="ml-folha-topo"><div><h2 id="ml-t-objeto">Objeto</h2><p class="ml-objeto-sub"></p></div>
+        <button type="button" class="ml-fechar" data-acao="fechar-folha" aria-label="Fechar"><i><svg class="ml-ic" aria-hidden="true"><use href="#ml-i-fechar"/></svg></i></button></div>
+      <div class="ml-objeto-corpo"></div>
+    </section>
+    <section class="ml-folha" data-folha="novo" role="dialog" aria-modal="true" aria-labelledby="ml-t-novo">
+      <div class="ml-puxador" aria-hidden="true"></div>
+      <div class="ml-folha-topo"><div><h2 id="ml-t-novo">Objeto novo</h2><p>Dê um endereço a ele: a casa e o lugar exato.</p></div>
+        <button type="button" class="ml-fechar" data-acao="fechar-folha" aria-label="Fechar"><i><svg class="ml-ic" aria-hidden="true"><use href="#ml-i-fechar"/></svg></i></button></div>
+      <label class="ml-rot ml-campo" for="ml-novo-nome">O que é</label>
+      <input id="ml-novo-nome" class="ml-entrada" type="text" placeholder="Ex.: carregador do relógio" autocomplete="off" enterkeyhint="next">
+      <span class="ml-rot ml-campo" id="ml-r-casa">Onde mora</span>
+      <div class="ml-destinos" role="group" aria-labelledby="ml-r-casa" data-grupo="novo-casa"></div>
+      <label class="ml-rot ml-campo" for="ml-novo-lugar">Lugar exato</label>
+      <input id="ml-novo-lugar" class="ml-entrada" type="text" placeholder="Ex.: gaveta da escrivaninha" autocomplete="off" enterkeyhint="done">
+      <span class="ml-rot ml-campo" id="ml-r-uso">Onde você usa</span>
+      <div class="ml-seg" role="group" aria-labelledby="ml-r-uso" data-grupo="novo-uso"></div>
+      <div class="ml-novo-pe"><button type="button" class="ml-btn ml-btn-pri ml-btn-largo" data-acao="criar">Guardar o objeto</button></div>
+    </section>
+    <section class="ml-folha" data-folha="planos" role="dialog" aria-modal="true" aria-labelledby="ml-t-planos">
+      <div class="ml-puxador" aria-hidden="true"></div>
+      <div class="ml-folha-topo"><div><h2 id="ml-t-planos">Mala Completa</h2><p>Teste grátis: duas viagens com tudo liberado. Esta é a primeira.</p></div>
+        <button type="button" class="ml-fechar" data-acao="fechar-folha" aria-label="Fechar"><i><svg class="ml-ic" aria-hidden="true"><use href="#ml-i-fechar"/></svg></i></button></div>
+      <p class="ml-preco"><b class="ml-preco-valor">R$ 14,90</b><span class="ml-preco-quando">uma vez, para sempre</span></p>
+      <div class="ml-planos" role="radiogroup" aria-label="Escolha o plano">
+        <button type="button" class="ml-plano" role="radio" aria-checked="true" data-acao="plano" data-plano="unico"><span class="ml-plano-bola"></span><span class="ml-plano-txt"><b>Compra única</b><small>Uma pessoa, as duas casas, sem mensalidade</small></span><em>R$ 14,90</em></button>
+        <button type="button" class="ml-plano" role="radio" aria-checked="false" tabindex="-1" data-acao="plano" data-plano="casa"><span class="ml-plano-bola"></span><span class="ml-plano-txt"><b>Casa compartilhada</b><small>Até 4 pessoas veem e movem os objetos</small></span><em>R$ 4,90/mês</em></button>
+      </div>
+      <ul class="ml-vantagens">
+        <li><svg class="ml-ic" aria-hidden="true"><use href="#ml-i-etiqueta"/></svg><span>Objetos sem limite, com lugar exato<small>As duas casas e a mala, sempre em dia.</small></span></li>
+        <li><svg class="ml-ic" aria-hidden="true"><use href="#ml-i-estrada"/></svg><span>A bagagem calculada a cada viagem<small>Ida e volta, pela diferença entre as casas.</small></span></li>
+        <li><svg class="ml-ic" aria-hidden="true"><use href="#ml-i-cadeado"/></svg><span>Fechar a casa sem esquecer nada<small>Gás, janelas, roteador e a chave reserva.</small></span></li>
+      </ul>
+      <div class="ml-compra-pe">
+        <button type="button" class="ml-btn ml-btn-etq ml-btn-largo" data-acao="comprar">Comprar por R$ 14,90</button>
+        <button type="button" class="ml-btn-texto" data-acao="restaurar">Restaurar compra</button>
+        <p class="ml-miudo">Maquete: os valores são hipótese e nada é cobrado aqui.</p>
+      </div>
+    </section>
+    <div class="ml-aviso" role="status" aria-live="polite"><span></span><button type="button" data-acao="desfazer">Desfazer</button></div>
+    <div class="ml-fantasma" hidden aria-hidden="true"></div>
+  </div>
+</main>
+<script id="app-script">
+// Mala: o app sozinho. Tudo é local: os objetos vivem na memória, a bagagem é recalculada a cada mudança e nada sai da página.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var MOLA = "cubic-bezier(.2,.8,.2,1)";
+  var calmo = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // ── ajudantes de DOM: o que vem de dado ou de digitação entra sempre como texto ──
+  function h(tag, attrs, filhos) {
+    var n = document.createElement(tag), k;
+    for (k in attrs || {}) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    [].concat(filhos || []).forEach(function (f) { if (f != null && f !== false) n.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+    return n;
+  }
+  function ic(nome, classe) {
+    var s = document.createElementNS(SVGNS, "svg"), u = document.createElementNS(SVGNS, "use");
+    s.setAttribute("class", "ml-ic" + (classe ? " " + classe : "")); s.setAttribute("aria-hidden", "true");
+    u.setAttribute("href", "#ml-i-" + nome); s.appendChild(u);
+    return s;
+  }
+  function $(sel, raiz) { return (raiz || app).querySelector(sel); }
+  function todos(sel, raiz) { return Array.prototype.slice.call((raiz || app).querySelectorAll(sel)); }
+  function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function semAcento(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function plural(n, um, varios) { return n + " " + (n === 1 ? um : varios); }
+
+  // ── as duas casas, as viagens e os objetos (fictícios) ──
+  var CASAS = {
+    gyn: {nome: "Apartamento", cidade: "Goiânia", cod: "GYN", icone: "predio", artigo: "o apartamento"},
+    rv: {nome: "Casa da mãe", cidade: "Rio Verde", cod: "RVD", icone: "casa", artigo: "a casa da mãe"}
+  };
+  var VIAGENS = {
+    ida: {de: "gyn", para: "rv", quando: "Sexta, 18h", curto: "Sex 18h"},
+    volta: {de: "rv", para: "gyn", quando: "Domingo, 16h", curto: "Dom 16h"}
+  };
+  var USOS = {gyn: "Goiânia", rv: "Rio Verde", ambas: "Nas duas", comigo: "Comigo"};
+  var seq = 0;
+  // casa: "gyn" | "rv" | "mala" | "duas" (um em cada casa). uso: onde a coisa é usada; "comigo" anda com você.
+  function O(nome, casa, lugar, uso, o) {
+    o = o || {};
+    return {id: "o" + (++seq), nome: nome, casa: casa, lugar: lugar, uso: uso, origem: o.origem || null, lugar2: o.lugar2 || "", lugarCasa: o.lugarCasa || null};
+  }
+  var objetos = [
+    O("Carregador do notebook", "gyn", "tomada do escritório", "ambas"),
+    O("Notebook", "gyn", "mochila, no cabideiro", "comigo"),
+    O("Apostila de Geografia", "gyn", "mesa de cabeceira", "rv"),
+    O("Garrafa térmica", "gyn", "armário da cozinha", "ambas"),
+    O("Tênis de corrida", "gyn", "sapateira da entrada", "rv"),
+    O("Livro do clube", "gyn", "criado-mudo", "comigo"),
+    O("Marmitas da mãe", "gyn", "escorredor da pia", "rv"),
+    O("Casaco de frio", "gyn", "cabideiro da entrada", "rv"),
+    O("Uniforme do plantão (1)", "gyn", "guarda-roupa, cabide azul", "gyn"),
+    O("Cabo HDMI", "gyn", "gaveta da estante", "gyn"),
+    O("Mochila da academia", "gyn", "atrás da porta do quarto", "gyn"),
+    O("Chave reserva do apê", "gyn", "com a Dona Célia, 304", "gyn"),
+    O("Ferro de passar", "gyn", "área de serviço", "gyn"),
+    O("Uniforme do plantão (2)", "rv", "cômoda, segunda gaveta", "rv"),
+    O("Crachá do trabalho", "rv", "mesa da sala", "gyn"),
+    O("Dicionário de inglês", "rv", "estante do quarto", "rv"),
+    O("Guarda-chuva", "rv", "atrás da porta da cozinha", "ambas"),
+    O("Pendrive das fotos", "rv", "gaveta da cômoda", "gyn"),
+    O("Doce de leite da mãe", "rv", "despensa, prateleira de cima", "gyn"),
+    O("Lanterna", "rv", "gaveta da cozinha", "rv"),
+    O("Extensão elétrica", "rv", "garagem, na caixa azul", "rv"),
+    O("Dicionário de espanhol", "rv", "estante do quarto", "rv"),
+    O("Fone de ouvido", "mala", "bolso da frente", "comigo", {origem: "gyn", lugarCasa: "gaveta da escrivaninha"}),
+    O("Documento do carro", "mala", "carteira", "comigo", {origem: "gyn", lugarCasa: "pote da entrada"}),
+    O("Óculos de sol", "mala", "estojo, bolso lateral", "comigo", {origem: "gyn", lugarCasa: "aparador da sala"}),
+    O("Controle do portão", "mala", "bolso lateral", "rv", {origem: "gyn", lugarCasa: "chaveiro da entrada"}),
+    O("Carregador do celular", "duas", "tomada do quarto", "ambas", {lugar2: "tomada da cozinha"}),
+    O("Escova de dentes", "duas", "banheiro", "ambas", {lugar2: "banheiro do corredor"}),
+    O("Chinelo", "duas", "ao lado da cama", "ambas", {lugar2: "varanda"}),
+    O("Toalha de banho", "duas", "armário do banheiro", "ambas", {lugar2: "varal da área"})
+  ];
+  var RITUAL = {
+    gyn: [
+      {id: "gas", t: "Registro do gás fechado", d: "atrás do fogão"},
+      {id: "janelas", t: "Janelas trancadas", d: "sala, quarto e área"},
+      {id: "lixo", t: "Lixo descido", d: "lixeira do térreo"},
+      {id: "geladeira", t: "Geladeira sem nada que estrague", d: "leite e verdura vão na bolsa térmica"},
+      {id: "roteador", t: "Roteador fora da tomada", d: "rack da sala"},
+      {id: "torneiras", t: "Torneiras e chuveiro fechados", d: "cozinha, banheiro e área"},
+      {id: "luzes", t: "Luzes apagadas", d: "a da varanda fica acesa"}
+    ],
+    rv: [
+      {id: "portao", t: "Portão com cadeado", d: "a mãe confere depois"},
+      {id: "janelas", t: "Janelas do quarto fechadas", d: "a de vidro trava por dentro"},
+      {id: "cama", t: "Roupa de cama no cesto", d: "lavanderia dos fundos"},
+      {id: "tomadas", t: "Carregadores fora da tomada", d: "quarto e cozinha"},
+      {id: "mae", t: "Avisar a mãe da saída", d: "ela tranca a porta da cozinha"}
+    ]
+  };
+  var CHAVE = {
+    gyn: {quem: "Dona Célia, apto 304", nota: "Vizinha de porta. Sabe que você volta domingo à noite."},
+    rv: {quem: "Com a mãe", nota: "A cópia fica no chaveiro ao lado da geladeira."}
+  };
+  var MOTIVOS = ["Alguém fica em casa", "Faço na saída", "Não precisa desta vez"];
+  // estado do ritual por casa: aberto, feito ou adiado (com motivo)
+  var fecho = {gyn: {}, rv: {}};
+  ["gas", "janelas"].forEach(function (k) { fecho.gyn[k] = {estado: "feito"}; });
+  var fechada = {gyn: null, rv: null};
+
+  // ── estado da interface ──
+  var ui = {vista: 1, viagem: "ida", busca: "", adiando: null, ultimaFolha: null, objeto: null, novo: {casa: "gyn", uso: "gyn"},
+    plano: "unico", desfazer: null, relogioAviso: 0, arrasto: null, engoleClique: false, pista: true, focoAviso: null};
+  function porId(id) { for (var i = 0; i < objetos.length; i++) if (objetos[i].id === id) return objetos[i]; return null; }
+  function largo() { return app.clientWidth >= 700; }
+
+  // ── a conta da bagagem: sempre calculada a partir de onde as coisas estão ──
+  function usaEm(o, casa) { return o.uso === casa || o.uso === "ambas" || o.uso === "comigo"; }
+  // a volta de domingo parte do mundo depois da ida de sexta: o que vai na mala e o que a ida manda levar já está em Rio Verde
+  function posicao(o, qual) {
+    var ida = VIAGENS.ida;
+    if (qual !== "volta" || o.casa === "duas") return o.casa;
+    if (o.casa === "mala" || (o.casa === ida.de && usaEm(o, ida.para))) return ida.para;
+    return o.casa;
+  }
+  function bagagem(qual) {
+    qual = qual || ui.viagem;
+    var v = VIAGENS[qual], levar = [], la = [], fica = [];
+    objetos.forEach(function (o) {
+      if (o.casa === "duas") { if (usaEm(o, v.para)) la.push(o); return; }
+      var p = posicao(o, qual);
+      if (usaEm(o, v.para)) {
+        if (p === v.para) la.push(o); else levar.push(o);
+      } else if (p === v.de || o.casa === "mala") fica.push(o);
+    });
+    var naMala = levar.filter(function (o) { return o.casa === "mala"; }).length;
+    return {v: v, levar: levar, la: la, fica: fica, naMala: naMala, faltam: levar.length - naMala};
+  }
+  function ritual(casa) {
+    var itens = RITUAL[casa], feitos = 0, adiados = 0;
+    itens.forEach(function (r) { var e = fecho[casa][r.id]; if (e && e.estado === "feito") feitos++; else if (e && e.estado === "adiado") adiados++; });
+    return {itens: itens, feitos: feitos, adiados: adiados, faltam: itens.length - feitos - adiados, total: itens.length};
+  }
+  function naCasa(casa) { return objetos.filter(function (o) { return o.casa === casa || o.casa === "duas"; }); }
+  function lugarDe(o, casa) { return o.casa === "duas" && casa === "rv" ? o.lugar2 : o.lugar; }
+  function ondeEsta(o) {
+    if (o.casa === "mala") return "Na mala · " + o.lugar;
+    if (o.casa === "duas") return "Um em cada casa · " + o.lugar + " e " + o.lugar2;
+    return CASAS[o.casa].nome + ", " + CASAS[o.casa].cidade + " · " + o.lugar;
+  }
+  function casaCurta(c) { return c === "mala" ? "Mala" : CASAS[c].cidade; }
+  // "cadê o carregador?" vira ["carregador"]: sem pergunta, sem artigo, sem pontuação; casa quando todas as palavras aparecem
+  var PALAVRAS_VAZIAS = ["cade", "onde", "esta", "estao", "ta", "fica", "ficou", "deixei", "foi", "o", "a", "os", "as", "um", "uma",
+    "meu", "minha", "meus", "minhas", "do", "da", "dos", "das", "de", "e", "que"];
+  function palavrasDaBusca(s) {
+    return semAcento(s).replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(function (p) { return p && PALAVRAS_VAZIAS.indexOf(p) < 0; });
+  }
+  function achados() {
+    if (!ui.busca) return [];
+    var ps = palavrasDaBusca(ui.busca);
+    if (!ps.length) return [];
+    return objetos.filter(function (o) {
+      var t = semAcento(o.nome + " " + o.lugar + " " + o.lugar2);
+      return ps.every(function (p) { return t.indexOf(p) >= 0; });
+    });
+  }
+  // na maquete o carimbo conversa com a partida (sexta 18h, domingo 16h), não com o relógio de quem abre
+  function horaAgora() { return ui.viagem === "ida" ? "17:46" : "15:42"; }
+
+  // ── peças ──
+  function ficha(o, zona) {
+    var lugar = o.casa === "mala" ? o.lugar : lugarDe(o, zona);
+    var viaja = o.uso === "ambas" && o.casa !== "duas";
+    var achou = !!ui.busca && achados().indexOf(o) >= 0;
+    var rotulo = o.nome + ", " + lugar + (o.casa === "duas" ? ", um em cada casa" : "") + (viaja ? ", viaja toda vez" : "") + ". Abrir para mover";
+    return h("button", {type: "button", "class": "ml-ficha", "data-id": o.id, "data-acao": "objeto", "data-zona": zona, "data-arrastavel": o.casa !== "duas",
+      "data-achado": achou, "data-nova": o.nova, "aria-label": rotulo}, [
+      h("span", {"class": "ml-forma", "aria-hidden": "true"}), h("span", {"class": "ml-furo", "aria-hidden": "true"}),
+      h("span", {"class": "ml-ficha-txt"}, [h("b", {"class": "ml-nome", text: o.nome}), h("small", {"class": "ml-lugar", text: lugar})]),
+      o.casa === "duas" ? h("i", {"class": "ml-selo", "data-tipo": "duas", "aria-hidden": "true", text: "2"}) : null,
+      viaja ? h("i", {"class": "ml-selo", "data-tipo": "viaja", "aria-hidden": "true"}, ic("vaivem")) : null
+    ]);
+  }
+  function zonaCasa(casa) {
+    var sec = $('.ml-casa[data-casa="' + casa + '"]'), rolo = $(".ml-casa-rolo", sec), topo = rolo ? rolo.scrollTop : 0;
+    var lista = naCasa(casa), c = CASAS[casa], v = VIAGENS[ui.viagem];
+    var onde = v.de === casa ? "você está aqui" : "destino · " + v.curto.toLowerCase();
+    limpar(sec);
+    sec.appendChild(h("header", {"class": "ml-casa-cab"}, [
+      h("span", {"class": "ml-casa-glifo"}, ic(c.icone)),
+      h("span", {"class": "ml-casa-nome"}, [h("b", {text: c.nome}), h("small", {"class": "ml-rot", text: c.cidade + " · " + onde})]),
+      h("span", {"class": "ml-conta", "aria-label": plural(lista.length, "objeto", "objetos"), text: String(lista.length)}),
+      h("button", {type: "button", "class": "ml-redondo ml-casa-mais", "data-acao": "novo", "data-casa": casa, "aria-label": "Objeto novo em " + c.nome + ", " + c.cidade}, ic("mais"))
+    ]));
+    var novoRolo = h("div", {"class": "ml-casa-rolo"});
+    if (lista.length) novoRolo.appendChild(h("ul", {"class": "ml-fichas", "aria-label": "Objetos em " + c.cidade}, lista.map(function (o) { return h("li", {"class": "ml-item-ficha"}, ficha(o, casa)); })));
+    else novoRolo.appendChild(h("p", {"class": "ml-vazio-casa"}, [ic("etiqueta"), "Nada mora aqui ainda. Arraste uma etiqueta ou crie um objeto."]));
+    sec.appendChild(novoRolo);
+    novoRolo.scrollTop = topo;
+  }
+  function zonaMala() {
+    var sec = $(".ml-faixa"), velha = $(".ml-fichas", sec), esq = velha ? velha.scrollLeft : 0;
+    var lista = objetos.filter(function (o) { return o.casa === "mala"; }), b = bagagem();
+    limpar(sec);
+    sec.appendChild(h("header", {"class": "ml-faixa-cab"}, [
+      h("span", {"class": "ml-faixa-glifo"}, ic("mala")), h("span", {"class": "ml-rot", text: "Na mala"}),
+      h("b", {"class": "ml-conta", "aria-label": plural(lista.length, "objeto", "objetos"), text: String(lista.length)}),
+      h("button", {type: "button", "class": "ml-ir", "data-acao": "vista", "data-n": "2", "aria-label": "Abrir a partida de " + b.v.quando + ": " + (b.faltam ? plural(b.faltam, "objeto falta", "objetos faltam") : "tudo na mala")},
+        [b.v.curto, h("b", {text: b.faltam ? "faltam " + b.faltam : "pronta"}), ic("seta")])
+    ]));
+    if (lista.length) {
+      var ul = h("ul", {"class": "ml-fichas", "aria-label": "Objetos na mala"}, lista.map(function (o) { return h("li", {"class": "ml-item-ficha"}, ficha(o, "mala")); }));
+      sec.appendChild(ul); ul.scrollLeft = esq;
+    } else sec.appendChild(h("p", {"class": "ml-faixa-vazia", text: "Mala vazia. Arraste para cá o que vai."}));
+    // a pista do gesto central, no celular, até o primeiro arrasto
+    if (ui.pista) sec.appendChild(h("p", {"class": "ml-pista"}, [ic("mao"), h("span", null, ["Segure e arraste a etiqueta", h("span", {"class": "ml-pista-mais", text: ": a bagagem se calcula sozinha"}), "."])]));
+  }
+  function despacho(b) {
+    var pontos = h("span", {"class": "ml-pontos", "aria-hidden": "true"});
+    b.levar.forEach(function (o, i) { pontos.appendChild(h("i", {"data-cheio": i < b.naMala})); });
+    return h("div", {"class": "ml-despacho", role: "group", "aria-label": "Etiqueta da partida: de " + CASAS[b.v.de].cidade + " para " + CASAS[b.v.para].cidade + ", " + (b.faltam ? plural(b.faltam, "objeto falta", "objetos faltam") + " para a mala" : "tudo na mala")}, [
+      h("span", {"class": "ml-forma", "aria-hidden": "true"}), h("span", {"class": "ml-furo", "aria-hidden": "true"}),
+      h("span", {"class": "ml-rota ml-num", "aria-hidden": "true"}, [CASAS[b.v.de].cod, h("span", {text: "→"}), CASAS[b.v.para].cod]),
+      h("span", {"class": "ml-rota-sub", text: b.v.quando + " · " + b.levar.length + " na conta"}),
+      h("span", {"class": "ml-contador", "aria-hidden": "true"}, [h("b", {"class": "ml-num", text: String(b.faltam)}), h("small", {text: b.faltam ? (b.faltam === 1 ? "falta" : "faltam") : "pronta"})]),
+      pontos
+    ]);
+  }
+  function secao(titulo, n, corpo) {
+    return h("section", {"class": "ml-secao"}, [h("h2", {"class": "ml-secao-cab ml-rot"}, [titulo, h("small", {text: String(n)})]), corpo]);
+  }
+  function origemTxt(o, casa) {
+    var p = posicao(o, ui.viagem);
+    if (o.casa !== "duas" && o.casa !== "mala" && p !== o.casa) return [h("i", {"data-casa": p}), casaCurta(p) + " · vai na sexta"];
+    var c = o.casa === "duas" ? casa : o.casa;
+    return [h("i", {"data-casa": c}), (o.casa === "duas" ? "Um em cada casa" : casaCurta(c)) + " · " + (o.casa === "duas" ? lugarDe(o, casa) : o.lugar)];
+  }
+  function titulo(rot, grande, sub) {
+    return h("header", {"class": "ml-titulo"}, [h("p", {"class": "ml-rot", text: rot}), h("h1", {text: grande}), sub ? h("p", {text: sub}) : null]);
+  }
+  function vazio(cabeca, texto) {
+    var s = document.createElementNS(SVGNS, "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+    var u = document.createElementNS(SVGNS, "use"); u.setAttribute("href", "#ml-i-etiqueta"); s.appendChild(u);
+    s.setAttribute("class", "ml-ic");
+    return h("div", {"class": "ml-cartao ml-vazio"}, [s, h("strong", {text: cabeca}), h("span", {text: texto})]);
+  }
+
+  // ── vistas do painel ──
+  function vistaPartida() {
+    var v = limpar($('.ml-vista[data-vista="partida"]')), b = bagagem(), para = CASAS[b.v.para];
+    v.appendChild(titulo(ui.viagem === "ida" ? "Próxima partida · ida" : "Próxima partida · volta", b.v.quando + ", para " + para.cidade,
+      ui.viagem === "ida" ? "Só entra na conta o que você usa lá e ainda não está lá." : "Conta feita depois da ida: o que vai na sexta já está em Rio Verde."));
+    v.appendChild(h("div", {"class": "ml-seg", role: "group", "aria-label": "Qual viagem"}, ["ida", "volta"].map(function (k) {
+      var x = VIAGENS[k];
+      return h("button", {type: "button", "data-acao": "viagem", "data-viagem": k, "aria-pressed": String(ui.viagem === k)}, [k === "ida" ? "Ida" : "Volta", h("small", {text: x.curto.toLowerCase() + " · " + CASAS[x.para].cidade})]);
+    })));
+    v.appendChild(despacho(b));
+    // mala pronta: o próximo passo aparece logo abaixo da etiqueta, onde o olho está
+    if (b.levar.length && !b.faltam) v.appendChild(h("div", {"class": "ml-secao"}, h("button", {type: "button", "class": "ml-btn ml-btn-pri ml-btn-largo", "data-acao": "vista", "data-n": "3"}, [ic("cadeado"), "Agora, fechar " + CASAS[b.v.de].artigo])));
+    var ordem = b.levar.slice().sort(function (a, c) { return (a.casa === "mala") - (c.casa === "mala"); });
+    v.appendChild(secao("Levar", b.levar.length, ordem.length ? h("ul", {"class": "ml-cartao"}, ordem.map(function (o) {
+      var dentro = o.casa === "mala";
+      return h("li", {"class": "ml-linha", "data-id": o.id, "data-feito": dentro}, [
+        h("button", {type: "button", "class": "ml-marcar", "data-acao": "marcar", "aria-pressed": String(dentro), "aria-label": (dentro ? "Tirar da mala: " : "Pôr na mala: ") + o.nome},
+          h("span", {"class": "ml-caixa"}, ic("check"))),
+        h("span", {"class": "ml-linha-txt"}, [h("b", {text: o.nome}), h("small", null, origemTxt(o))])
+      ]);
+    })) : vazio("Nada a levar", "Tudo o que você usa em " + para.cidade + " já está lá.")));
+    v.appendChild(secao("Já está lá", b.la.length, h("ul", {"class": "ml-cartao"}, b.la.map(function (o) {
+      return h("li", {"class": "ml-linha ml-linha-sem", "data-id": o.id}, [h("span", {"class": "ml-linha-txt"}, [h("b", {text: o.nome}), h("small", null, origemTxt(o, b.v.para))]),
+        h("span", {"class": "ml-tag", "data-tipo": "la", text: "lá"})]);
+    }))));
+    v.appendChild(secao("Fica aqui", b.fica.length, b.fica.length ? h("ul", {"class": "ml-cartao"}, b.fica.map(function (o) {
+      return h("li", {"class": "ml-linha ml-linha-sem", "data-id": o.id}, [h("span", {"class": "ml-linha-txt"}, [h("b", {text: o.nome}), h("small", null, origemTxt(o))]),
+        o.casa === "mala" ? h("button", {type: "button", "class": "ml-mini", "data-acao": "tirar", "aria-label": "Tirar da mala: " + o.nome, text: "Tirar da mala"}) : null]);
+    })) : vazio("Nada fica para trás", "Tudo daqui vai com você.")));
+  }
+  function vistaFechar() {
+    var v = limpar($('.ml-vista[data-vista="fechar"]')), viagem = VIAGENS[ui.viagem], casa = viagem.de, r = ritual(casa), c = CASAS[casa];
+    var cab = titulo("Antes de sair · " + viagem.quando.toLowerCase(), "Fechar " + c.artigo, "Marque o que já fez. O que não der agora, adie com um motivo.");
+    cab.style.position = "relative";
+    if (fechada[casa]) cab.appendChild(h("p", {"class": "ml-carimbo", role: "img", "aria-label": "Casa fechada às " + fechada[casa]}, ["Casa fechada", h("small", {text: fechada[casa]})]));
+    v.appendChild(cab);
+    var pontos = h("span", {"class": "ml-pontos", "aria-hidden": "true"});
+    r.itens.forEach(function (x) { var e = fecho[casa][x.id]; pontos.appendChild(h("i", {"data-cheio": e && e.estado === "feito", "data-adiado": e && e.estado === "adiado"})); });
+    v.appendChild(h("div", {"class": "ml-progresso"}, [pontos, h("b", {"class": "ml-num", text: (r.feitos + r.adiados) + " de " + r.total + " decididos"})]));
+    var ul = h("ul", {"class": "ml-cartao"});
+    r.itens.forEach(function (x) {
+      var e = fecho[casa][x.id] || {estado: "aberto"}, feito = e.estado === "feito", adiado = e.estado === "adiado";
+      ul.appendChild(h("li", {"class": "ml-linha", "data-id": x.id, "data-feito": feito}, [
+        h("button", {type: "button", "class": "ml-marcar", "data-acao": "ritual", "aria-pressed": String(feito), "aria-label": (feito ? "Desmarcar: " : "Feito: ") + x.t}, h("span", {"class": "ml-caixa"}, ic("check"))),
+        h("span", {"class": "ml-linha-txt"}, [h("b", {text: x.t}), adiado ? h("span", {"class": "ml-adiado", text: "Adiado: " + e.motivo}) : h("small", {text: x.d})]),
+        feito ? null : adiado ? h("button", {type: "button", "class": "ml-mini", "data-acao": "retomar", "aria-label": "Retomar: " + x.t, text: "Retomar"})
+          : h("button", {type: "button", "class": "ml-mini", "data-acao": "adiar", "aria-expanded": String(ui.adiando === x.id), "aria-label": "Adiar: " + x.t, text: "Adiar"})
+      ]));
+      if (ui.adiando === x.id && !feito && !adiado) {
+        ul.appendChild(h("li", {"class": "ml-motivos", "data-id": x.id, role: "group", "aria-label": "Por que adiar"}, MOTIVOS.map(function (m) {
+          return h("button", {type: "button", "data-acao": "motivo", "data-motivo": m, text: m});
+        })));
+      }
+    });
+    v.appendChild(secao("A casa", r.total, ul));
+    var k = CHAVE[casa];
+    v.appendChild(secao("Chave reserva", 1, h("div", {"class": "ml-cartao ml-chave"}, [h("span", {"class": "ml-chave-ic"}, ic("chave")), h("span", null, [h("b", {text: k.quem}), h("small", {text: k.nota})])])));
+    var bg = bagagem();
+    if (bg.faltam && !fechada[casa]) v.appendChild(h("div", {"class": "ml-secao"}, h("div", {"class": "ml-dica"}, [ic("mala"),
+      h("span", {"class": "ml-dica-txt"}, "A bagagem ainda não está pronta: " + (bg.faltam === 1 ? "falta 1 objeto" : "faltam " + bg.faltam + " objetos") + " para " + CASAS[viagem.para].cidade + "."),
+      h("button", {type: "button", "class": "ml-mini", "data-acao": "vista", "data-n": "2", text: "Ver a partida"})])));
+    var rotulo = fechada[casa] ? "Reabrir a lista" : r.faltam ? (r.faltam === 1 ? "Falta 1 item para liberar" : "Faltam " + r.faltam + " itens para liberar") : "Pronto, pode ir";
+    v.appendChild(h("div", {"class": "ml-pronto-pe"}, h("button", {type: "button", "class": "ml-btn ml-btn-largo " + (fechada[casa] ? "ml-btn-sec" : "ml-btn-etq"),
+      "data-acao": fechada[casa] ? "reabrir" : "pronto", "aria-disabled": String(!fechada[casa] && r.faltam > 0)}, [ic(fechada[casa] ? "cadeado" : "estrada"), rotulo])));
+  }
+  function vistaResumo() {
+    var v = limpar($('.ml-vista[data-vista="resumo"]')), b = bagagem(), r = ritual(b.v.de);
+    v.appendChild(titulo("Próxima partida", b.v.quando + ", para " + CASAS[b.v.para].cidade, "Arraste as etiquetas entre as casas e a mala: a bagagem se refaz sozinha."));
+    v.appendChild(despacho(b));
+    v.appendChild(h("div", {"class": "ml-secao"}, h("button", {type: "button", "class": "ml-btn ml-btn-pri ml-btn-largo", "data-acao": "vista", "data-n": "2"}, [ic("estrada"), b.faltam ? "Abrir a partida · faltam " + b.faltam : "Abrir a partida · tudo na mala"])));
+    var viajam = objetos.filter(function (o) { return o.uso === "ambas" && o.casa !== "duas"; });
+    v.appendChild(secao("Vão e voltam toda vez", viajam.length, viajam.length ? h("ul", {"class": "ml-cartao"}, viajam.map(function (o) {
+      return h("li", {"class": "ml-linha ml-linha-sem", "data-id": o.id}, [h("span", {"class": "ml-linha-txt"}, [h("b", {text: o.nome}), h("small", {text: "Usado nas duas casas · um segundo fica de vez"})]),
+        h("button", {type: "button", "class": "ml-mini", "data-acao": "objeto", "aria-label": "Abrir " + o.nome + " para comprar o segundo", text: "Ter dois"})]);
+    })) : vazio("Nada vai e volta", "Tudo o que você usa nas duas casas já tem um em cada.")));
+    v.appendChild(secao("Fechar " + CASAS[b.v.de].artigo, r.total, h("ul", {"class": "ml-cartao"}, h("li", {"class": "ml-linha ml-linha-sem"}, [
+      h("span", {"class": "ml-linha-txt"}, [h("b", {text: fechada[b.v.de] ? "Casa fechada às " + fechada[b.v.de] : (r.feitos + r.adiados) + " de " + r.total + " decididos"}), h("small", {text: "Chave reserva: " + CHAVE[b.v.de].quem})]),
+      h("button", {type: "button", "class": "ml-mini", "data-acao": "vista", "data-n": "3", text: "Abrir"})]))));
+    v.appendChild(h("p", {"class": "ml-dica"}, [ic("mao"), "Toque numa etiqueta para escolher o destino, ou segure e arraste para a mala ou para a outra casa."]));
+  }
+  var SECOES = [[1, "Casas", "casa"], [2, "Partida", "estrada"], [3, "Fechar", "cadeado"]];
+  function navegacao() {
+    var b = bagagem(), r = ritual(b.v.de), nav = limpar($(".ml-nav")), abas = limpar($(".ml-abas"));
+    var conta = {1: "", 2: b.faltam ? String(b.faltam) : "", 3: fechada[b.v.de] || !r.faltam ? "" : String(r.faltam)};
+    SECOES.forEach(function (s) {
+      var extra = conta[s[0]] ? " (" + conta[s[0]] + (s[0] === 2 ? " para levar)" : " a decidir)") : "";
+      nav.appendChild(h("button", {type: "button", "data-acao": "vista", "data-n": String(s[0]), "aria-pressed": String(ui.vista === s[0]), "aria-label": (s[0] === 3 ? "Fechar a casa" : s[1]) + extra},
+        [s[0] === 3 ? "Fechar a casa" : s[1], h("em", {text: conta[s[0]]})]));
+      abas.appendChild(h("button", {type: "button", "data-acao": "vista", "data-n": String(s[0]), "aria-current": ui.vista === s[0] ? "page" : null, "aria-label": s[1] + extra},
+        [ic(s[2]), s[1], h("em", {"aria-hidden": "true", text: conta[s[0]]})]));
+    });
+  }
+  function linhaAchado() {
+    var p = limpar($(".ml-achado")), lista = achados();
+    app.toggleAttribute("data-buscando", !!ui.busca);
+    p.toggleAttribute("data-visivel", !!ui.busca);
+    if (!ui.busca) return;
+    p.appendChild(ic(lista.length ? "etiqueta" : "busca"));
+    if (lista.length === 1) p.appendChild(h("span", null, [h("b", {text: lista[0].nome + ": "}), ondeEsta(lista[0])]));
+    else if (lista.length) {
+      // resumo numa linha: quantos e onde ("2 achados · Goiânia e nas duas"); cada etiqueta achada se acende na sua casa
+      var onde = [];
+      lista.forEach(function (o) { var c = o.casa === "duas" ? "nas duas" : o.casa === "mala" ? "na mala" : CASAS[o.casa].cidade; if (onde.indexOf(c) < 0) onde.push(c); });
+      p.appendChild(h("span", null, [h("b", {text: plural(lista.length, "achado", "achados")}), " · " + onde.join(onde.length > 2 ? ", " : " e ").replace(/, ([^,]*)$/, " e $1")]));
+    }
+    else p.appendChild(h("span", {text: "Nada com “" + ui.busca + "”. Se é coisa nova, crie o objeto pelo + de uma casa."}));
+  }
+  // a chave data-foco: o que identifica um controle entre dois redesenhos (ação, atributos e o objeto dono)
+  function chaveDe(foco) {
+    if (!foco || foco === document.body || !app.contains(foco) || !foco.getAttribute || foco.closest(".ml-aviso")) return null;
+    var dono = foco.closest("[data-id]");
+    var chave = ["data-acao", "data-n", "data-viagem", "data-casa", "data-motivo"].map(function (a) { return foco.getAttribute(a); });
+    chave.push(dono ? dono.getAttribute("data-id") : null);
+    return chave[0] ? chave : null;
+  }
+  function focarChave(chave) {
+    if (!chave) return false;
+    var igual = todos('[data-acao="' + chave[0] + '"]').filter(function (n) {
+      var d = n.closest("[data-id]");
+      return n.getClientRects().length && n.getAttribute("data-n") === chave[1] && n.getAttribute("data-viagem") === chave[2] && n.getAttribute("data-casa") === chave[3]
+        && n.getAttribute("data-motivo") === chave[4] && (d ? d.getAttribute("data-id") : null) === chave[5];
+    })[0];
+    if (igual) igual.focus({preventScroll: true});
+    return !!igual;
+  }
+  function desenhar() {
+    var chave = chaveDe(document.activeElement), painel = $(".ml-painel"), topoPainel = painel.scrollTop;
+    zonaCasa("gyn"); zonaCasa("rv"); zonaMala();
+    vistaResumo(); vistaPartida(); vistaFechar(); navegacao(); linhaAchado();
+    painel.scrollTop = topoPainel;
+    objetos.forEach(function (o) { o.nova = false; });
+    if (!app.hasAttribute("data-folha")) focarChave(chave);
+    recolherTitulo();
+  }
+  // no celular, quando o título grande da partida ou do fechamento sai da vista, uma versão curta mora na barra de cima
+  function recolherTitulo() {
+    var painel = $(".ml-painel"), topo = $(".ml-topo"), nome = ui.vista === 2 ? "partida" : ui.vista === 3 ? "fechar" : null;
+    var h1 = nome ? $('.ml-vista[data-vista="' + nome + '"] .ml-titulo h1') : null, sim = false;
+    if (h1 && !largo() && h1.getClientRects().length) sim = h1.getBoundingClientRect().bottom < painel.getBoundingClientRect().top + 4;
+    var texto = !sim ? "" : nome === "partida" ? VIAGENS[ui.viagem].curto + " · " + CASAS[VIAGENS[ui.viagem].para].cidade : h1.textContent;
+    if (topo.hasAttribute("data-recolhido") !== sim) topo.toggleAttribute("data-recolhido", sim);
+    var r = $(".ml-recolhe"); if (r.textContent !== texto) r.textContent = texto;
+  }
+  // FLIP: a etiqueta que muda de zona desliza do lugar antigo para o novo
+  function comMovimento(mudar) {
+    if (calmo || !app.animate) { mudar(); return; }
+    var antes = {};
+    // as linhas da partida entram no mesmo deslizar (chave "L" + id), para a linha marcada descer ao grupo de baixo à vista
+    function chaveFlip(el) { return el.classList.contains("ml-linha") ? "L" + el.getAttribute("data-id") : el.getAttribute("data-id"); }
+    var SEL = ".ml-ficha[data-id],.ml-vista .ml-linha[data-id]";
+    todos(SEL).forEach(function (el) { var r = el.getBoundingClientRect(), k = chaveFlip(el); if (!r.width) return; antes[k + (el.getAttribute("data-zona") || "")] = r; antes[k] = antes[k] || r; });
+    mudar();
+    todos(SEL).forEach(function (el) {
+      var d = el.getBoundingClientRect(), id = chaveFlip(el), a = antes[id + (el.getAttribute("data-zona") || "")] || antes[id];
+      if (!d.width || !a) return;
+      var dx = a.left - d.left, dy = a.top - d.top;
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) el.animate([{transform: "translate(" + dx + "px," + dy + "px)"}, {transform: "none"}], {duration: 300, easing: MOLA});
+    });
+  }
+
+  // ── avisos com desfazer ──
+  // o aviso nunca tapa o próximo passo: com folha aberta no celular ele vai para o topo; com o botão preso de "Fechar a casa"
+  // à vista, fica logo acima dele
+  function posicionarAviso(a, alvo) {
+    var topo = !largo() && app.hasAttribute("data-folha"), base = 0;
+    var pe = !app.hasAttribute("data-folha") && ui.vista === 3 ? $('.ml-vista[data-vista="fechar"] .ml-pronto-pe .ml-btn') : null;
+    if (pe && pe.getClientRects().length) base = Math.round(casca.getBoundingClientRect().bottom - pe.getBoundingClientRect().top + 10);
+    // a etiqueta que a ação acabou de mostrar (a nova, embaixo da casa de Rio Verde) não fica atrás do aviso: ele sobe ao topo
+    if (!topo && alvo && !largo() && alvo.getClientRects().length) {
+      var fundo = casca.getBoundingClientRect().bottom - Math.max(base, 96) - a.offsetHeight;
+      // onde a etiqueta pousa, sem o deslizar que acabou de começar (o FLIP ainda a desenha no lugar antigo)
+      var tf = getComputedStyle(alvo).transform, dy = tf && tf !== "none" ? new DOMMatrixReadOnly(tf).m42 : 0;
+      topo = alvo.getBoundingClientRect().bottom - dy > fundo - 4;
+    }
+    a.toggleAttribute("data-topo", topo);
+    a.style.bottom = !topo && base > (largo() ? 26 : 96) ? base + "px" : "";
+  }
+  function avisar(texto, desfazer, alvo) {
+    var a = $(".ml-aviso");
+    ui.focoAviso = chaveDe(document.activeElement);
+    a.firstChild.textContent = texto;
+    posicionarAviso(a, alvo);
+    a.lastChild.hidden = !desfazer;
+    ui.desfazer = desfazer || null;
+    a.setAttribute("data-visivel", "");
+    clearTimeout(ui.relogioAviso);
+    ui.relogioAviso = setTimeout(function () { a.removeAttribute("data-visivel"); ui.desfazer = null; }, 5200);
+  }
+  function copia(o) { return {casa: o.casa, lugar: o.lugar, uso: o.uso, origem: o.origem, lugar2: o.lugar2}; }
+  function devolve(o, c) { o.casa = c.casa; o.lugar = c.lugar; o.uso = c.uso; o.origem = c.origem; o.lugar2 = c.lugar2; }
+
+  // ── mover uma etiqueta: a única porta de entrada para mudar o endereço de um objeto ──
+  var LUGAR_MALA = "bolso principal";
+  function mover(id, para, silencioso) {
+    var o = porId(id);
+    if (!o || o.casa === "duas" || o.casa === para) return;
+    var antes = copia(o);
+    if (para === "mala") { o.origem = o.casa; o.lugar = LUGAR_MALA; o.casa = "mala"; }
+    else {
+      if (o.casa === "mala" && o.origem === para && o.lugarCasa) o.lugar = o.lugarCasa;
+      else if (o.casa === "mala") o.lugar = "a guardar · chegou da mala";
+      o.casa = para; o.origem = null;
+    }
+    if (antes.casa !== "mala") o.lugarCasa = antes.lugar;
+    o.nova = true;
+    comMovimento(desenhar);
+    if (silencioso) return;
+    avisar(para === "mala" ? o.nome + " na mala" : o.nome + " em " + CASAS[para].cidade, function () { devolve(o, antes); comMovimento(desenhar); },
+      $('.ml-ficha[data-id="' + id + '"][data-zona="' + para + '"]'));
+  }
+
+  // ── folhas ──
+  function abrirFolha(qual) {
+    if (!app.hasAttribute("data-folha")) ui.ultimaFolha = document.activeElement;
+    app.setAttribute("data-folha", qual);
+    todos(".ml-topo,.ml-casa,.ml-faixa,.ml-painel,.ml-doca").forEach(function (n) { n.inert = true; });
+    var alvo = qual === "novo" ? $("#ml-novo-nome") : $('.ml-folha[data-folha="' + qual + '"] .ml-fechar');
+    setTimeout(function () { alvo.focus({preventScroll: true}); }, calmo ? 0 : 120);
+  }
+  function fecharFolha() {
+    if (!app.hasAttribute("data-folha")) return;
+    app.removeAttribute("data-folha");
+    todos(".ml-topo,.ml-casa,.ml-faixa,.ml-painel,.ml-doca").forEach(function (n) { n.inert = false; });
+    var volta = ui.ultimaFolha;
+    if (volta && volta.getAttribute && !app.contains(volta) && volta.getAttribute("data-id")) volta = $('.ml-ficha[data-id="' + volta.getAttribute("data-id") + '"]');
+    if (volta && volta.focus && app.contains(volta)) volta.focus({preventScroll: true});
+  }
+  function destinos(grupo, atual, opcoes) {
+    return opcoes.map(function (k) {
+      var nome = k === "mala" ? "Na mala" : CASAS[k].cidade, icone = k === "mala" ? "mala" : CASAS[k].icone;
+      return h("button", {type: "button", "data-acao": grupo, "data-casa": k, "aria-pressed": String(atual === k), style: "--ml-dc:var(--ml-" + (k === "mala" ? "etq-tx" : k + "-tx") + ")"}, [ic(icone), nome]);
+    });
+  }
+  function folhaObjeto(id) {
+    var o = porId(id);
+    if (!o) return;
+    ui.objeto = id;
+    $("#ml-t-objeto").textContent = o.nome;
+    $(".ml-objeto-sub").textContent = ondeEsta(o);
+    var c = limpar($(".ml-objeto-corpo"));
+    if (o.casa !== "duas") {
+      c.appendChild(h("span", {"class": "ml-rot ml-campo", text: "Mover para"}));
+      c.appendChild(h("div", {"class": "ml-destinos", role: "group", "aria-label": "Mover para"}, destinos("destino", o.casa, ["gyn", "mala", "rv"])));
+    } else c.appendChild(h("p", {"class": "ml-nota", text: "Tem um em cada casa. Não entra na bagagem."}));
+    // o lugar exato se escreve aqui; nos objetos "um em cada casa", os dois lugares
+    (o.casa === "duas" ? [["lugar", "Lugar em Goiânia", o.lugar], ["lugar2", "Lugar em Rio Verde", o.lugar2]]
+      : [["lugar", o.casa === "mala" ? "Lugar na mala" : "Lugar exato", o.lugar]]).forEach(function (q) {
+      c.appendChild(h("label", {"class": "ml-rot ml-campo", "for": "ml-objeto-" + q[0], text: q[1]}));
+      c.appendChild(h("input", {id: "ml-objeto-" + q[0], "class": "ml-entrada", type: "text", "data-campo": q[0], value: /a definir|a guardar/.test(q[2]) ? "" : q[2],
+        placeholder: "Ex.: gaveta da escrivaninha", autocomplete: "off", enterkeyhint: "done"}));
+    });
+    c.appendChild(h("span", {"class": "ml-rot ml-campo", text: "Onde você usa"}));
+    c.appendChild(h("div", {"class": "ml-seg", role: "group", "aria-label": "Onde você usa"}, Object.keys(USOS).map(function (k) {
+      return h("button", {type: "button", "data-acao": "uso", "data-casa": k, "aria-pressed": String(o.uso === k), text: USOS[k]});
+    })));
+    if (o.uso === "ambas" && o.casa !== "duas") {
+      c.appendChild(h("div", {"class": "ml-segundo"}, [h("span", null, [h("b", {text: "Vai e volta toda viagem"}), "Com um segundo, cada casa fica com o seu e ele sai da bagagem."]),
+        h("button", {type: "button", "class": "ml-btn ml-btn-etq", "data-acao": "segundo"}, [ic("sacola"), "Comprei"])]));
+    }
+    c.appendChild(h("div", {"class": "ml-folha-acoes"}, [
+      h("button", {type: "button", "class": "ml-btn ml-btn-sec", "data-acao": "fechar-folha", text: "Pronto"}),
+      h("button", {type: "button", "class": "ml-btn ml-btn-sec ml-perigo", "data-acao": "apagar"}, [ic("lixo"), "Apagar"])
+    ]));
+  }
+  function folhaNovo(casa) {
+    ui.novo = {casa: casa || "gyn", uso: casa === "mala" ? "comigo" : casa || "gyn"};
+    $("#ml-novo-nome").value = ""; $("#ml-novo-lugar").value = "";
+    pintarNovo();
+  }
+  function pintarNovo() {
+    var g = limpar($('[data-grupo="novo-casa"]'));
+    destinos("novo-casa", ui.novo.casa, ["gyn", "mala", "rv"]).forEach(function (b) { g.appendChild(b); });
+    var u = limpar($('[data-grupo="novo-uso"]'));
+    Object.keys(USOS).forEach(function (k) { u.appendChild(h("button", {type: "button", "data-acao": "novo-uso", "data-casa": k, "aria-pressed": String(ui.novo.uso === k), text: USOS[k]})); });
+  }
+  function criar() {
+    var nome = $("#ml-novo-nome").value.trim().replace(/\s+/g, " "), lugar = $("#ml-novo-lugar").value.trim().replace(/\s+/g, " ");
+    if (!nome) { $("#ml-novo-nome").focus(); avisar("Escreva o que é o objeto"); return; }
+    nome = nome.charAt(0).toUpperCase() + nome.slice(1);
+    var o = O(nome, ui.novo.casa, lugar || (ui.novo.casa === "mala" ? LUGAR_MALA : "lugar a definir"), ui.novo.uso, {origem: ui.novo.casa === "mala" ? VIAGENS[ui.viagem].de : null});
+    o.nova = true;
+    objetos.push(o);
+    fecharFolha();
+    if (!largo()) definirVista(1);
+    comMovimento(desenhar);
+    var el = $('.ml-ficha[data-id="' + o.id + '"]');
+    if (el) rolarAte(el);
+    avisar("Guardado: " + (o.casa === "mala" ? "na mala" : CASAS[o.casa].cidade), function () { objetos.splice(objetos.indexOf(o), 1); comMovimento(desenhar); }, el);
+  }
+  // rola o painel só o necessário para o controle ficar à vista, acima da doca e do botão preso
+  function mostrarNoPainel(el) {
+    var p = $(".ml-painel"), r = el.getBoundingClientRect(), z = p.getBoundingClientRect(), pe = largo() ? 60 : 150;
+    // mede onde a linha pousa, sem o deslizar que acabou de começar
+    var tf = getComputedStyle(el).transform, dy = tf && tf !== "none" ? new DOMMatrixReadOnly(tf).m42 : 0;
+    r = {top: r.top - dy, bottom: r.bottom - dy};
+    if (r.top < z.top + 12) p.scrollTop += r.top - z.top - 60;
+    else if (r.bottom > z.bottom - pe) p.scrollTop += r.bottom - z.bottom + pe;
+  }
+  function rolarAte(el) {
+    var rolo = el.closest(".ml-casa-rolo,.ml-faixa .ml-fichas");
+    if (!rolo) return;
+    var r = el.getBoundingClientRect(), z = rolo.getBoundingClientRect();
+    // o pé do rolo fica atrás da doca e do aviso: conta o respiro de baixo como fora da vista
+    var pe = (parseFloat(getComputedStyle(rolo).paddingBottom) || 0) + (largo() ? 0 : 56);
+    // a folga de cima encolhe quando a casa é baixa (Rio Verde no celular), para a etiqueta inteira caber acima da doca
+    if (rolo.classList.contains("ml-casa-rolo")) { if (r.top < z.top || r.bottom > z.bottom - pe) rolo.scrollTop += r.top - z.top - Math.max(8, Math.min(40, z.height - pe - r.height)); }
+    else if (largo() && (r.top < z.top || r.bottom > z.bottom)) rolo.scrollTop += r.top - z.top - 8;
+    else if (r.left < z.left || r.right > z.right) rolo.scrollLeft += r.left - z.left - 20;
+  }
+
+  // ── os três estados do stand: 1 As duas casas · 2 Partida · 3 Fechar a casa ──
+  function definirVista(n) {
+    n = n === 2 || n === 3 ? n : 1;
+    if (ui.vista !== n) {
+      ui.vista = n; ui.adiando = null;
+      app.setAttribute("data-troca", "");
+      clearTimeout(ui.relogioTroca);
+      ui.relogioTroca = setTimeout(function () { app.removeAttribute("data-troca"); }, 400);
+      $(".ml-painel").scrollTop = 0;
+    }
+    if (app.getAttribute("data-estado") !== String(n)) app.setAttribute("data-estado", String(n));
+  }
+  function aplicarEstado(n) {
+    n = n === 2 || n === 3 ? n : 1;
+    if (n === ui.vista) return;
+    fecharFolha();
+    definirVista(n);
+    desenhar();
+  }
+  app.addEventListener("maquete:estado", function (e) { aplicarEstado(e.detail && +e.detail.estado); });
+  new MutationObserver(function () { aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1); }).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+
+  // ── busca: "cadê o carregador?" ──
+  function buscar(texto) {
+    ui.busca = texto.trim();
+    if (ui.busca && ui.vista !== 1 && !largo()) definirVista(1);
+    desenhar();
+    // cada zona rola até o seu primeiro achado (as duas casas e a mala), não só a primeira etiqueta da tela
+    todos(".ml-casa-rolo,.ml-faixa .ml-fichas").forEach(function (rolo) { var p = $(".ml-ficha[data-achado]", rolo); if (p) rolarAte(p); });
+  }
+  function fecharBusca() {
+    var campo = $(".ml-busca input");
+    campo.value = ""; ui.busca = "";
+    $(".ml-topo").removeAttribute("data-busca");
+    desenhar();
+  }
+
+  // ── cliques ──
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-acao]");
+    if (!b || !app.contains(b)) return;
+    if (ui.engoleClique) { ui.engoleClique = false; e.preventDefault(); return; }
+    var acao = b.getAttribute("data-acao"), dono = b.closest("[data-id]"), id = dono && dono.getAttribute("data-id");
+    var o, antes, casa, r, x;
+    if (acao === "vista") {
+      x = +b.getAttribute("data-n"); r = x === ui.vista;
+      definirVista(x); desenhar();
+      // já na partida (tela ampla, botão da faixa): leva à lista "Levar" e à primeira etiqueta que falta
+      if (r && x === 2) {
+        var falta = $('.ml-vista[data-vista="partida"] [data-acao="marcar"][aria-pressed="false"]') || $('.ml-vista[data-vista="partida"] [data-acao="marcar"]');
+        var sec = falta ? falta.closest(".ml-secao") : null, pn = $(".ml-painel");
+        pn.scrollTop = sec ? pn.scrollTop + sec.getBoundingClientRect().top - pn.getBoundingClientRect().top - 12 : 0;
+        if (falta) falta.focus({preventScroll: true});
+      }
+    }
+    else if (acao === "objeto") { folhaObjeto(id); abrirFolha("objeto"); }
+    else if (acao === "destino") {
+      o = porId(ui.objeto); casa = b.getAttribute("data-casa");
+      if (o && o.casa !== casa) { fecharFolha(); mover(o.id, casa); }
+    }
+    else if (acao === "uso") {
+      o = porId(ui.objeto); antes = copia(o); o.uso = b.getAttribute("data-casa");
+      folhaObjeto(o.id); desenhar();
+      var foco = $('.ml-folha[data-folha="objeto"] [data-acao="uso"][data-casa="' + o.uso + '"]'); if (foco) foco.focus({preventScroll: true});
+      avisar(o.uso === "ambas" && o.casa !== "duas" ? "Nas duas casas: vale ter dois" : "Agora se usa: " + USOS[o.uso].toLowerCase(), function () { devolve(o, antes); if (ui.objeto === o.id) folhaObjeto(o.id); desenhar(); });
+    }
+    else if (acao === "segundo") {
+      o = porId(ui.objeto); antes = copia(o);
+      // o objeto passa a morar nas duas: o lugar que ele já tinha fica, o da outra casa espera ser escrito
+      var deCasa = o.casa === "mala" ? o.origem : o.casa, lugarVelho = o.casa === "mala" ? (o.lugarCasa || "a definir") : o.lugar;
+      o.lugar = deCasa === "gyn" ? lugarVelho : "a definir";
+      o.lugar2 = deCasa === "rv" ? lugarVelho : "a definir";
+      o.casa = "duas"; o.origem = null;
+      fecharFolha(); comMovimento(desenhar);
+      // a etiqueta nova é a da outra casa (a do lugar "a definir"): o aviso não pode ficar em cima dela
+      avisar(o.nome + ": um em cada casa", function () { devolve(o, antes); comMovimento(desenhar); },
+        $('.ml-ficha[data-id="' + o.id + '"][data-zona="' + (deCasa === "rv" ? "gyn" : "rv") + '"]'));
+    }
+    else if (acao === "apagar") {
+      o = porId(ui.objeto); x = objetos.indexOf(o);
+      fecharFolha();
+      // o foco vai para a etiqueta vizinha na mesma zona (ou para o + da casa), não se perde com a etiqueta apagada
+      var velha = $('.ml-ficha[data-id="' + o.id + '"]'), zona = velha ? velha.getAttribute("data-zona") : null, vizinha = null;
+      if (velha) { var irmas = todos('.ml-ficha[data-zona="' + zona + '"]'), k = irmas.indexOf(velha); vizinha = irmas[k + 1] || irmas[k - 1] || null; }
+      vizinha = vizinha ? vizinha.getAttribute("data-id") : null;
+      objetos.splice(x, 1); comMovimento(desenhar);
+      var alvo = vizinha ? $('.ml-ficha[data-id="' + vizinha + '"][data-zona="' + zona + '"]') : zona && zona !== "mala" ? $('.ml-casa-mais[data-casa="' + zona + '"]') : null;
+      if (alvo && alvo.getClientRects().length) alvo.focus({preventScroll: true});
+      avisar(o.nome + " apagado", function () {
+        objetos.splice(x, 0, o); comMovimento(desenhar);
+        var volta = $('.ml-ficha[data-id="' + o.id + '"]'); if (volta && volta.getClientRects().length) volta.focus({preventScroll: true});
+      });
+    }
+    else if (acao === "novo") { folhaNovo(b.getAttribute("data-casa")); abrirFolha("novo"); }
+    else if (acao === "novo-casa") { ui.novo.casa = b.getAttribute("data-casa"); if (ui.novo.uso !== "ambas") ui.novo.uso = ui.novo.casa === "mala" ? "comigo" : ui.novo.casa; pintarNovo(); $('[data-acao="novo-casa"][data-casa="' + ui.novo.casa + '"]').focus(); }
+    else if (acao === "novo-uso") { ui.novo.uso = b.getAttribute("data-casa"); pintarNovo(); $('[data-acao="novo-uso"][data-casa="' + ui.novo.uso + '"]').focus(); }
+    else if (acao === "criar") criar();
+    else if (acao === "marcar") {
+      o = porId(id);
+      if (o.casa === "mala") {
+        mover(id, o.origem || VIAGENS[ui.viagem].de);
+        // a linha tirada da mala sobe para o fim da lista a levar: rola para cima do aviso e da doca
+        var volta = $('.ml-vista[data-vista="partida"] .ml-linha[data-id="' + id + '"]');
+        if (volta && volta.getClientRects().length) mostrarNoPainel(volta);
+      }
+      else {
+        // a linha marcada desce; o foco fica no lugar, na próxima a marcar (ou no próximo passo, se a mala ficou pronta)
+        var pos = todos('.ml-vista[data-vista="partida"] [data-acao="marcar"]').indexOf(b);
+        mover(id, "mala");
+        var seguintes = todos('.ml-vista[data-vista="partida"] [data-acao="marcar"][aria-pressed="false"]');
+        var prox = seguintes.length ? seguintes[Math.min(Math.max(pos, 0), seguintes.length - 1)] : $('.ml-vista[data-vista="partida"] [data-acao="vista"][data-n="3"]');
+        if (prox && pos >= 0) { prox.focus({preventScroll: true}); mostrarNoPainel(prox); }
+      }
+    }
+    else if (acao === "tirar") { o = porId(id); mover(id, o.origem || VIAGENS[ui.viagem].de); }
+    else if (acao === "viagem") {
+      x = ui.viagem; ui.viagem = b.getAttribute("data-viagem");
+      if (x !== ui.viagem) { desenhar(); avisar(ui.viagem === "ida" ? "Bagagem refeita para a ida" : "Bagagem refeita para a volta", function () { ui.viagem = x; desenhar(); }); }
+    }
+    else if (acao === "ritual" || acao === "retomar") {
+      casa = VIAGENS[ui.viagem].de; antes = fecho[casa][id] || null;
+      r = antes && antes.estado === "feito";
+      fecho[casa][id] = acao === "retomar" || r ? {estado: "aberto"} : {estado: "feito"};
+      if (ui.adiando === id) ui.adiando = null;
+      // casa fechada com um item de volta à lista deixa de estar fechada: o carimbo só vale com tudo decidido
+      x = fechada[casa];
+      if (x && ritual(casa).faltam) fechada[casa] = null;
+      desenhar();
+      if (x && !fechada[casa]) avisar("Lista reaberta: falta 1 item", function () { fecho[casa][id] = antes; fechada[casa] = x; desenhar(); });
+      else if (acao === "retomar") avisar("De volta à lista", function () { fecho[casa][id] = antes; desenhar(); });
+    }
+    else if (acao === "adiar") { ui.adiando = ui.adiando === id ? null : id; desenhar(); x = $('.ml-motivos button'); if (x && ui.adiando) x.focus({preventScroll: true}); }
+    else if (acao === "motivo") {
+      casa = VIAGENS[ui.viagem].de; antes = fecho[casa][id] || null;
+      fecho[casa][id] = {estado: "adiado", motivo: b.getAttribute("data-motivo")}; ui.adiando = null;
+      desenhar();
+      x = $('.ml-vista[data-vista="fechar"] [data-id="' + id + '"] [data-acao="retomar"]'); if (x) x.focus({preventScroll: true});
+      avisar("Adiado: " + b.getAttribute("data-motivo").toLowerCase(), function () { fecho[casa][id] = antes; desenhar(); });
+    }
+    else if (acao === "pronto") {
+      casa = VIAGENS[ui.viagem].de; r = ritual(casa);
+      if (r.faltam) { avisar(r.faltam === 1 ? "Falta 1 item: marque ou adie com motivo" : "Faltam " + r.faltam + " itens: marque ou adie com motivo"); return; }
+      fechada[casa] = horaAgora(); $(".ml-painel").scrollTop = 0; desenhar();
+      x = $('.ml-vista[data-vista="fechar"] [data-acao="reabrir"]'); if (x) x.focus({preventScroll: true});
+      avisar("Casa fechada. Boa viagem", function () { fechada[casa] = null; desenhar(); });
+    }
+    else if (acao === "reabrir") { casa = VIAGENS[ui.viagem].de; x = fechada[casa]; fechada[casa] = null; desenhar(); avisar("Lista reaberta", function () { fechada[casa] = x; desenhar(); }); }
+    else if (acao === "planos") abrirFolha("planos");
+    else if (acao === "plano") {
+      ui.plano = b.getAttribute("data-plano");
+      todos(".ml-plano").forEach(function (p) { p.setAttribute("aria-checked", String(p === b)); p.tabIndex = p === b ? 0 : -1; });
+      var unico = ui.plano === "unico";
+      $(".ml-preco-valor").textContent = unico ? "R$ 14,90" : "R$ 4,90";
+      $(".ml-preco-quando").textContent = unico ? "uma vez, para sempre" : "por mês, até 4 pessoas";
+      $('[data-acao="comprar"]').textContent = unico ? "Comprar por R$ 14,90" : "Assinar por R$ 4,90 por mês";
+    }
+    else if (acao === "comprar" || acao === "restaurar") { fecharFolha(); avisar(acao === "comprar" ? "Maquete: nada foi cobrado" : "Maquete: não há compra para restaurar"); }
+    else if (acao === "fechar-folha") fecharFolha();
+    else if (acao === "desfazer") {
+      x = ui.desfazer; $(".ml-aviso").removeAttribute("data-visivel"); ui.desfazer = null;
+      if (x) x();
+      // o foco não fica no aviso que sumiu: volta ao controle de antes (ou ao que o próprio desfazer escolheu)
+      var agora = document.activeElement;
+      if (!agora || agora === document.body || agora.closest(".ml-aviso")) {
+        var mesmoDono = ui.focoAviso && ui.focoAviso[5] ? todos('[data-id="' + ui.focoAviso[5] + '"] button,.ml-ficha[data-id="' + ui.focoAviso[5] + '"]').filter(function (n) { return n.getClientRects().length && !n.closest(".ml-folha"); })[0] : null;
+        if (!focarChave(ui.focoAviso) && mesmoDono) mesmoDono.focus({preventScroll: true});
+        else if (document.activeElement === document.body || document.activeElement.closest(".ml-aviso")) { var aba = $('.ml-abas [aria-current="page"]'); if (aba && aba.getClientRects().length) aba.focus({preventScroll: true}); else $('.ml-topo [data-acao="planos"]').focus({preventScroll: true}); }
+      }
+    }
+    else if (acao === "buscar") {
+      var topo = $(".ml-topo");
+      if (topo.hasAttribute("data-busca")) fecharBusca(); else { topo.setAttribute("data-busca", ""); $(".ml-busca input").focus({preventScroll: true}); }
+    }
+    else if (acao === "limpar-busca") { fecharBusca(); if (largo() && app.clientWidth >= 900) $(".ml-busca input").focus(); else $('.ml-topo [data-acao="buscar"]').focus(); }
+  });
+  // lugar exato escrito na folha do objeto: guarda ao sair do campo ou com Enter, com desfazer
+  function guardarLugar(campo) {
+    var o = porId(ui.objeto), q = campo.getAttribute("data-campo"), novo = campo.value.trim().replace(/\s+/g, " ");
+    if (!o || !novo || novo === o[q]) return;
+    var antes = copia(o);
+    o[q] = novo;
+    $(".ml-objeto-sub").textContent = ondeEsta(o);
+    desenhar();
+    avisar("Lugar guardado", function () { devolve(o, antes); if (ui.objeto === o.id && app.getAttribute("data-folha") === "objeto") folhaObjeto(o.id); desenhar(); });
+  }
+  app.addEventListener("change", function (e) { if (e.target.hasAttribute && e.target.hasAttribute("data-campo")) guardarLugar(e.target); });
+  $(".ml-busca input").addEventListener("input", function (e) { buscar(e.target.value); });
+  $("#ml-novo-lugar").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); criar(); } });
+  $("#ml-novo-nome").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("#ml-novo-lugar").focus(); } });
+
+  // ── teclado: Esc fecha, Tab circula dentro da folha aberta ──
+  app.addEventListener("keydown", function (e) {
+    var qual = app.getAttribute("data-folha");
+    if (e.key === "Enter" && e.target.hasAttribute && e.target.hasAttribute("data-campo")) { e.preventDefault(); guardarLugar(e.target); return; }
+    // o grupo de planos é um rádio: as setas trocam a escolha e o foco anda junto (uma parada só de Tab)
+    if (/^Arrow(Up|Down|Left|Right)$/.test(e.key) && e.target.closest && e.target.closest(".ml-plano")) {
+      e.preventDefault();
+      var ps = todos(".ml-plano"), pi = ps.indexOf(e.target.closest(".ml-plano")), passo = /Up|Left/.test(e.key) ? -1 : 1, outro = ps[(pi + passo + ps.length) % ps.length];
+      outro.click(); outro.focus();
+      return;
+    }
+    if (e.key === "Escape") {
+      if (qual) { e.stopPropagation(); fecharFolha(); }
+      else if (ui.busca || $(".ml-topo").hasAttribute("data-busca")) {
+        var naBusca = !!e.target.closest && !!e.target.closest(".ml-busca");
+        fecharBusca();
+        // o campo some no celular e no tablet: o foco volta à lupa que o abriu
+        if (naBusca) { var lupa = $('.ml-topo [data-acao="buscar"]'); if (lupa.getClientRects().length) lupa.focus(); else $(".ml-busca input").focus(); }
+      }
+      return;
+    }
+    if (e.key === "Tab" && qual) {
+      var f = todos("button,input", $('.ml-folha[data-folha="' + qual + '"]')).filter(function (n) { return !n.disabled && n.tabIndex >= 0 && n.getClientRects().length; });
+      if (!f.length) return;
+      var i = f.indexOf(document.activeElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  $(".ml-veu").addEventListener("wheel", function (e) { e.preventDefault(); }, {passive: false});
+  $(".ml-veu").addEventListener("touchmove", function (e) { e.preventDefault(); }, {passive: false});
+
+  // ── arrastar a etiqueta entre as casas e a mala ──
+  // mouse e caneta: começa ao mover 6 px. toque: segure 260 ms parado (assim a casa continua rolando com o dedo).
+  var casca = $(".ml-casca"), fantasma = $(".ml-fantasma");
+  function zonaEm(x, y) {
+    var el = document.elementFromPoint(x, y), z = el && el.closest && el.closest(".ml-casa,.ml-faixa");
+    if (!z || !app.contains(z)) return null;
+    return z.classList.contains("ml-faixa") ? "mala" : z.getAttribute("data-casa");
+  }
+  function pintarAlvo(zona) {
+    todos("[data-alvo]").forEach(function (n) { n.removeAttribute("data-alvo"); });
+    if (!zona || zona === ui.arrasto.de) return;
+    var z = zona === "mala" ? $(".ml-faixa") : $('.ml-casa[data-casa="' + zona + '"]');
+    if (z) z.setAttribute("data-alvo", "");
+  }
+  function moverFantasma(x, y) {
+    var c = casca.getBoundingClientRect();
+    fantasma.style.transform = "translate(" + (x - c.left - 40) + "px," + (y - c.top - 28) + "px)";
+  }
+  function comecarArrasto(a, x, y) {
+    a.ativo = true;
+    var el = a.el, w = Math.min(el.getBoundingClientRect().width, 220);
+    limpar(fantasma);
+    var clone = el.cloneNode(true);
+    clone.removeAttribute("data-id"); clone.removeAttribute("data-achado"); clone.removeAttribute("data-nova");
+    fantasma.appendChild(clone);
+    fantasma.style.width = w + "px";
+    fantasma.toggleAttribute("data-mala", a.de === "mala");
+    fantasma.setAttribute("data-de", a.de);
+    fantasma.hidden = false;
+    el.setAttribute("data-arrastando", "");
+    moverFantasma(x, y);
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (erro) { /* sem vibração */ } }
+  }
+  function terminarArrasto(soltar) {
+    var a = ui.arrasto;
+    ui.arrasto = null;
+    if (!a) return;
+    clearTimeout(a.relogio);
+    if (!a.ativo) return;
+    fantasma.hidden = true; limpar(fantasma);
+    a.el.removeAttribute("data-arrastando");
+    todos("[data-alvo]").forEach(function (n) { n.removeAttribute("data-alvo"); });
+    ui.engoleClique = true;
+    setTimeout(function () { ui.engoleClique = false; }, 350);
+    if (soltar && a.zona && a.zona !== a.de) { ui.pista = false; mover(a.id, a.zona); }
+  }
+  app.addEventListener("pointerdown", function (e) {
+    var el = e.target.closest(".ml-ficha[data-arrastavel]");
+    if (!el || e.button > 0 || app.hasAttribute("data-folha")) return;
+    var a = {el: el, id: el.getAttribute("data-id"), de: el.getAttribute("data-zona"), x0: e.clientX, y0: e.clientY, toque: e.pointerType === "touch", ativo: false, zona: null, pid: e.pointerId};
+    ui.arrasto = a;
+    if (a.toque) a.relogio = setTimeout(function () { if (ui.arrasto === a) { comecarArrasto(a, a.x0, a.y0); try { el.setPointerCapture(a.pid); } catch (erro) { /* sem captura */ } } }, 260);
+  });
+  app.addEventListener("pointermove", function (e) {
+    var a = ui.arrasto;
+    if (!a || e.pointerId !== a.pid) return;
+    var dist = Math.abs(e.clientX - a.x0) + Math.abs(e.clientY - a.y0);
+    if (!a.ativo) {
+      if (a.toque) { if (dist > 10) { clearTimeout(a.relogio); ui.arrasto = null; } return; }
+      if (dist < 6) return;
+      comecarArrasto(a, e.clientX, e.clientY);
+      try { a.el.setPointerCapture(a.pid); } catch (erro) { /* sem captura */ }
+    }
+    moverFantasma(e.clientX, e.clientY);
+    a.zona = zonaEm(e.clientX, e.clientY);
+    pintarAlvo(a.zona);
+  });
+  app.addEventListener("pointerup", function (e) { if (ui.arrasto && e.pointerId === ui.arrasto.pid) terminarArrasto(true); });
+  app.addEventListener("pointercancel", function () { terminarArrasto(false); });
+  app.addEventListener("touchmove", function (e) { if (ui.arrasto && ui.arrasto.ativo) e.preventDefault(); }, {passive: false});
+  app.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest(".ml-ficha")) e.preventDefault(); });
+
+  // arrastar a folha para baixo pelo puxador fecha; soltar antes do limite devolve ao lugar
+  todos(".ml-folha").forEach(function (folha) {
+    var y0 = null, dy = 0;
+    folha.addEventListener("pointerdown", function (e) {
+      if (largo() || !e.target.closest(".ml-puxador,.ml-folha-topo") || e.target.closest("button")) return;
+      y0 = e.clientY; dy = 0; folha.setPointerCapture(e.pointerId); folha.style.transition = "none";
+    });
+    folha.addEventListener("pointermove", function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); folha.style.transform = "translateY(" + dy + "px)"; });
+    var soltarFolha = function () {
+      if (y0 === null) return;
+      y0 = null; folha.style.transition = ""; folha.style.transform = "";
+      if (dy > 90) fecharFolha();
+    };
+    folha.addEventListener("pointerup", soltarFolha);
+    folha.addEventListener("pointercancel", soltarFolha);
+  });
+
+  // a casca nunca rola: quem rola são as casas e o painel (um scrollIntoView de fora não pode deslocar a tela)
+  [app, casca].forEach(function (n) { n.addEventListener("scroll", function () { if (n.scrollTop || n.scrollLeft) { n.scrollTop = 0; n.scrollLeft = 0; } }); });
+  $(".ml-painel").addEventListener("scroll", recolherTitulo, {passive: true});
+  desenhar();
+  aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1);
+  if (ui.vista === 1 && app.getAttribute("data-estado") !== "1") definirVista(1);
+})();
+</script>
+</body>
+</html>

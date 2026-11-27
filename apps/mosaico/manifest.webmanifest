@@ -1,0 +1,32 @@
+{
+  "name": "Mosaico",
+  "short_name": "Mosaico",
+  "description": "A entrada do painel administrativo vira uma parede de azulejos, um por módulo, que se arruma sozinha de manhã: o que pede ação sobe e acende, o que está calmo desce e fica fosco. Cada sócia tem a sua parede, com um traço no que mudou desde a última visita dela.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4efe6",
+  "theme_color": "#f4efe6",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "gerado_por": "laboratorio/publicar.py"
+}

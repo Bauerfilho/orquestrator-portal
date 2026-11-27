@@ -1,0 +1,2239 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passe · Maquete</title>
+<script type="application/json" id="maquete-ficha">
+{
+  "id": "passe",
+  "nome": "Passe",
+  "colecao": "casa",
+  "tipo": "Painel",
+  "tela": "ampla",
+  "ordem": 46,
+  "origem": "Painel administrativo da casa (/admin), ao lado do Contagem",
+  "resumo": "O livro de direitos dos clientes: cada compra que dá acesso a algo digital vira um passe preso à conta da pessoa, com prazo, limite de aparelhos e uso real. Responde em segundos ao \"troquei de celular e perdi tudo\" e mostra quando o mesmo link anda por cidades demais, com a mão para reenviar, liberar, desvincular, estender ou revogar, sempre com motivo e desfazer.",
+  "proposta": "Pago",
+  "modelo_negocio": "Hipótese: R$ 29 por mês até 1.000 passes ativos e R$ 69 até 10.000. Quem paga é quem vende app, curso, e-book ou modelo pronto e hoje controla licença numa planilha. Dentro da casa, é módulo do /admin.",
+  "referencias": [
+    {"nome": "RevenueCat", "modelo": "pago"},
+    {"nome": "Keygen", "modelo": "pago, com edição para hospedar"},
+    {"nome": "Lemon Squeezy", "modelo": "pago"}
+  ],
+  "direcao": "Cartão de papel firme, picotado, sobre o véu quase branco do painel. Os cinzas são de aço escovado e o acento único é o verde-azinhavre, a pátina das chaves antigas: só aparece no picote em uso, na seleção e no passe ativo; âmbar diz \"no limite\" e coral diz \"suspeita\" ou \"revogar\", sempre com palavra ao lado. A assinatura é o passe: um canhoto com o código em mono na vertical, um picote de cada lado da dobra e uma fileira de furos, um por aparelho permitido, em que o furo vazado é aparelho em uso. Em 1280 px são três colunas (produtos, pessoas, a pessoa aberta); em 820, duas; em 390, a busca e logo abaixo o passe, com as ações subindo em folha de baixo. No escuro, grafite e azinhavre aceso.",
+  "estados": [
+    {"nome": "Livro de passes", "descricao": "Os três produtos lado a lado (apostila com 212 passes e os que estão no limite, o app com 64 acessos em quatro turmas, o Clube com 41 membros e 2 pausados), a faixa da suspeita de repasse e a lista de pessoas com os passes em miniatura. Busca por nome, e-mail ou pedido, filtra por produto ou escopo, e a pessoa escolhida abre na terceira coluna."},
+    {"nome": "Pessoa", "descricao": "O atendimento da Juliana Moura: a mensagem dela, os três passes (apostila com 5 de 5 downloads, o app pela turma de esmaltação até 20/12, o Clube pausado), os aparelhos e a trilha do que foi feito. Reenviar o link, liberar +1 ou +2 downloads, desvincular um aparelho e estender o prazo: cada ação pede motivo, refaz o picote na hora e tem desfazer."},
+    {"nome": "Repasse", "descricao": "A apostila do Bruno Araújo aberta em quatro cidades em dois dias: a linha do tempo dos usos com cidade e hora, os aparelhos distintos, a regra que disparou e a lista de suspeitas, que se refaz ao mexer em cidades e horas. Três saídas com a prévia do que a pessoa verá: avisar com educação, reduzir a um aparelho ou revogar, com confirmação e desfazer."}
+  ],
+  "paleta": [
+    {"nome": "Véu de aço", "hex": "#f3f5f4"},
+    {"nome": "Tinta grafite", "hex": "#161b1c"},
+    {"nome": "Azinhavre", "hex": "#2b8a80"},
+    {"nome": "Azinhavre texto", "hex": "#1c6a62"},
+    {"nome": "Papel", "hex": "#ffffff"},
+    {"nome": "Aço escovado", "hex": "#e4e8e7"},
+    {"nome": "Furo", "hex": "#28302f"},
+    {"nome": "Âmbar de limite", "hex": "#94590a"},
+    {"nome": "Coral de suspeita", "hex": "#a12e20"}
+  ],
+  "tipografia": "Sans do sistema em 14 px na interface e 15 px nos nomes; números grandes em 600 com algarismos tabulares e tracking negativo; códigos de passe, pedidos e horários em mono do sistema (SF Mono, Menlo), o código do canhoto na vertical. Rótulos em caixa-alta de 10,5 px com tracking de 0,1 em, como o resto do painel.",
+  "componentes": [
+    "Passe picotado com canhoto e fileira de furos",
+    "Seletor de escopo",
+    "Controle segmentado Livro, Pessoa, Repasse",
+    "Cartão de produto que filtra",
+    "Faixa de suspeita de repasse",
+    "Lista de pessoas com passes em miniatura",
+    "Busca por nome, e-mail ou pedido",
+    "Lista de aparelhos com desvincular",
+    "Folha de ação com motivo",
+    "Aviso com desfazer",
+    "Linha do tempo dos usos em SVG com leitura por teclado",
+    "Editor da regra de alerta",
+    "Prévia da mensagem e três saídas",
+    "Folha De onde vêm os dados com o azulejo"
+  ],
+  "replicar": [
+    "Modelo de dados: Pessoa (conta da casa), Produto (apostila, app por turma, área do Clube), Passe (pessoa, produto, código, origem: pedido da loja ou recibo da loja de apps, prazo, limite de aparelhos ou de downloads, estado: ativo, pausado, revogado), Aparelho (identificador de instalação ou sessão da conta, sistema, primeira e última vez), Uso (passe, aparelho, instante, cidade aproximada pela rede) e Ação (quem, o quê, motivo, antes e depois), que alimenta a trilha e o desfazer.",
+    "Regras que pegam: compra cria passe e estorno o cancela; o furo só fica vazado enquanto o aparelho tem sessão viva; liberar e estender nunca apagam o histórico; suspeita é \"mais de N cidades distintas em H horas\" numa janela deslizante, refeita a cada uso; nenhuma ação sem motivo, e toda ação guarda o antes para desfazer em até 30 dias. Cidade só, aproximada; o endereço de rede é descartado na hora.",
+    "Como se liga ao /admin: mora em /admin/passe/, entra só com a conta da casa e permissão de administrador; lê de uma API em funções sem servidor com armazenamento de objetos e do banco de documentos da conta; recebe dos Acessos as entradas por aparelho e escreve para eles a revogação que derruba a sessão; recebe da loja as compras e os estornos; escreve para o Recado o cartão \"o que esta pessoa tem\"; devolve à entrada do painel o azulejo \"3 no limite de aparelhos · 1 suspeita\", em atenção ou calmo, com o link para cá.",
+    "Pilha sugerida: painel web estático com estes desenhos em SVG puro, a mesma API servindo um leitor de iPhone como o do Contagem (busca e passe da pessoa, ações confirmadas pela biometria do aparelho); link de download assinado e de vida curta gerado pela função, que registra cada uso; o app Terra Oficinas manda o identificador de instalação ao abrir.",
+    "Corte do primeiro lançamento: livro de passes, busca, pessoa com reenviar, liberar, desvincular e estender, a regra de cidades em horas e o azulejo. Ficam para depois: aviso automático por e-mail, várias regras, exportação para contabilidade e a cobrança por faixa de passes ativos."
+  ]
+}
+</script>
+<!-- stand:tema:inicio -->
+<script>
+// Stand · tema. Roda no <head>, antes da primeira pintura: o portal manda o tema no fragmento (#tema=claro|escuro);
+// aberto sozinho, segue o sistema. Nada de storage: dentro da moldura do portal (sandbox sem mesma origem) ele lança.
+(function () {
+  var m = /(?:^#|&)tema=(claro|escuro)/.exec(location.hash);
+  var escuro = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-tema", m ? m[1] : (escuro ? "escuro" : "claro"));
+  if (m) document.documentElement.setAttribute("data-portal", "");
+})();
+</script>
+<!-- stand:tema:fim -->
+<!-- stand:estilo:inicio -->
+<style>
+/* Stand · estilo. A moldura de cada maquete: barra de estados, palco (tela ampla ou celular), ficha e código.
+   Tudo com prefixo stand- e variáveis --st-*: o app de dentro tem as próprias e não deve sentir o stand. */
+:root{--st-fundo:#f4f3ee;--st-papel:#fff;--st-tinta:#15211a;--st-suave:#5a655e;--st-fio:rgba(21,33,26,.10);--st-fio-forte:rgba(21,33,26,.18);
+  --st-ouro:#8d6d26;--st-ouro-forma:#cfac69;--st-tingido:rgba(21,33,26,.05);--st-tingido-forte:rgba(21,33,26,.09);
+  --st-vidro:rgba(247,246,241,.82);--st-sombra:0 1px 2px rgba(21,33,26,.05),0 18px 48px rgba(21,33,26,.12);
+  --st-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --st-sans:"Avenir Next",Avenir,"Helvetica Neue","Segoe UI",system-ui,sans-serif;
+  --st-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+:root[data-tema=escuro]{--st-fundo:#10110f;--st-papel:#191a17;--st-tinta:#f0ebdf;--st-suave:#aaa69d;--st-fio:rgba(240,235,223,.10);--st-fio-forte:rgba(240,235,223,.2);
+  --st-ouro:#ead3a3;--st-ouro-forma:#cfac69;--st-tingido:rgba(240,235,223,.06);--st-tingido-forte:rgba(240,235,223,.11);
+  --st-vidro:rgba(22,23,20,.84);--st-sombra:0 1px 2px rgba(0,0,0,.3),0 24px 60px rgba(0,0,0,.45)}
+html,body{margin:0}
+body.stand-corpo{background:var(--st-fundo);min-height:100vh}
+.stand-barra,.stand-barra *,.stand-gaveta,.stand-gaveta *,.stand-pilula{box-sizing:border-box}
+.stand-barra{position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:9px 16px;
+  background:var(--st-vidro);border-bottom:1px solid var(--st-fio);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  font:500 13px/1.3 var(--st-sans);color:var(--st-tinta);-webkit-font-smoothing:antialiased}
+.stand-barra button,.stand-gaveta button,.stand-pilula{font:inherit;color:inherit;cursor:pointer;border:0;background:none;margin:0}
+.stand-barra :focus-visible,.stand-gaveta :focus-visible,.stand-pilula:focus-visible{outline:2px solid var(--st-ouro-forma);outline-offset:2px}
+.stand-voltar{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:10px;background:var(--st-tingido);font-weight:600;white-space:nowrap}
+.stand-voltar:hover,.stand-acao:hover,.stand-seg button:hover{background:var(--st-tingido-forte)}
+.stand-id{display:flex;flex-direction:column;min-width:0;margin-right:auto}
+.stand-olho{font:700 9.5px/1.2 var(--st-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--st-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stand-nome{font:500 19px/1.15 var(--st-serif);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stand-estados{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--st-tingido);overflow-x:auto;scrollbar-width:none;max-width:100%}
+.stand-estados::-webkit-scrollbar{display:none}
+.stand-estado{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 6px;border-radius:9px;white-space:nowrap;color:var(--st-suave)}
+.stand-estado b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--st-tingido-forte);font:700 11px/1 var(--st-mono);color:var(--st-tinta)}
+.stand-estado[aria-pressed=true]{background:var(--st-papel);color:var(--st-tinta);box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.06)}
+.stand-estado[aria-pressed=true] b{background:var(--st-ouro-forma);color:#1b160a}
+.stand-acoes{display:flex;align-items:center;gap:6px}
+.stand-seg{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--st-tingido)}
+.stand-seg button{display:inline-grid;place-items:center;width:32px;height:28px;border-radius:8px;color:var(--st-suave)}
+.stand-seg button[aria-pressed=true]{background:var(--st-papel);color:var(--st-tinta);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.stand-acao{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:10px;background:var(--st-tingido);font-weight:600;white-space:nowrap}
+.stand-acao svg,.stand-seg svg,.stand-voltar svg{flex:none}
+.stand-acao.stand-icone{width:34px;padding:0;justify-content:center}
+html:not([data-tema=escuro]) .stand-tema .stand-sol,html[data-tema=escuro] .stand-tema .stand-lua{display:none}
+.stand-pilula{position:fixed;top:10px;right:10px;z-index:2147483000;display:none;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;
+  background:var(--st-vidro);border:1px solid var(--st-fio);box-shadow:var(--st-sombra);font:600 12px/1 var(--st-sans);color:var(--st-tinta);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.stand-recolhida .stand-barra{display:none}
+body.stand-recolhida .stand-pilula{display:inline-flex}
+
+/* palco: ampla = o app ocupa a largura; celular = moldura de 390 px, centrada, rolando por dentro */
+.stand-palco{position:relative}
+.stand-palco[data-tela=ampla]>#app{min-height:calc(100vh - var(--stand-barra, 54px))}
+.stand-palco[data-tela=celular]{display:flex;justify-content:center;align-items:flex-start;padding:28px 16px 48px;min-height:calc(100vh - var(--stand-barra, 54px));
+  background-image:radial-gradient(circle,var(--st-fio-forte) .8px,transparent 1px);background-size:18px 18px}
+.stand-palco[data-tela=celular]>#app{width:390px;max-width:100%;height:min(844px,calc(100vh - 110px));min-height:560px;overflow:auto;overscroll-behavior:contain;
+  border-radius:38px;box-shadow:0 0 0 10px #0d0e0c,0 0 0 11px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.35);transform:translateZ(0)}
+
+/* gavetas: ficha e código */
+.stand-gaveta{position:fixed;inset:0 0 0 auto;margin:0;width:min(560px,100vw);max-width:100vw;height:100%;max-height:100%;padding:0;border:0;
+  background:var(--st-papel);color:var(--st-tinta);box-shadow:var(--st-sombra);font:400 14px/1.6 var(--st-sans);overflow:hidden}
+.stand-gaveta::backdrop{background:rgba(10,12,10,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.stand-gaveta[open]{display:flex;flex-direction:column}
+.stand-g-topo{display:flex;align-items:flex-start;gap:12px;padding:22px 24px 16px;border-bottom:1px solid var(--st-fio)}
+.stand-g-topo h2{margin:2px 0 0;font:500 26px/1.1 var(--st-serif);letter-spacing:-.015em}
+.stand-g-topo .stand-acao{margin-left:auto}
+.stand-g-corpo{flex:1;overflow:auto;padding:20px 24px 32px}
+.stand-g-corpo h3{margin:26px 0 10px;font:700 10px/1.2 var(--st-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--st-suave)}
+.stand-g-corpo h3:first-child{margin-top:0}
+.stand-g-corpo p{margin:0 0 10px}
+.stand-resumo{font:400 18px/1.45 var(--st-serif);margin:0 0 6px}
+.stand-chips{display:flex;flex-wrap:wrap;gap:6px}
+.stand-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--st-tingido);font-size:12.5px;font-weight:600}
+.stand-chip small{font-weight:500;color:var(--st-suave)}
+.stand-lista-estados{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stand-lista-estados li{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;padding:12px;border-radius:12px;background:var(--st-tingido)}
+.stand-lista-estados b{grid-row:span 2;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--st-ouro-forma);color:#1b160a;font:700 12px/1 var(--st-mono)}
+.stand-lista-estados strong{font-weight:650}
+.stand-lista-estados span{color:var(--st-suave);font-size:13.5px}
+.stand-paleta{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.stand-cor{border-radius:12px;overflow:hidden;border:1px solid var(--st-fio);background:var(--st-papel)}
+.stand-cor i{display:block;height:46px}
+.stand-cor span{display:block;padding:7px 9px 8px;font-size:12px;line-height:1.3}
+.stand-cor code{font:500 11px/1 var(--st-mono);color:var(--st-suave)}
+.stand-passos{margin:0;padding-left:20px}
+.stand-passos li{margin:0 0 6px}
+.stand-nota{font-size:12.5px;color:var(--st-suave)}
+.stand-codigo-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.stand-codigo-barra .stand-nota{margin:0 0 0 auto}
+.stand-codigo{display:block;width:100%;height:calc(100vh - 230px);min-height:280px;resize:none;margin:0;padding:14px 16px;border-radius:12px;border:1px solid var(--st-fio-forte);
+  background:var(--st-fundo);color:var(--st-tinta);font:400 12px/1.55 var(--st-mono);tab-size:2;white-space:pre;overflow:auto}
+.stand-primario{background:var(--st-ouro-forma)!important;color:#1b160a!important}
+
+@media (max-width:760px){
+  .stand-barra{padding:8px 12px;gap:8px 10px}
+  .stand-id{flex:1 1 0}
+  .stand-acoes{gap:4px}
+  .stand-estados{order:5;width:100%}
+  .stand-estado{flex:1 0 auto;justify-content:center}
+  .stand-seg{display:none}
+  .stand-barra .stand-acao .stand-rotulo{display:none}
+  .stand-barra .stand-acao{width:34px;padding:0;justify-content:center}
+  .stand-voltar .stand-rotulo{display:none}
+  .stand-voltar{width:34px;padding:0;justify-content:center}
+  .stand-nome{font-size:17px}
+  .stand-g-topo{padding:18px 18px 14px}
+  .stand-g-corpo{padding:16px 18px 28px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .stand-estado,.stand-seg button{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease}
+}
+</style>
+<!-- stand:estilo:fim -->
+<style id="app-estilo">
+/* ===== Passe =====
+   TESE VISUAL: papel firme e picotado sobre um véu de aço quase branco; cinzas de aço escovado, um acento só, o
+   verde-azinhavre, que aparece no furo em uso, na seleção e no passe ativo; âmbar é "no limite" e coral é "suspeita",
+   sempre com palavra; códigos e horas em mono, tabela densa de livro de registro, cantos de 14 px e fio fino.
+   TESE DE INTERAÇÃO: o toque responde em 120 ms; folhas e trocas de tela em 300 ms com mola sem quique, saída em 200;
+   toda ação sobre um passe pede motivo, refaz o furo na hora e deixa desfazer; nada é apagado calado e nada depende
+   de passar o mouse. */
+:root{
+  --pa-veu:#f3f5f4;--pa-papel:#fff;--pa-papel2:#f8faf9;--pa-aco:#e4e8e7;--pa-aco2:#d5dbda;
+  --pa-tinta:#161b1c;--pa-suave:#4b5456;--pa-fraco:#5b6567;
+  --pa-fio:rgba(22,27,28,.09);--pa-fio2:rgba(22,27,28,.2);--pa-tingido:rgba(22,27,28,.04);--pa-tingido2:rgba(22,27,28,.07);
+  --pa-az:#2b8a80;--pa-az-texto:#1c6a62;--pa-az-btn:#1f7068;--pa-sobre-az:#fff;--pa-az-claro:rgba(43,138,128,.1);--pa-az-medio:rgba(43,138,128,.26);
+  --pa-ambar:#86500a;--pa-ambar-claro:rgba(176,112,16,.13);--pa-coral:#a12e20;--pa-coral-claro:rgba(191,61,44,.1);
+  --pa-furo:#28302f;--pa-furo-luz:#3d4745;
+  --pa-sombra:0 1px 2px rgba(22,27,28,.04),0 8px 24px -16px rgba(22,27,28,.18);
+  --pa-sombra2:0 2px 6px rgba(22,27,28,.08),0 28px 64px -22px rgba(22,27,28,.42);
+  --pa-veu-folha:rgba(14,18,18,.34);
+  --pa-escova:repeating-linear-gradient(90deg,rgba(22,27,28,.018) 0 1px,transparent 1px 3px);
+  --pa-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,"Segoe UI",sans-serif;
+  --pa-num:"SF Pro Display",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  --pa-mola:cubic-bezier(.2,.8,.2,1);--pa-sai:cubic-bezier(.4,0,1,1);
+  --pa-t1:.12s;--pa-t2:.2s;--pa-t3:.3s;--pa-t4:.42s;
+  color-scheme:light}
+:root[data-tema=escuro]{
+  --pa-veu:#0e1212;--pa-papel:#161b1b;--pa-papel2:#1b2121;--pa-aco:#222a29;--pa-aco2:#2d3635;
+  --pa-tinta:#e5ebea;--pa-suave:#adb7b5;--pa-fraco:#98a3a1;
+  --pa-fio:rgba(229,235,234,.09);--pa-fio2:rgba(229,235,234,.2);--pa-tingido:rgba(229,235,234,.04);--pa-tingido2:rgba(229,235,234,.08);
+  --pa-az:#4fcabb;--pa-az-texto:#6dd8ca;--pa-az-btn:#3fb6a8;--pa-sobre-az:#04201c;--pa-az-claro:rgba(79,202,187,.12);--pa-az-medio:rgba(79,202,187,.3);
+  --pa-ambar:#e9b766;--pa-ambar-claro:rgba(233,183,102,.13);--pa-coral:#ff8f7d;--pa-coral-claro:rgba(255,143,125,.12);
+  --pa-furo:#030505;--pa-furo-luz:#0b100f;
+  --pa-sombra:0 1px 2px rgba(0,0,0,.3),0 10px 28px -16px rgba(0,0,0,.7);
+  --pa-sombra2:0 2px 6px rgba(0,0,0,.4),0 28px 64px -22px rgba(0,0,0,.9);
+  --pa-veu-folha:rgba(0,0,0,.58);
+  --pa-escova:repeating-linear-gradient(90deg,rgba(255,255,255,.016) 0 1px,transparent 1px 3px);
+  color-scheme:dark}
+html,body{margin:0}
+body{background:var(--pa-veu)}
+
+/* ===== base: a casca tem a altura da tela e quem rola é o miolo ===== */
+#app{container:app / inline-size;position:relative;height:100vh;height:calc(100dvh - var(--stand-barra,0px));overflow:hidden;
+  background:var(--pa-veu);color:var(--pa-tinta);font:400 14px/1.5 var(--pa-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#app *,#app *::before,#app *::after{box-sizing:border-box}
+#app h1,#app h2,#app h3,#app h4,#app p,#app ol,#app ul,#app dl,#app dd,#app figure{margin:0}
+#app ol,#app ul{padding:0;list-style:none}
+#app button,#app input{font:inherit;color:inherit;margin:0;letter-spacing:inherit}
+#app button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;-webkit-tap-highlight-color:transparent}
+#app svg{flex:none;display:block}
+#app :focus-visible{outline:2px solid var(--pa-az);outline-offset:2px}
+#app .pa-oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .pa-olho{font:700 10.5px/1.3 var(--pa-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--pa-fraco)}
+#app .pa-mono{font-family:var(--pa-mono)}
+#app .pa-num{font-family:var(--pa-num);font-variant-numeric:tabular-nums}
+#app .pa-ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .pa-casca{position:relative;height:100%;overflow:hidden}
+#app .pa-miolo{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#app .pa-larg{max-width:1320px;margin:0 auto;padding:0 28px}
+
+/* ===== retorno e barra de topo ===== */
+#app .pa-volta-linha{max-width:1320px;margin:0 auto;padding:4px 22px 0}
+#app .pa-volta{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:9px;font-size:13px;font-weight:600;color:var(--pa-suave);transition:color var(--pa-t1),background-color var(--pa-t1)}
+#app .pa-volta .pa-ic{width:15px;height:15px;stroke-width:2.2}
+#app .pa-topo{position:sticky;top:0;z-index:12;background:color-mix(in srgb,var(--pa-veu) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--pa-fio)}
+#app .pa-topo-in{display:flex;align-items:center;gap:14px;height:64px}
+#app .pa-marca{display:flex;align-items:center;gap:10px;font:650 18px/1 var(--pa-num);letter-spacing:-.025em;white-space:nowrap}
+#app .pa-glifo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--pa-az-btn);color:var(--pa-sobre-az)}
+#app .pa-glifo svg{width:20px;height:20px}
+#app .pa-escopo{position:relative;min-width:0}
+#app .pa-escopo-btn{display:flex;align-items:center;gap:9px;min-height:44px;max-width:280px;padding:0 10px 0 8px;border-radius:10px;font-weight:600;transition:background-color var(--pa-t1)}
+#app .pa-escopo-btn[aria-expanded=true]{background:var(--pa-tingido2)}
+#app .pa-escopo-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .pa-fav{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--pa-aco);color:var(--pa-tinta);font:800 11px/1 var(--pa-num);flex:none}
+#app .pa-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:310px;padding:6px;border-radius:12px;background:var(--pa-papel);border:1px solid var(--pa-fio2);box-shadow:var(--pa-sombra2);display:none}
+#app .pa-escopo[data-aberto] .pa-menu{display:block;animation:pa-sobe var(--pa-t2) var(--pa-mola)}
+#app .pa-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;border-radius:8px}
+#app .pa-menu button[aria-checked=true]{background:var(--pa-az-claro);color:var(--pa-az-texto);font-weight:600}
+#app .pa-menu small{margin-left:auto;padding-left:12px;white-space:nowrap;font:500 12px/1 var(--pa-mono);color:var(--pa-fraco)}
+#app .pa-menu button[aria-checked=true] small{color:var(--pa-az-texto)}
+#app .pa-nav{display:flex;gap:2px;margin-left:auto;padding:3px;border-radius:11px;background:var(--pa-tingido2)}
+#app .pa-nav button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--pa-suave);white-space:nowrap;transition:color var(--pa-t1),background-color var(--pa-t1)}
+#app .pa-nav button b{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--pa-coral-claro);color:var(--pa-coral);font:700 11px/1 var(--pa-num)}
+#app .pa-nav button b[hidden]{display:none}
+#app .pa-nav button[aria-current=page]{background:var(--pa-papel);color:var(--pa-tinta);box-shadow:0 1px 2px rgba(22,27,28,.12)}
+#app .pa-fontes-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--pa-suave);white-space:nowrap;transition:background-color var(--pa-t1),color var(--pa-t1)}
+#app .pa-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#eadccd;color:#55341a;font:700 12.5px/1 var(--pa-sans);flex:none}
+:root[data-tema=escuro] #app .pa-avatar{background:#4a3a2c;color:#f3e3d2}
+
+/* ===== linha de filtro ===== */
+#app .pa-filtro{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:24px 0 16px}
+#app .pa-titulo{font:600 22px/1.2 var(--pa-num);letter-spacing:-.02em;min-width:0}
+#app .pa-titulo small{font:500 13.5px/1 var(--pa-sans);letter-spacing:0;color:var(--pa-fraco);margin-left:8px}
+#app .pa-selo{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--pa-fraco);white-space:nowrap}
+#app .pa-selo .pa-ic{width:15px;height:15px}
+#app .pa-busca{position:relative;margin-left:auto;width:min(340px,100%)}
+#app .pa-busca .pa-ic{position:absolute;left:12px;top:50%;margin-top:-9px;color:var(--pa-fraco);pointer-events:none}
+#app .pa-busca input{width:100%;height:44px;padding:0 40px 0 38px;border:1px solid var(--pa-fio2);border-radius:12px;background:var(--pa-papel);font-size:15px;color:var(--pa-tinta);transition:border-color var(--pa-t1)}
+#app .pa-busca input::placeholder{color:var(--pa-fraco)}
+#app .pa-busca input:focus{outline:2px solid var(--pa-az);outline-offset:0;border-color:transparent}
+#app .pa-busca-x{position:absolute;right:0;top:0;display:none;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--pa-fraco)}
+#app .pa-busca[data-cheia] .pa-busca-x{display:grid}
+
+/* ===== cartões, chips e botões ===== */
+#app .pa-tela{display:none;padding-bottom:8px}
+#app[data-estado="1"] .pa-tela[data-tela="1"],#app[data-estado="2"] .pa-tela[data-tela="2"],#app[data-estado="3"] .pa-tela[data-tela="3"]{display:block}
+#app[data-entra] .pa-tela{animation:pa-entra var(--pa-t3) var(--pa-mola)}
+#app .pa-cartao{position:relative;background:var(--pa-papel);border:1px solid var(--pa-fio);border-radius:16px;box-shadow:var(--pa-sombra)}
+#app .pa-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 10px}
+#app .pa-cab h2,#app .pa-cab h3{font:600 15px/1.3 var(--pa-sans);display:flex;align-items:center;gap:6px}
+#app .pa-cab h2 span,#app .pa-cab h3 span{font-weight:500;color:var(--pa-fraco)}
+#app .pa-chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:7px;font:650 12px/1 var(--pa-sans);white-space:nowrap;background:var(--pa-tingido2);color:var(--pa-suave)}
+#app .pa-chip .pa-ic{width:13px;height:13px;stroke-width:2.2}
+#app .pa-chip[data-tom=ativo]{background:var(--pa-az-claro);color:var(--pa-az-texto)}
+#app .pa-chip[data-tom=limite]{background:var(--pa-ambar-claro);color:var(--pa-ambar)}
+#app .pa-chip[data-tom=suspeita],#app .pa-chip[data-tom=revogado]{background:var(--pa-coral-claro);color:var(--pa-coral)}
+#app .pa-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 14px;border-radius:11px;font-weight:600;font-size:14px;white-space:nowrap;background:var(--pa-tingido2);color:var(--pa-tinta);transition:background-color var(--pa-t1),transform var(--pa-t1),color var(--pa-t1)}
+#app .pa-btn:active{transform:scale(.97)}
+#app .pa-btn .pa-ic{width:16px;height:16px;stroke-width:2}
+#app .pa-btn-pri{background:var(--pa-az-btn);color:var(--pa-sobre-az)}
+#app .pa-btn-perigo{background:var(--pa-coral-claro);color:var(--pa-coral)}
+#app .pa-btn-largo{width:100%}
+#app .pa-btn[disabled]{opacity:.45;cursor:default}
+#app .pa-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-weight:600;color:var(--pa-az-texto)}
+#app .pa-link .pa-ic{width:15px;height:15px;stroke-width:2.2}
+
+/* "?" que explica cada número */
+#app .pa-q-ancora{position:relative;display:inline-flex;vertical-align:middle}
+#app .pa-q{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.3px solid var(--pa-fio2);font:700 10.5px/1 var(--pa-sans);color:var(--pa-fraco)}
+#app .pa-q::after{content:"";position:absolute;left:-13px;top:-13px;right:-13px;bottom:-13px}
+#app .pa-q[aria-expanded=true]{background:var(--pa-az-claro);border-color:var(--pa-az-medio);color:var(--pa-az-texto)}
+#app .pa-balao{position:absolute;z-index:15;top:calc(100% + 8px);left:-12px;width:250px;padding:11px 13px;border-radius:11px;background:var(--pa-tinta);color:var(--pa-veu);font:500 12.5px/1.45 var(--pa-sans);letter-spacing:0;text-transform:none;white-space:normal;box-shadow:var(--pa-sombra2);animation:pa-sobe var(--pa-t2) var(--pa-mola)}
+#app .pa-balao[hidden]{display:none}
+#app .pa-balao[data-lado=dir]{left:auto;right:-12px}
+
+/* ===== A ASSINATURA: o passe picotado ===== */
+#app .pa-passe{--pa-dobra:58px;--pa-fundo:var(--pa-veu);position:relative;display:grid;grid-template-columns:var(--pa-dobra) minmax(0,1fr);background:var(--pa-papel);border:1px solid var(--pa-fio2);border-radius:14px}
+/* os dois picotes da dobra são desenhados (não recortados por máscara): assim o balão do "?" pode sair do passe inteiro */
+#app .pa-passe::before,#app .pa-passe::after{content:"";position:absolute;z-index:1;left:calc(var(--pa-dobra) - 9px);width:18px;height:9px;background:var(--pa-fundo);border:1px solid var(--pa-fio2);pointer-events:none}
+#app .pa-passe::before{top:-1px;border-top:0;border-radius:0 0 9px 9px}
+#app .pa-passe::after{bottom:-1px;border-bottom:0;border-radius:9px 9px 0 0}
+#app .pa-cartao .pa-passe{--pa-fundo:var(--pa-papel)}
+#app .pa-passe+.pa-passe{margin-top:12px}
+#app .pa-canhoto{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0 14px;border-radius:13px 0 0 13px;
+  background:radial-gradient(circle,var(--pa-fio2) 1.15px,transparent 1.6px) right/3px 7px repeat-y,var(--pa-escova),var(--pa-aco)}
+#app .pa-canhoto-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--pa-papel);color:var(--pa-suave);box-shadow:0 1px 1px rgba(22,27,28,.08)}
+#app .pa-passe[data-tom=ativo] .pa-canhoto-ic,#app .pa-passe[data-tom=limite] .pa-canhoto-ic{color:var(--pa-az-texto)}
+#app .pa-codigo{writing-mode:vertical-rl;transform:rotate(180deg);font:600 12px/1 var(--pa-mono);letter-spacing:.08em;color:var(--pa-suave);white-space:nowrap}
+#app .pa-passe-corpo{min-width:0;padding:14px 16px 14px 20px}
+#app .pa-passe-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#app .pa-passe-cab .pa-olho{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .pa-passe-cab h3{margin-top:3px;font:650 17px/1.2 var(--pa-num);letter-spacing:-.02em}
+#app .pa-passe-dados{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px;color:var(--pa-suave)}
+#app .pa-passe-dados span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#app .pa-passe-dados .pa-ic{width:14px;height:14px;color:var(--pa-fraco)}
+#app .pa-passe-dados code{font:500 12.5px/1 var(--pa-mono);color:var(--pa-tinta)}
+#app .pa-furos-linha{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--pa-fio2)}
+#app .pa-furos{display:flex;align-items:center;gap:7px}
+#app .pa-furo{position:relative;display:block;width:22px;height:22px;border-radius:50%;background:var(--pa-papel2);border:1.5px dashed var(--pa-fio2);transition:background-color var(--pa-t3),border-color var(--pa-t3),box-shadow var(--pa-t3),transform var(--pa-t3) var(--pa-mola)}
+#app .pa-furo[data-uso]{border:0;background:radial-gradient(circle at 45% 38%,var(--pa-furo-luz),var(--pa-furo) 70%);box-shadow:inset 0 1.5px 2.5px rgba(0,0,0,.5),0 0 0 2.5px var(--pa-az)}
+#app .pa-passe[data-tom=pausado] .pa-furo[data-uso],#app .pa-passe[data-tom=revogado] .pa-furo[data-uso]{box-shadow:inset 0 1.5px 2.5px rgba(0,0,0,.5),0 0 0 2.5px var(--pa-aco2)}
+#app .pa-furo[data-novo]{animation:pa-fura var(--pa-t4) var(--pa-mola)}
+#app .pa-furo[data-solto]{animation:pa-solta var(--pa-t4) var(--pa-mola)}
+#app .pa-furos-conta{font:600 13px/1 var(--pa-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .pa-furos-conta small{font:500 12.5px/1 var(--pa-sans);color:var(--pa-fraco)}
+#app .pa-passe-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#app .pa-passe[data-tom=revogado] .pa-passe-dados,#app .pa-passe[data-tom=revogado] .pa-furos-conta{color:var(--pa-fraco)}
+#app .pa-passe[data-tom=revogado] h3{text-decoration:line-through;text-decoration-thickness:1.5px}
+
+/* miniatura do passe, na lista de pessoas */
+#app .pa-mini{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px 0 4px;border-radius:7px;background:var(--pa-papel2);border:1px solid var(--pa-fio);white-space:nowrap}
+#app .pa-mini-ic{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--pa-aco);color:var(--pa-suave)}
+#app .pa-mini-ic svg{width:12px;height:12px;stroke-width:2.2}
+#app .pa-mini .pa-furos{gap:3px}
+#app .pa-mini .pa-furo{width:8px;height:8px;border-width:1px}
+#app .pa-mini .pa-furo[data-uso]{box-shadow:inset 0 1px 1px rgba(0,0,0,.5),0 0 0 1.5px var(--pa-az)}
+#app .pa-mini[data-tom=limite]{border-color:color-mix(in srgb,var(--pa-ambar) 45%,transparent)}
+#app .pa-mini[data-tom=pausado],#app .pa-mini[data-tom=revogado]{border-style:dashed;background:transparent}
+#app .pa-mini[data-tom=pausado] .pa-furo[data-uso],#app .pa-mini[data-tom=revogado] .pa-furo[data-uso]{box-shadow:inset 0 1px 1px rgba(0,0,0,.5),0 0 0 1.5px var(--pa-aco2)}
+#app .pa-mini-txt{font:600 11.5px/1 var(--pa-sans);color:var(--pa-suave)}
+
+/* ===== estado 1 · livro de passes ===== */
+#app .pa-faixa{display:flex;align-items:center;gap:14px;padding:12px 12px 12px 16px;margin-bottom:16px;border-radius:14px;background:var(--pa-papel);border:1px solid color-mix(in srgb,var(--pa-coral) 34%,transparent);box-shadow:var(--pa-sombra)}
+#app .pa-faixa[hidden]{display:none}
+#app .pa-faixa-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--pa-coral-claro);color:var(--pa-coral)}
+#app .pa-faixa-txt{flex:1;min-width:0}
+#app .pa-faixa-txt strong{display:block;font-size:14.5px;font-weight:650;letter-spacing:-.01em}
+#app .pa-faixa-txt span{display:block;margin-top:1px;font-size:13px;color:var(--pa-suave)}
+#app .pa-cidades{display:inline-flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+#app .pa-cidades i{font-style:normal;font:600 11.5px/1 var(--pa-mono);padding:4px 6px;border-radius:6px;background:var(--pa-tingido2);color:var(--pa-suave)}
+#app .pa-g1{display:grid;grid-template-columns:272px minmax(0,1fr) 368px;gap:16px;align-items:start}
+#app .pa-produtos{display:grid;gap:10px}
+#app .pa-prod{position:relative;display:block;width:100%;padding:14px 16px 14px 22px;border-radius:14px;background:var(--pa-papel);border:1px solid var(--pa-fio);box-shadow:var(--pa-sombra);overflow:hidden;transition:border-color var(--pa-t1),background-color var(--pa-t1),transform var(--pa-t1)}
+#app .pa-prod::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--pa-escova),var(--pa-aco);border-right:1px dashed var(--pa-fio2)}
+#app .pa-prod:active{transform:scale(.985)}
+#app .pa-prod[aria-pressed=true]{border-color:var(--pa-az);box-shadow:0 0 0 1px var(--pa-az),var(--pa-sombra)}
+#app .pa-prod[aria-pressed=true]::before{background:var(--pa-az)}
+#app .pa-prod-cab{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px}
+#app .pa-prod-cab .pa-ic{width:17px;height:17px;color:var(--pa-az-texto)}
+#app .pa-prod-cab small{margin-left:auto;font:500 11.5px/1 var(--pa-mono);color:var(--pa-fraco);white-space:nowrap}
+#app .pa-prod-num{display:flex;align-items:baseline;gap:6px;margin-top:8px}
+#app .pa-prod-num b{font:600 30px/1 var(--pa-num);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#app .pa-prod-num span{font-size:13px;color:var(--pa-suave)}
+#app .pa-prod-fim{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#app .pa-turmas{display:flex;gap:3px;height:6px;margin-top:10px;border-radius:4px;overflow:hidden}
+#app .pa-turmas i{background:var(--pa-az);opacity:.85}
+#app .pa-turmas i:nth-child(2){opacity:.6}#app .pa-turmas i:nth-child(3){opacity:.42}#app .pa-turmas i:nth-child(4){opacity:.28}
+#app .pa-todos{min-height:44px;font-size:13px;font-weight:600;color:var(--pa-suave);text-decoration:underline;text-underline-offset:3px;justify-self:start;padding:0 4px}
+#app .pa-todos[hidden]{display:none}
+
+#app .pa-pessoas{min-width:0}
+#app .pa-col{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) 84px 92px;gap:10px;padding:0 18px 6px 64px;font:700 10.5px/1.3 var(--pa-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--pa-fraco)}
+#app .pa-lista{padding:0 8px 8px}
+#app .pa-lista li+li{border-top:1px solid var(--pa-fio)}
+#app .pa-pes{display:grid;grid-template-columns:36px minmax(0,1.4fr) minmax(0,1.3fr) 84px 92px;gap:10px;align-items:center;width:100%;min-height:60px;padding:8px 10px;border-radius:10px;transition:background-color var(--pa-t1)}
+#app .pa-pes[aria-pressed=true]{background:var(--pa-az-claro)}
+#app .pa-ini{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--pa-aco);font:700 12.5px/1 var(--pa-sans);color:var(--pa-suave)}
+#app .pa-pes[aria-pressed=true] .pa-ini{background:var(--pa-az-btn);color:var(--pa-sobre-az)}
+#app .pa-pes-nome{min-width:0}
+#app .pa-pes-nome b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .pa-pes-nome span{display:block;font:500 12px/1.35 var(--pa-mono);color:var(--pa-fraco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .pa-pes-passes{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+#app .pa-pes-uso{font-size:12.5px;color:var(--pa-suave);line-height:1.3}
+#app .pa-pes-uso small{display:block;color:var(--pa-fraco);font-size:12px}
+#app .pa-pes-est{justify-self:end;min-width:0;max-width:100%}
+#app .pa-pes-est .pa-chip{height:auto;min-height:24px;padding:4px 8px;white-space:normal;line-height:1.2}
+#app .pa-mais-linha{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 18px 14px;font-size:12.5px;color:var(--pa-fraco)}
+
+#app .pa-aberta{padding:18px}
+#app .pa-aberta-cab{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#app .pa-aberta-cab .pa-ini{width:44px;height:44px;font-size:14px;background:var(--pa-az-btn);color:var(--pa-sobre-az)}
+#app .pa-aberta-cab h2{font:650 19px/1.2 var(--pa-num);letter-spacing:-.02em}
+#app .pa-aberta-cab p{font-size:13px;color:var(--pa-suave)}
+#app .pa-aberta .pa-btn-largo{margin-top:14px}
+
+/* ===== estado 2 · pessoa ===== */
+#app .pa-g2{display:grid;grid-template-columns:292px minmax(0,1fr) 336px;grid-template-areas:"quem passes lado" "mais passes lado";grid-template-rows:auto 1fr;gap:16px;align-items:start}
+#app .pa-quem{grid-area:quem;padding:18px}
+#app .pa-quem-mais{grid-area:mais}
+#app .pa-passes-dela{grid-area:passes;min-width:0}
+#app .pa-lado{grid-area:lado;display:grid;gap:16px;min-width:0}
+#app .pa-quem-topo{display:flex;align-items:center;gap:12px}
+#app .pa-quem-topo .pa-ini{width:52px;height:52px;font-size:16px;background:var(--pa-az-btn);color:var(--pa-sobre-az)}
+#app .pa-quem-topo h2{font:650 21px/1.15 var(--pa-num);letter-spacing:-.025em}
+#app .pa-quem-topo p{font-size:13px;color:var(--pa-suave)}
+#app .pa-quem-dados{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--pa-fio);font-size:13px;color:var(--pa-suave)}
+#app .pa-quem-dados div{display:flex;justify-content:space-between;gap:10px}
+#app .pa-quem-dados b{font-weight:600;color:var(--pa-tinta);text-align:right;min-width:0;overflow-wrap:anywhere}
+#app .pa-quem-dados code{font:500 12.5px/1.4 var(--pa-mono);color:var(--pa-tinta);overflow-wrap:anywhere}
+#app .pa-quem-dados .pa-pilha{display:block}
+#app .pa-quem-dados .pa-pilha code{display:block;margin-top:2px}
+#app .pa-furos-fim{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+#app .pa-msg{margin:0 18px 16px;padding:12px 14px;border-radius:12px;background:var(--pa-papel2);border:1px solid var(--pa-fio);font-size:14px;line-height:1.45}
+#app .pa-msg small{display:block;margin-bottom:5px;font:700 10.5px/1.3 var(--pa-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--pa-fraco)}
+#app .pa-pedidos{padding:0 10px 10px}
+#app .pa-pedidos li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:42px;padding:0 8px;border-top:1px solid var(--pa-fio);font-size:13px}
+#app .pa-pedidos code{font:600 12px/1 var(--pa-mono);color:var(--pa-suave)}
+#app .pa-pedidos span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .pa-pedidos small{font:500 12px/1 var(--pa-mono);color:var(--pa-fraco)}
+#app .pa-sec-tit{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 2px 10px}
+#app .pa-sec-tit h2{font:600 15px/1.3 var(--pa-sans)}
+#app .pa-sec-tit span{font-size:12.5px;color:var(--pa-fraco)}
+#app .pa-aparelhos{padding:0 10px 8px}
+#app .pa-apar{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:60px;padding:8px;border-top:1px solid var(--pa-fio)}
+#app .pa-apar:first-child{border-top:0}
+#app .pa-apar-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--pa-tingido2);color:var(--pa-suave)}
+#app .pa-apar[data-velho] .pa-apar-ic{color:var(--pa-ambar);background:var(--pa-ambar-claro)}
+#app .pa-apar-txt{min-width:0}
+#app .pa-apar-txt b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .pa-apar-txt span{display:block;font-size:12.5px;color:var(--pa-suave);line-height:1.35}
+#app .pa-apar .pa-btn{min-height:44px;padding:0 12px;font-size:13px}
+#app .pa-apar-solto{font:600 12px/1.3 var(--pa-sans);color:var(--pa-fraco);text-align:right}
+#app .pa-trilha{padding:0 18px 14px}
+#app .pa-trilha li{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;padding:8px 0 8px;border-top:1px solid var(--pa-fio);font-size:13px;line-height:1.4}
+#app .pa-trilha li:first-child{border-top:0}
+#app .pa-trilha time{font:600 12px/1.5 var(--pa-mono);color:var(--pa-suave)}
+#app .pa-trilha li span small{display:block;color:var(--pa-fraco);font-size:12px}
+#app .pa-trilha li[data-novo]{animation:pa-entra var(--pa-t3) var(--pa-mola)}
+
+/* ===== estado 3 · repasse ===== */
+#app .pa-g3{display:grid;grid-template-columns:292px minmax(0,1fr) 352px;grid-template-areas:"regra caso saidas";gap:16px;align-items:start}
+#app .pa-col-regra{grid-area:regra;display:grid;gap:16px;min-width:0}
+#app .pa-caso{grid-area:caso;min-width:0}
+#app .pa-col-saidas{grid-area:saidas;min-width:0}
+#app .pa-regra{padding:16px 18px 18px}
+#app .pa-regra p{font-size:14px;line-height:1.5;color:var(--pa-suave)}
+#app .pa-regra p b{color:var(--pa-tinta);font-variant-numeric:tabular-nums}
+#app .pa-passo-linha{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+#app .pa-passo-linha>span{font-size:13px;font-weight:600}
+#app .pa-passo{display:flex;align-items:center;border-radius:12px;background:var(--pa-tingido2)}
+#app .pa-passo button{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:var(--pa-tinta)}
+#app .pa-passo button[disabled]{color:var(--pa-fraco);opacity:.5;cursor:default}
+#app .pa-passo output{min-width:30px;text-align:center;font:650 17px/1 var(--pa-num);font-variant-numeric:tabular-nums}
+#app .pa-seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--pa-tingido2)}
+#app .pa-seg button{min-width:52px;min-height:44px;padding:0 10px;border-radius:9px;font:650 13.5px/1 var(--pa-num);color:var(--pa-suave);text-align:center}
+#app .pa-seg button[aria-pressed=true]{background:var(--pa-papel);color:var(--pa-tinta);box-shadow:0 1px 2px rgba(22,27,28,.14)}
+#app .pa-sus-lista{padding:0 8px 8px}
+#app .pa-sus{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:58px;padding:8px 10px;border-radius:10px;transition:background-color var(--pa-t1)}
+#app .pa-sus .pa-ini{width:34px;height:34px;font-size:12px}
+#app .pa-sus[aria-pressed=true]{background:var(--pa-az-claro)}
+#app .pa-sus b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .pa-sus small{display:block;font-size:12.5px;color:var(--pa-suave)}
+#app .pa-sus-lista li[data-nova] .pa-sus{animation:pa-entra var(--pa-t3) var(--pa-mola)}
+#app .pa-caso-cab{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 16px;padding:18px 20px 6px}
+#app .pa-caso-cab h2{font:650 20px/1.2 var(--pa-num);letter-spacing:-.02em}
+#app .pa-caso-cab p{margin-top:3px;font-size:13px;color:var(--pa-suave)}
+#app .pa-caso-cab code{font:600 12.5px/1 var(--pa-mono);color:var(--pa-tinta)}
+#app .pa-caso-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 20px 0;border:1px solid var(--pa-fio);border-radius:12px}
+#app .pa-caso-nums>div{padding:12px 14px;border-left:1px solid var(--pa-fio)}
+#app .pa-caso-nums>div:first-child{border-left:0}
+#app .pa-caso-nums b{display:block;margin-top:4px;font:600 24px/1 var(--pa-num);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#app .pa-caso-nums b small{font:500 13px/1 var(--pa-sans);color:var(--pa-suave);letter-spacing:0}
+#app .pa-tempo{position:relative;margin:14px 20px 0;padding:6px 0 0;border-radius:12px;touch-action:pan-y}
+#app .pa-tempo svg{width:100%;height:auto;overflow:visible}
+#app .pa-t-faixa{fill:var(--pa-az-claro);stroke:var(--pa-az-medio);stroke-dasharray:3 3}
+#app .pa-t-faixa-rot{fill:var(--pa-az-texto);font:700 10.5px/1 var(--pa-sans)}
+#app .pa-t-grade{stroke:var(--pa-fio);stroke-width:1}
+#app .pa-t-dia{fill:var(--pa-fraco);font:600 11px/1 var(--pa-sans)}
+#app .pa-t-rot{fill:var(--pa-tinta);font:600 12px/1 var(--pa-sans)}
+#app .pa-t-uf{fill:var(--pa-fraco);font:600 10.5px/1 var(--pa-mono)}
+#app .pa-t-trilha{fill:none;stroke:var(--pa-fio2);stroke-width:1.5;stroke-dasharray:2 4}
+#app .pa-t-ponto{fill:var(--pa-furo);stroke:var(--pa-az);stroke-width:3}
+#app .pa-t-ponto[data-foco]{stroke-width:5}
+#app .pa-t-alvo{fill:transparent;cursor:pointer}
+#app .pa-dica{position:absolute;z-index:4;top:0;left:0;min-width:170px;padding:9px 11px;border-radius:10px;background:var(--pa-papel);border:1px solid var(--pa-fio2);box-shadow:var(--pa-sombra2);font-size:12.5px;pointer-events:none;opacity:0;transition:opacity var(--pa-t1)}
+#app .pa-dica[data-visivel]{opacity:1}
+#app .pa-dica b{display:block;font-size:13.5px}
+#app .pa-dica span{display:block;color:var(--pa-suave)}
+#app .pa-usos{padding:8px 10px 10px}
+#app .pa-uso{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr) 40px;gap:12px;align-items:center;min-height:44px;padding:0 10px;border-top:1px solid var(--pa-fio);font-size:13px}
+#app .pa-uso:first-child{border-top:0}
+#app .pa-uso time{font:600 12px/1 var(--pa-mono);color:var(--pa-suave)}
+#app .pa-uso b{font-weight:600}
+#app .pa-uso b small{font:600 11px/1 var(--pa-mono);color:var(--pa-fraco);margin-left:5px}
+#app .pa-uso span{color:var(--pa-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .pa-uso em{font:600 12px/1 var(--pa-num);font-style:normal;color:var(--pa-fraco);text-align:right}
+#app .pa-uso[data-foco]{background:var(--pa-az-claro);border-radius:8px}
+#app .pa-col-saidas .pa-cartao{padding:16px 18px 18px}
+#app .pa-saidas{display:grid;gap:8px;margin-top:10px}
+#app .pa-saida{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--pa-fio2);transition:border-color var(--pa-t1),background-color var(--pa-t1)}
+#app .pa-saida i{display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border-radius:50%;border:1.6px solid var(--pa-fio2)}
+#app .pa-saida i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--pa-az);transform:scale(0);transition:transform var(--pa-t2) var(--pa-mola)}
+#app .pa-saida b{display:block;font-size:14px;font-weight:650}
+#app .pa-saida small{display:block;margin-top:1px;font-size:12.5px;line-height:1.4;color:var(--pa-suave)}
+#app .pa-saida[aria-checked=true]{border-color:var(--pa-az);background:var(--pa-az-claro)}
+#app .pa-saida[aria-checked=true] i{border-color:var(--pa-az)}
+#app .pa-saida[aria-checked=true] i::after{transform:scale(1)}
+#app .pa-saida[data-perigo][aria-checked=true]{border-color:var(--pa-coral);background:var(--pa-coral-claro)}
+#app .pa-saida[data-perigo][aria-checked=true] i{border-color:var(--pa-coral)}
+#app .pa-saida[data-perigo] i::after{background:var(--pa-coral)}
+#app .pa-previa{margin-top:16px;border-radius:12px;border:1px solid var(--pa-fio);background:var(--pa-papel2);overflow:hidden}
+#app .pa-previa-cab{padding:10px 14px;border-bottom:1px solid var(--pa-fio);font-size:12.5px;color:var(--pa-suave);display:grid;gap:2px}
+#app .pa-previa-cab b{color:var(--pa-tinta);font-weight:600}
+#app .pa-previa-corpo{padding:12px 14px 14px;font-size:13.5px;line-height:1.5;display:grid;gap:8px}
+#app .pa-feito{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--pa-tingido2);font-size:13px;color:var(--pa-suave)}
+#app .pa-feito[hidden]{display:none}
+#app .pa-col-saidas .pa-btn-largo{margin-top:14px}
+#app .pa-vazio{display:grid;justify-items:center;gap:6px;padding:32px 20px 30px;text-align:center}
+#app .pa-vazio svg{width:120px;height:64px;margin-bottom:6px}
+#app .pa-vazio strong{font:650 17px/1.25 var(--pa-num);letter-spacing:-.015em}
+#app .pa-vazio span{font-size:13.5px;color:var(--pa-suave);max-width:34ch}
+
+/* ===== rodapé ===== */
+#app .pa-rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;margin-top:22px;padding:12px 0 40px;border-top:1px solid var(--pa-fio);font-size:12.5px;color:var(--pa-fraco)}
+#app .pa-rodape-l{display:inline-flex;align-items:center;gap:6px}
+#app .pa-rodape-l .pa-ic{width:15px;height:15px}
+#app .pa-rodape-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+#app .pa-rodape-acoes button{min-height:44px;padding:0 8px;border-radius:8px;font-weight:600;color:var(--pa-suave)}
+
+/* ===== véu, folhas e aviso ===== */
+#app .pa-veu{position:absolute;inset:0;z-index:30;background:var(--pa-veu-folha);opacity:0;pointer-events:none;transition:opacity var(--pa-t2)}
+#app[data-folha] .pa-veu{opacity:1;pointer-events:auto}
+#app .pa-folha{position:absolute;left:0;right:0;bottom:0;z-index:31;display:flex;flex-direction:column;max-height:90%;background:var(--pa-papel);border-radius:24px 24px 0 0;box-shadow:var(--pa-sombra2);
+  transform:translateY(104%);visibility:hidden;transition:transform var(--pa-t2) var(--pa-sai),visibility 0s var(--pa-t2)}
+#app[data-folha=acao] .pa-folha[data-folha=acao],#app[data-folha=fontes] .pa-folha[data-folha=fontes],#app[data-folha=como] .pa-folha[data-folha=como]{transform:none;visibility:visible;transition:transform var(--pa-t3) var(--pa-mola),visibility 0s}
+#app .pa-puxador{flex:none;width:38px;height:5px;margin:8px auto 2px;border-radius:99px;background:var(--pa-fio2)}
+#app .pa-folha-topo{flex:none;display:flex;align-items:flex-start;gap:10px;padding:10px 18px 12px;border-bottom:1px solid var(--pa-fio);touch-action:none}
+#app .pa-folha-topo h2{flex:1;font:650 19px/1.25 var(--pa-num);letter-spacing:-.02em}
+#app .pa-folha-topo p{margin-top:2px;font-size:13px;color:var(--pa-suave)}
+#app .pa-fechar{display:grid;place-items:center;width:44px;height:44px;margin:-6px -8px 0 0;border-radius:50%;color:var(--pa-suave)}
+#app .pa-fechar .pa-ic{width:18px;height:18px;stroke-width:2.2}
+#app .pa-folha-rolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 18px}
+#app .pa-folha-pe{flex:none;display:flex;gap:8px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--pa-fio);background:var(--pa-papel)}
+#app .pa-folha-pe .pa-btn{flex:1}
+#app .pa-campo-rot{display:block;margin:0 0 8px;font:700 10.5px/1.3 var(--pa-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--pa-fraco)}
+#app .pa-campo-rot+*{margin-bottom:16px}
+#app .pa-motivos{display:flex;flex-wrap:wrap;gap:6px}
+#app .pa-motivos button{min-height:44px;padding:0 13px;border-radius:999px;border:1.5px solid var(--pa-fio2);font-size:13.5px;font-weight:600;color:var(--pa-suave);transition:background-color var(--pa-t1),border-color var(--pa-t1),color var(--pa-t1)}
+#app .pa-motivos button[aria-checked=true]{background:var(--pa-az-btn);border-color:var(--pa-az-btn);color:var(--pa-sobre-az)}
+#app .pa-nota{width:100%;height:44px;padding:0 12px;border:1px solid var(--pa-fio2);border-radius:11px;background:var(--pa-papel2);font-size:15px;color:var(--pa-tinta)}
+#app .pa-nota::placeholder{color:var(--pa-fraco)}
+#app .pa-nota:focus{outline:2px solid var(--pa-az);outline-offset:0}
+#app .pa-acao-antes{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr);gap:8px;align-items:center;padding:12px;margin-bottom:16px;border-radius:12px;background:var(--pa-papel2);border:1px solid var(--pa-fio)}
+#app .pa-acao-antes>div{min-width:0}
+#app .pa-acao-antes small{display:block;font:700 10px/1.3 var(--pa-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--pa-fraco);margin-bottom:6px}
+#app .pa-acao-antes b{display:block;font-size:13px;font-weight:600;margin-top:6px}
+#app .pa-acao-antes .pa-ic{color:var(--pa-fraco)}
+#app .pa-acao-antes .pa-furos{flex-wrap:wrap;gap:5px}
+#app .pa-acao-antes .pa-furo{width:16px;height:16px}
+#app .pa-acao-antes .pa-furo[data-uso]{box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 0 0 2px var(--pa-az)}
+#app .pa-escolha{margin-bottom:16px}
+#app .pa-aviso-perigo{display:flex;gap:10px;padding:11px 12px;margin-bottom:16px;border-radius:11px;background:var(--pa-coral-claro);color:var(--pa-tinta);font-size:13px;line-height:1.45}
+#app .pa-aviso-perigo .pa-ic{color:var(--pa-coral);margin-top:1px}
+#app .pa-aviso-perigo[hidden]{display:none}
+
+/* folha De onde vêm os dados */
+#app .pa-fontes li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--pa-fio)}
+#app .pa-fontes li:first-child{border-top:0;padding-top:0}
+#app .pa-fontes-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--pa-tingido2);color:var(--pa-suave)}
+#app .pa-fontes b{display:block;font-size:14px;font-weight:600}
+#app .pa-fontes span{display:block;font-size:13px;color:var(--pa-suave);line-height:1.4}
+#app .pa-fontes code{display:inline-block;margin-top:3px;font:600 11.5px/1 var(--pa-mono);color:var(--pa-fraco)}
+#app .pa-bloco{margin-top:20px}
+#app .pa-bloco h3{margin-bottom:10px;font:700 10.5px/1.3 var(--pa-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--pa-fraco)}
+#app .pa-nunca{padding:12px 14px;border-radius:12px;background:var(--pa-papel2);border:1px dashed var(--pa-fio2);font-size:13.5px;line-height:1.5}
+#app .pa-azulejo{display:grid;gap:10px;width:100%;max-width:300px;padding:14px;border-radius:14px;background:var(--pa-papel);border:1px solid var(--pa-fio2);box-shadow:var(--pa-sombra)}
+#app .pa-azulejo-topo{display:flex;align-items:center;gap:8px;font-weight:650}
+#app .pa-azulejo-topo .pa-glifo{width:26px;height:26px;border-radius:8px}
+#app .pa-azulejo-topo .pa-glifo svg{width:17px;height:17px}
+#app .pa-azulejo-topo .pa-chip{margin-left:auto}
+#app .pa-azulejo strong{font:600 17px/1.3 var(--pa-num);letter-spacing:-.015em}
+#app .pa-azulejo-pe{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--pa-fraco)}
+#app .pa-azulejo-pe code{font:600 12px/1 var(--pa-mono);color:var(--pa-az-texto)}
+#app .pa-troca{margin-top:12px;display:grid;gap:6px;font-size:13px;color:var(--pa-suave);line-height:1.45}
+#app .pa-troca b{color:var(--pa-tinta);font-weight:600}
+#app .pa-passos-como{display:grid;gap:12px;counter-reset:pa}
+#app .pa-passos-como li{position:relative;padding-left:36px;font-size:14px;line-height:1.5;color:var(--pa-suave)}
+#app .pa-passos-como li b{display:block;color:var(--pa-tinta);font-weight:600}
+#app .pa-passos-como li::before{counter-increment:pa;content:counter(pa);position:absolute;left:0;top:0;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pa-az-claro);color:var(--pa-az-texto);font:700 12px/1 var(--pa-num)}
+
+#app .pa-aviso{position:absolute;left:12px;right:12px;bottom:20px;z-index:40;display:flex;align-items:center;gap:6px;width:fit-content;max-width:560px;margin:0 auto;min-height:52px;padding:4px 4px 4px 16px;border-radius:14px;background:var(--pa-tinta);color:var(--pa-veu);font-size:14px;box-shadow:var(--pa-sombra2);
+  opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity var(--pa-t2),transform var(--pa-t2) var(--pa-sai)}
+#app .pa-aviso[data-visivel]{opacity:1;transform:none;pointer-events:auto;transition:opacity var(--pa-t2),transform var(--pa-t3) var(--pa-mola)}
+#app .pa-aviso-txt{flex:1;min-width:0;padding-right:6px;line-height:1.35}
+#app .pa-aviso button{min-height:44px;padding:0 12px;border-radius:10px;font-weight:700;white-space:nowrap}
+#app .pa-aviso [data-acao=desfazer]{color:var(--pa-az-medio);background:color-mix(in srgb,var(--pa-veu) 12%,transparent)}
+:root:not([data-tema=escuro]) #app .pa-aviso [data-acao=desfazer]{color:#9fe6dc}
+:root[data-tema=escuro] #app .pa-aviso [data-acao=desfazer]{color:#0f4f48}
+#app .pa-aviso [data-acao=desfazer][hidden]{display:none}
+#app .pa-aviso .pa-aviso-x{display:grid;place-items:center;width:44px;padding:0}
+
+@media (hover:hover) and (pointer:fine){
+  #app .pa-volta:hover,#app .pa-escopo-btn:hover,#app .pa-fontes-btn:hover,#app .pa-rodape-acoes button:hover{background:var(--pa-tingido2);color:var(--pa-tinta)}
+  #app .pa-menu button:hover{background:var(--pa-tingido2)}
+  #app .pa-nav button:hover{color:var(--pa-tinta)}
+  #app .pa-pes:hover,#app .pa-sus:hover{background:var(--pa-tingido)}
+  #app .pa-pes[aria-pressed=true]:hover,#app .pa-sus[aria-pressed=true]:hover{background:var(--pa-az-claro)}
+  #app .pa-prod:hover{border-color:var(--pa-fio2)}
+  #app .pa-prod[aria-pressed=true]:hover{border-color:var(--pa-az)}
+  #app .pa-btn:hover{background:var(--pa-aco)}
+  #app .pa-btn-pri:hover{background:var(--pa-az-texto)}
+  #app .pa-btn-perigo:hover{background:color-mix(in srgb,var(--pa-coral) 18%,transparent)}
+  #app .pa-saida:hover{border-color:var(--pa-suave)}
+  #app .pa-motivos button:hover{border-color:var(--pa-suave)}
+  #app .pa-link:hover{text-decoration:underline;text-underline-offset:3px}
+  #app .pa-q:hover{border-color:var(--pa-az-medio);color:var(--pa-az-texto)}
+}
+
+@keyframes pa-sobe{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pa-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pa-fura{0%{transform:scale(.4)}60%{transform:scale(1.12)}100%{transform:none}}
+@keyframes pa-solta{0%{transform:scale(1.25);opacity:.4}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  #app *,#app *::before,#app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+
+/* ===== largura média: duas colunas ===== */
+@container app (min-width:760px){
+  #app .pa-folha{left:auto;top:0;bottom:0;width:min(440px,calc(100% - 40px));max-height:none;border-radius:20px 0 0 20px;transform:translateX(104%)}
+  #app .pa-puxador{display:none}
+  #app .pa-folha-topo{padding-top:18px}
+}
+@container app (max-width:1179px){
+  #app .pa-g1{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"prod prod" "pes ab"}
+  #app .pa-produtos{grid-area:prod;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app .pa-pessoas{grid-area:pes}
+  #app .pa-aberta{grid-area:ab}
+  #app .pa-todos{grid-column:1/-1}
+  #app .pa-busca{width:100%;margin-left:0}
+  #app .pa-g2{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"quem lado" "passes lado" "mais lado";grid-template-rows:auto auto 1fr}
+  #app .pa-g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"caso caso" "regra saidas"}
+}
+@container app (max-width:980px){
+  #app .pa-col{display:none}
+  #app .pa-pes{grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"ini nome est" "ini passes passes"}
+  #app .pa-pes .pa-ini{grid-area:ini;align-self:start;margin-top:2px}
+  #app .pa-pes-nome{grid-area:nome}
+  #app .pa-pes-passes{grid-area:passes}
+  #app .pa-pes-est{grid-area:est}
+  #app .pa-pes-uso{display:none}
+  #app .pa-nav-longo{display:none}
+}
+@container app (min-width:981px){
+  #app .pa-nav-curto{display:none}
+}
+
+/* ===== celular: uma coluna ===== */
+@container app (max-width:759px){
+  #app .pa-larg{padding:0 14px}
+  #app .pa-volta-linha{padding:2px 8px 0}
+  #app .pa-topo-in{flex-wrap:wrap;height:auto;gap:4px 6px;padding:8px 14px 10px}
+  #app .pa-marca>span:last-child,#app .pa-fontes-btn span,#app .pa-avatar{display:none}
+  #app .pa-escopo{flex:1}
+  #app .pa-escopo-btn{max-width:100%}
+  #app .pa-fontes-btn{width:44px;padding:0;justify-content:center;margin-left:auto}
+  #app .pa-nav{order:5;flex:1 0 100%;margin:0}
+  #app .pa-nav button{flex:1;justify-content:center;padding:0 6px;min-height:44px}
+  #app .pa-menu{min-width:0;width:calc(100cqi - 28px)}
+  #app .pa-filtro{padding:16px 0 12px;gap:8px}
+  #app .pa-titulo{font-size:19px;width:100%}
+  #app .pa-titulo small{display:block;margin:4px 0 0}
+  #app .pa-selo{display:none}
+  #app .pa-busca{width:100%;margin-left:0}
+  #app .pa-produtos{display:flex;gap:10px;margin:0 -14px;padding:0 14px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:14px;scrollbar-width:none}
+  #app .pa-produtos::-webkit-scrollbar{display:none}
+  #app .pa-prod{flex:0 0 66%;scroll-snap-align:start;padding:10px 12px 10px 20px}
+  #app .pa-prod-num{margin-top:4px}
+  #app .pa-prod-num b{font-size:24px}
+  #app .pa-todos{flex:none;align-self:center}
+  #app .pa-faixa{padding:10px 8px 10px 12px;gap:10px;align-items:flex-start}
+  #app .pa-faixa-ic{width:32px;height:32px}
+  #app .pa-faixa-txt strong{font-size:14px}
+  #app .pa-faixa .pa-cidades,#app .pa-faixa-btn-txt{display:none}
+  #app .pa-faixa .pa-btn{width:44px;padding:0;flex:none}
+  #app .pa-prod-cab small,#app .pa-prod-fim .pa-chip:not([data-tom=limite]):not([data-tom=ativo]){display:none}
+  #app .pa-prod-fim{margin-top:6px}
+  #app .pa-turmas{margin-top:8px}
+  /* no celular, a busca e logo abaixo o passe da pessoa em foco; a faixa, os produtos e a lista vêm depois */
+  #app[data-estado="1"] .pa-tela[data-tela="1"]{display:flex;flex-direction:column;gap:12px}
+  #app .pa-g1{display:contents}
+  #app .pa-aberta{order:-1;padding:14px}
+  #app .pa-faixa{margin-bottom:0}
+  #app .pa-cab{padding:14px 14px 8px}
+  #app .pa-lista{padding:0 4px 6px}
+  #app .pa-pes{padding:10px 8px;gap:4px 10px}
+  #app .pa-mais-linha{padding:8px 14px 12px}
+  #app .pa-g2{grid-template-columns:minmax(0,1fr);grid-template-areas:"quem" "passes" "lado" "mais";gap:12px}
+  #app .pa-quem{padding:14px}
+  #app .pa-quem-topo .pa-ini{width:44px;height:44px;font-size:14px}
+  #app .pa-quem-topo h2{font-size:19px}
+  #app .pa-quem-dados{display:none}
+  #app .pa-passe{--pa-dobra:50px}
+  #app .pa-passe-corpo{padding:12px 12px 12px 16px}
+  #app .pa-passe-acoes .pa-btn{flex:1 1 auto}
+  #app .pa-g3{grid-template-columns:minmax(0,1fr);grid-template-areas:"caso" "saidas" "regra";gap:12px}
+  #app .pa-caso-cab{padding:14px 14px 4px}
+  #app .pa-caso-nums{margin:10px 14px 0}
+  #app .pa-caso-nums>div{padding:10px}
+  #app .pa-caso-nums b{font-size:20px}
+  #app .pa-tempo{margin:12px 8px 0}
+  #app .pa-uso{grid-template-columns:78px minmax(0,1fr) 30px;gap:8px;padding:6px 8px}
+  #app .pa-uso span{display:none}
+  #app .pa-col-saidas .pa-cartao{padding:14px}
+  #app .pa-rodape{flex-direction:column;align-items:flex-start}
+  #app .pa-aviso{bottom:14px}
+}
+@container app (max-width:360px){
+  #app .pa-nav button{font-size:12.5px;padding:0 4px}
+  #app .pa-passe-dados{gap:4px 10px}
+  #app .pa-caso-nums>div{padding:10px 6px}
+  #app .pa-caso-nums .pa-olho{letter-spacing:.02em;font-size:10px}
+}
+</style>
+</head>
+<body>
+<main id="app" data-estado="1">
+  <svg class="pa-oculto" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="pa-i-marca" viewBox="0 0 24 24"><path d="M4 6.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 16V8A1.5 1.5 0 0 1 4 6.5z"/><path d="M8 6.5v11" stroke-dasharray="1.6 2.2"/><circle cx="11.6" cy="12" r="1.4" fill="currentColor"/><circle cx="14.9" cy="12" r="1.4" fill="currentColor"/><circle cx="18.2" cy="12" r="1.4"/></symbol>
+      <symbol id="pa-i-volta" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="pa-i-abre" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="pa-i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="pa-i-fontes" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6"/><path d="M4.5 12v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/></symbol>
+      <symbol id="pa-i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+      <symbol id="pa-i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="pa-i-selo" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+      <symbol id="pa-i-apostila" viewBox="0 0 24 24"><path d="M5 4.5h10.5L19 8v11.5H5z"/><path d="M15 4.5V8h4"/><path d="M8.5 12h7M8.5 15.5h5"/></symbol>
+      <symbol id="pa-i-app" viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.5 18h3"/><path d="M9.5 8.5h5v5h-5z"/></symbol>
+      <symbol id="pa-i-clube" viewBox="0 0 24 24"><path d="M8 4h8M9 4c0 2-3 3.5-3 8a6 6 0 0 0 12 0c0-4.5-3-6-3-8"/><path d="M6.4 13.5h11.2"/></symbol>
+      <symbol id="pa-i-iphone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.6"/><path d="M10.5 5.5h3"/></symbol>
+      <symbol id="pa-i-mac" viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="10.5" rx="1.6"/><path d="M2.5 19h19"/></symbol>
+      <symbol id="pa-i-android" viewBox="0 0 24 24"><rect x="6.5" y="3" width="11" height="18" rx="2"/><path d="M6.5 6.5h11M6.5 17.5h11"/></symbol>
+      <symbol id="pa-i-tela" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.6"/><path d="M9 20h6M12 16.5V20"/></symbol>
+      <symbol id="pa-i-alerta" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4"/><circle cx="12" cy="16.8" r=".5" fill="currentColor"/></symbol>
+      <symbol id="pa-i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+      <symbol id="pa-i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="pa-i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="pa-i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="pa-i-recibo" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5z"/><path d="M9 8.5h6M9 12h6"/></symbol>
+      <symbol id="pa-i-desliga" viewBox="0 0 24 24"><path d="M9 7l-4 4 4 4M5 11h9a5 5 0 0 1 0 10h-1"/></symbol>
+      <symbol id="pa-i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+      <symbol id="pa-i-prazo" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M12 13v3.5h3"/></symbol>
+      <symbol id="pa-i-balao" viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5h0a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="pa-i-cadeado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+      <symbol id="pa-i-pino" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+      <symbol id="pa-i-pessoa" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></symbol>
+      <symbol id="pa-i-loja" viewBox="0 0 24 24"><path d="M4 9.5L5.5 4.5h13L20 9.5"/><path d="M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z"/><path d="M5.5 13v7h13v-7"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="pa-casca">
+    <div class="pa-miolo" id="pa-miolo">
+      <div class="pa-volta-linha"><button type="button" class="pa-volta" data-acao="voltar-painel"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-volta"/></svg>Painel administrativo</button></div>
+      <header class="pa-topo">
+        <div class="pa-larg pa-topo-in">
+          <span class="pa-marca"><span class="pa-glifo" aria-hidden="true"><svg class="pa-ic" style="stroke-width:1.7"><use href="#pa-i-marca"/></svg></span><span>Passe</span></span>
+          <div class="pa-escopo" id="pa-escopo">
+            <button type="button" class="pa-escopo-btn" aria-haspopup="menu" aria-expanded="false" data-acao="escopo"><span class="pa-fav" id="pa-escopo-fav">T</span><span class="pa-escopo-nome" id="pa-escopo-nome">Todos os produtos</span><svg class="pa-ic" style="width:14px;height:14px" aria-hidden="true"><use href="#pa-i-abre"/></svg></button>
+            <div class="pa-menu" role="menu" aria-label="Escopo" id="pa-escopo-menu"></div>
+          </div>
+          <nav class="pa-nav" aria-label="Seções do Passe">
+            <button type="button" data-ir="1"><span class="pa-nav-longo">Livro de passes</span><span class="pa-nav-curto">Livro</span></button>
+            <button type="button" data-ir="2"><span>Pessoa</span></button>
+            <button type="button" data-ir="3"><span>Repasse</span><b id="pa-nav-sus" aria-label="suspeitas">1</b></button>
+          </nav>
+          <button type="button" class="pa-fontes-btn" data-acao="fontes" aria-label="De onde vêm os dados"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-fontes"/></svg><span>Fontes</span></button>
+          <span class="pa-avatar" title="Lia Fernandes · Terra Ateliê">LF</span>
+        </div>
+      </header>
+
+      <div class="pa-larg">
+        <div class="pa-filtro">
+          <h1 class="pa-titulo" id="pa-titulo">Livro de passes<small id="pa-titulo-sub">todos os produtos · sexta, 27/11/2026</small></h1>
+          <span class="pa-selo"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-selo"/></svg>Cidade só, aproximada · nenhum endereço de rede guardado</span>
+          <div class="pa-busca" id="pa-busca">
+            <svg class="pa-ic" aria-hidden="true"><use href="#pa-i-lupa"/></svg>
+            <input type="text" id="pa-busca-campo" enterkeyhint="search" autocomplete="off" placeholder="Nome, e-mail ou pedido" aria-label="Buscar pessoa por nome, e-mail ou pedido">
+            <button type="button" class="pa-busca-x" data-acao="limpar-busca" aria-label="Limpar a busca"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-x"/></svg></button>
+          </div>
+        </div>
+
+        <!-- 1 · livro de passes -->
+        <section class="pa-tela" data-tela="1" aria-label="Livro de passes">
+          <div class="pa-faixa" id="pa-faixa"></div>
+          <div class="pa-g1">
+            <div class="pa-produtos" id="pa-produtos" role="group" aria-label="Filtrar por produto"></div>
+            <section class="pa-cartao pa-pessoas" aria-labelledby="pa-pessoas-tit">
+              <div class="pa-cab"><h2 id="pa-pessoas-tit">Pessoas <span id="pa-pessoas-n"></span></h2><span class="pa-olho" id="pa-pessoas-ordem">quem pede atenção primeiro</span></div>
+              <div class="pa-col" aria-hidden="true"><span>Pessoa</span><span>Passes</span><span>Último uso</span><span style="text-align:right">Situação</span></div>
+              <ol class="pa-lista" id="pa-lista"></ol>
+              <div class="pa-mais-linha"><span id="pa-lista-pe"></span><button type="button" class="pa-link" data-acao="exportar">Exportar CSV</button></div>
+            </section>
+            <aside class="pa-cartao pa-aberta" id="pa-aberta" aria-label="Pessoa aberta"></aside>
+          </div>
+        </section>
+
+        <!-- 2 · pessoa -->
+        <section class="pa-tela" data-tela="2" aria-label="Pessoa">
+          <div class="pa-g2">
+            <section class="pa-cartao pa-quem" id="pa-quem"></section>
+            <section class="pa-cartao pa-quem-mais" id="pa-quem-mais"></section>
+            <section class="pa-passes-dela" aria-labelledby="pa-passes-tit">
+              <div class="pa-sec-tit"><h2 id="pa-passes-tit">Os passes</h2><span id="pa-passes-n"></span></div>
+              <div id="pa-passes"></div>
+            </section>
+            <div class="pa-lado">
+              <section class="pa-cartao" aria-labelledby="pa-apar-tit">
+                <div class="pa-cab"><h3 id="pa-apar-tit">Aparelhos <span id="pa-apar-n"></span></h3><span class="pa-q-ancora"><button type="button" class="pa-q" data-acao="q" aria-expanded="false" aria-label="Como os aparelhos são contados">?</button><span class="pa-balao" data-lado="dir" hidden>Um aparelho é uma instalação do app ou uma sessão da conta da casa. Ele ocupa um furo enquanto a sessão estiver viva; desvincular derruba a sessão nos Acessos e devolve o furo.</span></span></div>
+                <ul class="pa-aparelhos" id="pa-aparelhos"></ul>
+              </section>
+              <section class="pa-cartao" aria-labelledby="pa-trilha-tit">
+                <div class="pa-cab"><h3 id="pa-trilha-tit">Trilha <span>do atendimento</span></h3></div>
+                <ol class="pa-trilha" id="pa-trilha"></ol>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 · repasse -->
+        <section class="pa-tela" data-tela="3" aria-label="Repasse">
+          <div class="pa-g3">
+            <div class="pa-col-regra">
+              <section class="pa-cartao pa-regra" aria-labelledby="pa-regra-tit">
+                <h3 id="pa-regra-tit" class="pa-olho" style="margin-bottom:8px">A regra de alerta</h3>
+                <p id="pa-regra-frase"></p>
+                <div class="pa-passo-linha"><span>Mais de</span><div class="pa-passo" role="group" aria-label="Número de cidades"><button type="button" data-acao="cidades" data-d="-1" aria-label="Menos uma cidade"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-menos"/></svg></button><output id="pa-cid" aria-live="polite">3</output><button type="button" data-acao="cidades" data-d="1" aria-label="Mais uma cidade"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-mais"/></svg></button></div></div>
+                <div class="pa-passo-linha"><span>cidades em</span><div class="pa-seg" role="group" aria-label="Janela de horas" id="pa-horas"><button type="button" data-acao="horas" data-h="24">24 h</button><button type="button" data-acao="horas" data-h="48">48 h</button><button type="button" data-acao="horas" data-h="72">72 h</button></div></div>
+              </section>
+              <section class="pa-cartao" aria-labelledby="pa-sus-tit">
+                <div class="pa-cab"><h3 id="pa-sus-tit">Suspeitas <span id="pa-sus-n"></span></h3><span class="pa-q-ancora"><button type="button" class="pa-q" data-acao="q" aria-expanded="false" aria-label="Como a suspeita é contada">?</button><span class="pa-balao" data-lado="dir" hidden>Para cada passe, uma janela desliza sobre os usos do link e conta as cidades distintas dentro dela. Passou do limite, vira suspeita. A cidade vem aproximada pela rede; nenhum endereço é guardado.</span></span></div>
+                <ol class="pa-sus-lista" id="pa-sus-lista"></ol>
+              </section>
+            </div>
+            <section class="pa-cartao pa-caso" id="pa-caso" aria-label="O caso aberto"></section>
+            <div class="pa-col-saidas" id="pa-col-saidas"></div>
+          </div>
+        </section>
+
+        <footer class="pa-rodape">
+          <span class="pa-rodape-l"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-selo"/></svg>Mostra o uso, não vigia ninguém: cidade aproximada e nenhum endereço de rede.</span>
+          <span class="pa-rodape-acoes"><span class="pa-mono">atualizado às <span id="pa-hora">10:40</span></span><button type="button" data-acao="exportar">Exportar CSV</button><button type="button" data-acao="como">Como funciona</button><button type="button" data-acao="fontes">De onde vêm os dados</button></span>
+        </footer>
+      </div>
+    </div>
+
+    <div class="pa-veu" data-acao="fechar-folha"></div>
+
+    <section class="pa-folha" data-folha="acao" role="dialog" aria-modal="true" aria-labelledby="pa-acao-tit">
+      <div class="pa-puxador" aria-hidden="true"></div>
+      <div class="pa-folha-topo"><div style="flex:1;min-width:0"><h2 id="pa-acao-tit">Ação</h2><p id="pa-acao-sub"></p></div><button type="button" class="pa-fechar" data-acao="fechar-folha" aria-label="Fechar"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-x"/></svg></button></div>
+      <div class="pa-folha-rolo">
+        <div class="pa-acao-antes" id="pa-acao-antes"></div>
+        <div class="pa-aviso-perigo" id="pa-acao-perigo" hidden><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-alerta"/></svg><span id="pa-acao-perigo-txt"></span></div>
+        <div class="pa-escolha" id="pa-acao-escolha"></div>
+        <span class="pa-campo-rot" id="pa-motivo-rot">Motivo (obrigatório)</span>
+        <div class="pa-motivos" id="pa-motivos" role="radiogroup" aria-labelledby="pa-motivo-rot"></div>
+        <label class="pa-campo-rot" for="pa-nota">Nota para a trilha (opcional)</label>
+        <input type="text" class="pa-nota" id="pa-nota" autocomplete="off" placeholder="Ex.: pediu pelo Recado às 09:31">
+      </div>
+      <div class="pa-folha-pe"><button type="button" class="pa-btn" data-acao="fechar-folha">Cancelar</button><button type="button" class="pa-btn pa-btn-pri" data-acao="confirmar" id="pa-confirmar">Confirmar</button></div>
+    </section>
+
+    <section class="pa-folha" data-folha="fontes" role="dialog" aria-modal="true" aria-labelledby="pa-fontes-tit">
+      <div class="pa-puxador" aria-hidden="true"></div>
+      <div class="pa-folha-topo"><div style="flex:1;min-width:0"><h2 id="pa-fontes-tit">De onde vêm os dados</h2><p>O que o Passe lê, o que ele nunca guarda e o que ele entrega ao painel.</p></div><button type="button" class="pa-fechar" data-acao="fechar-folha" aria-label="Fechar"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-x"/></svg></button></div>
+      <div class="pa-folha-rolo" id="pa-fontes-rolo"></div>
+    </section>
+
+    <section class="pa-folha" data-folha="como" role="dialog" aria-modal="true" aria-labelledby="pa-como-tit">
+      <div class="pa-puxador" aria-hidden="true"></div>
+      <div class="pa-folha-topo"><div style="flex:1;min-width:0"><h2 id="pa-como-tit">Como funciona</h2><p>Do pedido ao furo, em quatro passos.</p></div><button type="button" class="pa-fechar" data-acao="fechar-folha" aria-label="Fechar"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-x"/></svg></button></div>
+      <div class="pa-folha-rolo">
+        <ol class="pa-passos-como">
+          <li><b>A compra vira passe</b>A loja avisa cada compra que dá acesso a algo digital, e o recibo da loja de apps faz o mesmo pelo app. O passe nasce preso à conta da pessoa, com prazo e limite.</li>
+          <li><b>Cada uso fura o passe</b>O link de download é assinado e de vida curta: cada uso fica registrado com a cidade aproximada. No app, cada instalação ocupa um furo enquanto a sessão estiver viva.</li>
+          <li><b>A regra só levanta a mão</b>Quando o mesmo passe anda por cidades demais em poucas horas, ele aparece em Repasse. Nada é bloqueado sozinho: quem decide é a casa, com motivo.</li>
+          <li><b>Toda ação deixa rastro</b>Reenviar, liberar, desvincular, estender e revogar entram na trilha com quem fez e por quê, e podem ser desfeitos. Revogar derruba a sessão nos Acessos.</li>
+        </ol>
+        <p class="pa-nunca" style="margin-top:18px">O Passe não é trava contra cópia e não promete impedir pirataria: ele mostra o uso para a casa atender melhor e perceber o que foge do normal.</p>
+      </div>
+    </section>
+
+    <div class="pa-aviso" id="pa-aviso" role="status" aria-live="polite"><span class="pa-aviso-txt" id="pa-aviso-txt"></span><button type="button" data-acao="desfazer" hidden>Desfazer</button><button type="button" class="pa-aviso-x" data-acao="fechar-aviso" aria-label="Fechar aviso"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-x"/></svg></button></div>
+  </div>
+</main>
+<template id="maquete-miniatura">
+<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Miniatura do Passe: lista de pessoas e um passe picotado verde-azinhavre com furos">
+  <rect width="320" height="180" fill="#f3f5f4"/>
+  <rect x="14" y="12" width="18" height="18" rx="5" fill="#1f7068"/>
+  <rect x="18" y="17.5" width="10" height="7" rx="1.2" fill="none" stroke="#fff" stroke-width="1.3"/><circle cx="23" cy="21" r="1.3" fill="#fff"/>
+  <rect x="38" y="17" width="40" height="8" rx="4" fill="#161b1c" fill-opacity=".82"/>
+  <rect x="226" y="13" width="80" height="16" rx="6" fill="#161b1c" fill-opacity=".07"/><rect x="229" y="16" width="26" height="10" rx="4" fill="#fff"/>
+  <rect x="14" y="40" width="150" height="128" rx="9" fill="#fff" stroke="#161b1c" stroke-opacity=".09"/>
+  <g fill="#161b1c">
+    <circle cx="30" cy="60" r="7" fill="#1f7068"/><rect x="42" y="55" width="50" height="5" rx="2.5" fill-opacity=".8"/><rect x="42" y="63" width="36" height="4" rx="2" fill-opacity=".3"/>
+    <circle cx="30" cy="88" r="7" fill-opacity=".12"/><rect x="42" y="83" width="44" height="5" rx="2.5" fill-opacity=".8"/><rect x="42" y="91" width="30" height="4" rx="2" fill-opacity=".3"/>
+    <circle cx="30" cy="116" r="7" fill-opacity=".12"/><rect x="42" y="111" width="54" height="5" rx="2.5" fill-opacity=".8"/><rect x="42" y="119" width="40" height="4" rx="2" fill-opacity=".3"/>
+    <circle cx="30" cy="144" r="7" fill-opacity=".12"/><rect x="42" y="139" width="40" height="5" rx="2.5" fill-opacity=".8"/><rect x="42" y="147" width="28" height="4" rx="2" fill-opacity=".3"/>
+  </g>
+  <rect x="16" y="49" width="146" height="24" rx="5" fill="#2b8a80" fill-opacity=".1"/>
+  <g><circle cx="112" cy="58" r="3" fill="#28302f" stroke="#2b8a80" stroke-width="1.4"/><circle cx="121" cy="58" r="3" fill="#28302f" stroke="#2b8a80" stroke-width="1.4"/><circle cx="130" cy="58" r="3" fill="#28302f" stroke="#2b8a80" stroke-width="1.4"/><circle cx="139" cy="58" r="3" fill="#28302f" stroke="#2b8a80" stroke-width="1.4"/><circle cx="148" cy="58" r="3" fill="#28302f" stroke="#2b8a80" stroke-width="1.4"/></g>
+  <g fill="#f8faf9" stroke="#161b1c" stroke-opacity=".25" stroke-dasharray="1.5 1.5"><circle cx="112" cy="114" r="3"/><circle cx="121" cy="114" r="3"/></g><circle cx="130" cy="114" r="3" fill="#28302f" stroke="#2b8a80" stroke-width="1.4"/>
+  <path d="M178 40h120a8 8 0 0 1 8 8v40a8 8 0 0 1-8 8H178a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8z" fill="#fff" stroke="#161b1c" stroke-opacity=".18"/>
+  <path d="M170 48a8 8 0 0 1 8-8h22v56h-22a8 8 0 0 1-8-8z" fill="#e4e8e7"/>
+  <circle cx="200" cy="40" r="5" fill="#f3f5f4"/><circle cx="200" cy="96" r="5" fill="#f3f5f4"/>
+  <path d="M200 46v44" stroke="#161b1c" stroke-opacity=".3" stroke-dasharray="2 3"/>
+  <rect x="179" y="50" width="12" height="12" rx="3" fill="#fff"/><rect x="183" y="66" width="4" height="22" rx="2" fill="#161b1c" fill-opacity=".35"/>
+  <rect x="210" y="50" width="58" height="7" rx="3.5" fill="#161b1c" fill-opacity=".82"/><rect x="210" y="61" width="40" height="4" rx="2" fill="#161b1c" fill-opacity=".3"/>
+  <g stroke="#2b8a80" stroke-width="2"><circle cx="216" cy="80" r="5" fill="#28302f"/><circle cx="231" cy="80" r="5" fill="#28302f"/><circle cx="246" cy="80" r="5" fill="#28302f"/><circle cx="261" cy="80" r="5" fill="#28302f"/><circle cx="276" cy="80" r="5" fill="#28302f"/></g>
+  <rect x="272" y="48" width="28" height="10" rx="3" fill="#b07010" fill-opacity=".18"/>
+  <path d="M178 106h120a8 8 0 0 1 8 8v46a8 8 0 0 1-8 8H178a8 8 0 0 1-8-8v-46a8 8 0 0 1 8-8z" fill="#fff" stroke="#161b1c" stroke-opacity=".18"/>
+  <path d="M170 114a8 8 0 0 1 8-8h22v62h-22a8 8 0 0 1-8-8z" fill="#e4e8e7"/>
+  <circle cx="200" cy="106" r="5" fill="#f3f5f4"/><circle cx="200" cy="168" r="5" fill="#f3f5f4"/>
+  <rect x="210" y="116" width="50" height="7" rx="3.5" fill="#161b1c" fill-opacity=".82"/><rect x="210" y="127" width="36" height="4" rx="2" fill="#161b1c" fill-opacity=".3"/>
+  <circle cx="216" cy="148" r="5" fill="#28302f" stroke="#2b8a80" stroke-width="2"/><circle cx="231" cy="148" r="5" fill="#28302f" stroke="#2b8a80" stroke-width="2"/><circle cx="246" cy="148" r="5" fill="#f8faf9" stroke="#161b1c" stroke-opacity=".3" stroke-dasharray="2 2"/>
+</svg>
+</template>
+<!-- stand:captura:inicio -->
+<script>
+// Stand · captura. Fica logo antes do script do app: neste instante o DOM ainda é exatamente a marcação escrita no
+// arquivo (o app não rodou). É daqui que sai o código do botão "Código", sem guardar uma segunda cópia no arquivo.
+window.__standFonte = "<!doctype html>\n" + document.documentElement.outerHTML;
+</script>
+<!-- stand:captura:fim -->
+<script id="app-script">
+// Passe: o app sozinho. Tudo é local e fictício (universo Terra Ateliê): os passes vivem na memória, a regra de
+// suspeita é calculada aqui e nenhuma ação sai da página.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var calmo = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // as durações moram nas variáveis do CSS (--pa-t1 a --pa-t4); o script lê de lá em milissegundos
+  function dur(v) { return Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue(v)) * 1000) || 0; }
+
+  // ── ajudantes de DOM: o que vem de dado ou de digitação entra sempre como texto ──
+  function h(tag, attrs, filhos) {
+    var n = document.createElement(tag), k;
+    for (k in attrs || {}) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    [].concat(filhos == null ? [] : filhos).forEach(function (f) { if (f != null && f !== false) n.appendChild(typeof f === "string" || typeof f === "number" ? document.createTextNode(String(f)) : f); });
+    return n;
+  }
+  function sv(tag, attrs, filhos) {
+    var n = document.createElementNS(SVGNS, tag), k;
+    for (k in attrs || {}) if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+    [].concat(filhos || []).forEach(function (f) { if (f != null) n.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+    return n;
+  }
+  function ic(nome, estilo) {
+    var s = sv("svg", {"class": "pa-ic", "aria-hidden": "true", style: estilo || null});
+    s.appendChild(sv("use", {href: "#pa-i-" + nome}));
+    return s;
+  }
+  function $(sel, raiz) { return (raiz || app).querySelector(sel); }
+  function todos(sel, raiz) { return Array.prototype.slice.call((raiz || app).querySelectorAll(sel)); }
+  function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function semAcento(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function plural(n, um, varios) { return n + " " + (n === 1 ? um : varios); }
+  function dois(n) { return (n < 10 ? "0" : "") + n; }
+  // "?" que explica um número: o balão abre ao lado, por toque ou teclado
+  function q(rotulo, texto, lado) {
+    return h("span", {"class": "pa-q-ancora"}, [
+      h("button", {type: "button", "class": "pa-q", "data-acao": "q", "aria-expanded": "false", "aria-label": rotulo, text: "?"}),
+      h("span", {"class": "pa-balao", "data-lado": lado || null, hidden: true, text: texto})
+    ]);
+  }
+
+  // ── tempo: minutos desde 01/11/2026 00:00; hoje é sexta, 27/11/2026 ──
+  function t(dia, hh, mm, mes) { var base = {8: -92, 10: -31, 12: 30}[mes] || 0; return (base + dia - 1) * 1440 + hh * 60 + (mm || 0); }
+  var HOJE = 27, relogio = 10 * 60 + 40;   // o relógio da maquete anda um minuto a cada ação
+  function agoraT() { return t(HOJE, 0, 0) + relogio; }
+  function horaTxt(min) { return dois(Math.floor(min / 60) % 24) + ":" + dois(min % 60); }
+  function diaDe(tm) { return Math.floor(tm / 1440) + 1; }
+  function dataTxt(tm) { var d = new Date(2026, 10, 1); d.setMinutes(tm); return dois(d.getDate()) + "/" + dois(d.getMonth() + 1); }
+  function quandoTxt(tm) {
+    var d = diaDe(tm), hm = horaTxt(((tm % 1440) + 1440) % 1440);
+    if (tm >= 0 && d === HOJE) return "hoje " + hm;
+    if (tm >= 0 && d === HOJE - 1) return "ontem " + hm;
+    return dataTxt(tm) + " " + hm;
+  }
+
+  // ── produtos ──
+  var PRODUTOS = {
+    apostila: {nome: "Apostila do ateliê", curto: "Apostila", escopo: "loja", ic: "apostila", tipo: "downloads", total: 212, onde: "terraatelie.com.br"},
+    app: {nome: "App Terra Oficinas", curto: "App", escopo: "app", ic: "app", tipo: "aparelhos", onde: "pela inscrição na turma",
+      turmas: [["Torno", 22], ["Esmaltação", 18], ["Queima de raku", 14], ["Torno iniciante", 10]]},
+    clube: {nome: "Clube do Barro", curto: "Clube", escopo: "loja", ic: "clube", tipo: "aparelhos", total: 41, onde: "terraatelie.com.br"}
+  };
+  PRODUTOS.app.total = PRODUTOS.app.turmas.reduce(function (s, x) { return s + x[1]; }, 0);
+  var ORDEM_PROD = ["apostila", "app", "clube"];
+  var ESCOPOS = [
+    {id: "todos", nome: "Todos os produtos", fav: "T", dica: "3 produtos"},
+    {id: "loja", nome: "terraatelie.com.br", fav: "L", dica: "apostila e Clube"},
+    {id: "app", nome: "app Terra Oficinas", fav: "A", dica: "turmas"}
+  ];
+
+  // ── pessoas (fictícias) ──
+  function U(dia, hh, mm, cidade, uf, apar) { return {t: t(dia, hh, mm), cidade: cidade, uf: uf, apar: apar}; }
+  var PESSOAS = [
+    {id: "juliana", nome: "Juliana Moura", cidade: "Goiânia", uf: "GO", email: "juliana.moura@exemplo.com.br", desde: "março de 2025", entrou: t(27, 9, 12),
+      recado: {quando: "hoje 09:31", texto: "Troquei de celular e o app não deixa entrar no novo. E a apostila diz que acabou o limite de downloads."},
+      pedidos: [["#4821", "Apostila do ateliê", "03/11"], ["#4402", "Turma de esmaltação", "02/10"], ["#3917", "Clube do Barro, assinatura", "05/2026"]],
+      aparelhos: [
+        {id: "j1", nome: "iPhone 15", sistema: "iOS", ic: "iphone", visto: t(27, 9, 12), cidade: "Goiânia", nota: "tentou abrir o app hoje 09:12"},
+        {id: "j2", nome: "Mac", sistema: "macOS", ic: "mac", visto: t(26, 21, 40), cidade: "Goiânia"},
+        {id: "j3", nome: "Celular antigo", sistema: "iOS", ic: "android", visto: t(14, 18, 5, 8), cidade: "Goiânia", velho: true}
+      ],
+      passes: [
+        {id: "j-ap", prod: "apostila", codigo: "TA-7K2Q-M9XD", pedido: "#4821", desde: "03/11", limite: 5, link: "link venceu em 06/11",
+          usos: [U(3, 20, 10, "Goiânia", "GO", "Mac"), U(3, 20, 31, "Goiânia", "GO", "Celular antigo"), U(10, 8, 2, "Goiânia", "GO", "Mac"), U(18, 22, 47, "Goiânia", "GO", "Mac"), U(26, 21, 40, "Goiânia", "GO", "Mac")]},
+        {id: "j-app", prod: "app", codigo: "TA-3HQ8-W2LC", pedido: "#4402", desde: "02/10", turma: "Esmaltação", ate: t(20, 23, 59, 12), limite: 2, apar: ["j3", "j2"]},
+        {id: "j-cl", prod: "clube", codigo: "TA-C1B0-J7MM", pedido: "#3917", desde: "05/2026", limite: 2, apar: ["j2"], estado: "pausado", pausa: "pausado por ela em 02/11"}
+      ],
+      trilha: [{t: t(27, 9, 40), quem: "MC", txt: "Respondeu no Recado: pediu o modelo do celular novo"}, {t: t(3, 20, 9), quem: "loja", txt: "Pedido #4821 criou o passe da apostila"}]},
+    {id: "bruno", nome: "Bruno Araújo", cidade: "Anápolis", uf: "GO", email: "bruno.araujo@exemplo.com.br", desde: "novembro de 2026", entrou: t(26, 19, 2),
+      pedidos: [["#4877", "Apostila do ateliê", "21/11"]],
+      aparelhos: [
+        {id: "b1", nome: "iPhone 13", sistema: "iOS", ic: "iphone", visto: t(26, 19, 2), cidade: "Anápolis"},
+        {id: "b2", nome: "Celular", sistema: "Android", ic: "android", visto: t(25, 9, 40), cidade: "Goiânia"},
+        {id: "b3", nome: "Computador", sistema: "Windows", ic: "tela", visto: t(25, 22, 5), cidade: "Uberlândia"},
+        {id: "b4", nome: "Tablet", sistema: "Android", ic: "android", visto: t(26, 13, 30), cidade: "Palmas"}
+      ],
+      passes: [{id: "b-ap", prod: "apostila", codigo: "TA-9P4D-R6TB", pedido: "#4877", desde: "21/11", limite: 5, link: "link válido até 28/11",
+        usos: [U(24, 20, 14, "Anápolis", "GO", "iPhone 13"), U(25, 9, 40, "Goiânia", "GO", "Celular"), U(25, 22, 5, "Uberlândia", "MG", "Computador"), U(26, 13, 30, "Palmas", "TO", "Tablet"), U(26, 19, 2, "Anápolis", "GO", "iPhone 13")]}],
+      trilha: [{t: t(21, 18, 47), quem: "loja", txt: "Pedido #4877 criou o passe da apostila"}]},
+    {id: "tereza", nome: "Tereza Campos", cidade: "Pirenópolis", uf: "GO", email: "tereza.campos@exemplo.com.br", desde: "novembro de 2026", entrou: t(22, 16, 20),
+      pedidos: [["#4880", "Apostila do ateliê", "22/11"]],
+      aparelhos: [{id: "t1", nome: "Celular", sistema: "Android", ic: "android", visto: t(22, 16, 20), cidade: "Pirenópolis"}],
+      passes: [{id: "t-ap", prod: "apostila", codigo: "TA-4TZC-P8NQ", pedido: "#4880", desde: "22/11", limite: 5, link: "o e-mail do link voltou em 22/11", naoAbriu: true, usos: []}],
+      trilha: [{t: t(22, 16, 22), quem: "loja", txt: "Pedido #4880 criou o passe; o e-mail com o link voltou"}]},
+    {id: "helena", nome: "Helena Prado", cidade: "Goiás", uf: "GO", email: "helena.prado@exemplo.com.br", desde: "agosto de 2026", entrou: t(20, 7, 55),
+      pedidos: [["#4610", "Apostila do ateliê", "01/11"]],
+      aparelhos: [{id: "h1", nome: "Tablet", sistema: "iPadOS", ic: "iphone", visto: t(20, 7, 55), cidade: "Goiás"}, {id: "h2", nome: "iPhone 12", sistema: "iOS", ic: "iphone", visto: t(12, 22, 3), cidade: "Goiás"}],
+      passes: [{id: "h-ap", prod: "apostila", codigo: "TA-2HLP-V5GA", pedido: "#4610", desde: "01/11", limite: 5, link: "link venceu em 04/11",
+        usos: [U(1, 9, 1, "Goiás", "GO", "Tablet"), U(3, 21, 30, "Goiás", "GO", "iPhone 12"), U(5, 8, 12, "Goiás", "GO", "Tablet"), U(12, 22, 3, "Goiás", "GO", "iPhone 12"), U(20, 7, 55, "Goiás", "GO", "Tablet")]}],
+      trilha: [{t: t(1, 8, 58), quem: "loja", txt: "Pedido #4610 criou o passe da apostila"}]},
+    {id: "rafael", nome: "Rafael Siqueira", cidade: "Brasília", uf: "DF", email: "rafael.siqueira@exemplo.com.br", desde: "junho de 2026", entrou: t(27, 8, 3),
+      pedidos: [["#4755", "Apostila do ateliê", "15/11"], ["#4390", "Turma de torno", "30/09"], ["#4011", "Clube do Barro, assinatura", "06/2026"]],
+      aparelhos: [{id: "r1", nome: "iPhone 14", sistema: "iOS", ic: "iphone", visto: t(27, 8, 3), cidade: "Brasília"}, {id: "r2", nome: "Notebook", sistema: "Windows", ic: "tela", visto: t(24, 18, 0), cidade: "Goiânia"}],
+      passes: [
+        {id: "r-ap", prod: "apostila", codigo: "TA-8RSQ-K3UE", pedido: "#4755", desde: "15/11", limite: 5, link: "link venceu em 18/11", usos: [U(23, 8, 0, "Brasília", "DF", "iPhone 14"), U(24, 18, 0, "Goiânia", "GO", "Notebook")]},
+        {id: "r-app", prod: "app", codigo: "TA-5FJW-T2RS", pedido: "#4390", desde: "30/09", turma: "Torno", ate: t(18, 23, 59, 12), limite: 2, apar: ["r1", "r2"]},
+        {id: "r-cl", prod: "clube", codigo: "TA-C7KD-R4SI", pedido: "#4011", desde: "06/2026", limite: 2, apar: ["r1"]}
+      ], trilha: []},
+    {id: "aline", nome: "Aline Figueiredo", cidade: "Recife", uf: "PE", email: "aline.figueiredo@exemplo.com.br", desde: "julho de 2026", entrou: t(22, 8, 15),
+      pedidos: [["#4712", "Apostila do ateliê", "20/11"], ["#4120", "Clube do Barro, assinatura", "07/2026"]],
+      aparelhos: [{id: "a1", nome: "iPhone 15", sistema: "iOS", ic: "iphone", visto: t(22, 8, 15), cidade: "Jaboatão dos Guararapes"}],
+      passes: [
+        {id: "a-ap", prod: "apostila", codigo: "TA-6AFG-Y1PE", pedido: "#4712", desde: "20/11", limite: 5, link: "link venceu em 23/11", usos: [U(21, 10, 0, "Recife", "PE", "iPhone 15"), U(21, 19, 30, "Olinda", "PE", "iPhone 15"), U(22, 8, 15, "Jaboatão dos Guararapes", "PE", "iPhone 15")]},
+        {id: "a-cl", prod: "clube", codigo: "TA-C3AF-N9QW", pedido: "#4120", desde: "07/2026", limite: 2, apar: ["a1"]}
+      ], trilha: []},
+    {id: "caio", nome: "Caio Mendes", cidade: "Goiânia", uf: "GO", email: "caio.mendes@exemplo.com.br", desde: "outubro de 2026", entrou: t(26, 7, 48),
+      pedidos: [["#4501", "Turma de queima de raku", "14/10"]],
+      aparelhos: [{id: "c1", nome: "iPhone 13", sistema: "iOS", ic: "iphone", visto: t(26, 7, 48), cidade: "Goiânia"}, {id: "c2", nome: "Tablet", sistema: "Android", ic: "android", visto: t(25, 20, 15), cidade: "Goiânia"}],
+      passes: [{id: "c-app", prod: "app", codigo: "TA-1CMR-Q6KX", pedido: "#4501", desde: "14/10", turma: "Queima de raku", ate: t(12, 23, 59, 12), limite: 2, apar: ["c1", "c2"]}], trilha: []},
+    {id: "joana", nome: "Joana Bittencourt", cidade: "Pirenópolis", uf: "GO", email: "joana.bittencourt@exemplo.com.br", desde: "maio de 2026", entrou: t(25, 19, 20),
+      pedidos: [["#4415", "Turma de esmaltação", "03/10"], ["#3820", "Clube do Barro, assinatura", "05/2026"]],
+      aparelhos: [{id: "o1", nome: "iPhone 14", sistema: "iOS", ic: "iphone", visto: t(25, 19, 20), cidade: "Pirenópolis"}],
+      passes: [
+        {id: "o-app", prod: "app", codigo: "TA-7JBN-E2XL", pedido: "#4415", desde: "03/10", turma: "Esmaltação", ate: t(20, 23, 59, 12), limite: 2, apar: ["o1"]},
+        {id: "o-cl", prod: "clube", codigo: "TA-C8JB-W5HD", pedido: "#3820", desde: "05/2026", limite: 2, apar: ["o1"]}
+      ], trilha: []},
+    {id: "pedro", nome: "Pedro Vasconcelos", cidade: "São Paulo", uf: "SP", email: "pedro.vasconcelos@exemplo.com.br", desde: "novembro de 2026", entrou: t(19, 23, 10),
+      pedidos: [["#4690", "Apostila do ateliê", "17/11"]],
+      aparelhos: [{id: "p1", nome: "Mac", sistema: "macOS", ic: "mac", visto: t(19, 23, 10), cidade: "São Paulo"}],
+      passes: [{id: "p-ap", prod: "apostila", codigo: "TA-3PVX-L7DS", pedido: "#4690", desde: "17/11", limite: 5, link: "link venceu em 20/11", usos: [U(17, 21, 3, "São Paulo", "SP", "Mac"), U(19, 23, 10, "São Paulo", "SP", "Mac")]}], trilha: []},
+    {id: "renata", nome: "Renata Duarte", cidade: "Brasília", uf: "DF", email: "renata.duarte@exemplo.com.br", desde: "abril de 2026", entrou: t(30, 12, 0, 10),
+      pedidos: [["#3702", "Clube do Barro, assinatura", "04/2026"]],
+      aparelhos: [],
+      passes: [{id: "n-cl", prod: "clube", codigo: "TA-C2RD-H8PB", pedido: "#3702", desde: "04/2026", limite: 2, apar: [], estado: "pausado", pausa: "pausado por ela em 30/10"}], trilha: []}
+  ];
+
+  // ── leituras: tudo o que aparece em mais de um lugar sai daqui ──
+  function pessoa(id) { for (var i = 0; i < PESSOAS.length; i++) if (PESSOAS[i].id === id) return PESSOAS[i]; return null; }
+  function passeDe(pid) { var r = null; PESSOAS.forEach(function (p) { p.passes.forEach(function (x) { if (x.id === pid) r = {p: p, x: x}; }); }); return r; }
+  function aparelho(p, aid) { for (var i = 0; i < p.aparelhos.length; i++) if (p.aparelhos[i].id === aid) return p.aparelhos[i]; return null; }
+  function usados(x) { return PRODUTOS[x.prod].tipo === "downloads" ? x.usos.length : x.apar.length; }
+  function estadoDo(x) { return x.estado || "ativo"; }
+  function noLimite(x) { return estadoDo(x) === "ativo" && usados(x) >= x.limite; }
+  function unidade(x) { return PRODUTOS[x.prod].tipo === "downloads" ? "downloads" : "aparelhos"; }
+
+  // a regra: mais de N cidades distintas numa janela deslizante de H horas
+  var regra = {N: 3, H: 48};
+  function janela(x) {
+    if (!x.usos || !x.usos.length) return null;
+    var u = x.usos.slice().sort(function (a, b) { return a.t - b.t; }), melhor = null, jans = [];
+    u.forEach(function (a, i) {
+      var cid = {}, fim = a.t, n = 0;
+      for (var j = i; j < u.length && u[j].t - a.t <= regra.H * 60; j++) { if (!cid[u[j].cidade]) { cid[u[j].cidade] = 1; n++; } fim = u[j].t; }
+      jans.push({n: n, ini: a.t, fim: fim});
+      if (!melhor || n > melhor.n || (n === melhor.n && fim - a.t < melhor.fim - melhor.ini)) melhor = {n: n, ini: a.t, fim: fim};
+    });
+    // ini/fim: a janela mais curta (é o que a regra mede); de/ate: todos os usos que caem em alguma janela com o mesmo n
+    // (é o período que a faixa e a mensagem citam: "entre 24/11 e 26/11")
+    melhor.de = melhor.ini; melhor.ate = melhor.fim;
+    jans.forEach(function (w) { if (w.n === melhor.n) { melhor.de = Math.min(melhor.de, w.ini); melhor.ate = Math.max(melhor.ate, w.fim); } });
+    return melhor;
+  }
+  function suspeitas() {
+    var r = [];
+    PESSOAS.forEach(function (p) { p.passes.forEach(function (x) {
+      if (!x.usos) return;
+      var j = janela(x);
+      if (x.trato || (j && j.n > regra.N)) r.push({p: p, x: x, j: j, dispara: !!(j && j.n > regra.N)});
+    }); });
+    // o que já foi tratado só continua na lista se a regra de agora ainda o pega
+    r = r.filter(function (s) { return s.dispara; });
+    r.sort(function (a, b) { return (a.x.trato ? 1 : 0) - (b.x.trato ? 1 : 0) || b.j.n - a.j.n; });
+    return r;
+  }
+  function abertas() { return suspeitas().filter(function (s) { return !s.x.trato || s.x.trato === "avisado"; }); }
+  function horasDe(j) { return Math.max(1, Math.round((j.fim - j.ini) / 60)); }
+  function diasDe(j) { return Math.max(1, Math.ceil((j.ate - j.de) / 1440)); }
+  function pessoasNoLimite(prod) {
+    return PESSOAS.filter(function (p) { return p.passes.some(function (x) { return (!prod || x.prod === prod) && noLimite(x); }); });
+  }
+  // a situação de uma pessoa olha só os passes dos produtos em tela (sem lista, todos)
+  function situacao(p, prods) {
+    var ps = prods ? p.passes.filter(function (x) { return prods.indexOf(x.prod) >= 0; }) : p.passes;
+    var sus = abertas().some(function (s) { return s.p === p && ps.indexOf(s.x) >= 0; });
+    if (sus) return {tom: "suspeita", txt: "Suspeita", ic: "alerta", ordem: 0};
+    if (ps.some(function (x) { return estadoDo(x) === "revogado"; })) return {tom: "revogado", txt: "Revogado", ic: "cadeado", ordem: 1};
+    if (ps.some(noLimite)) return {tom: "limite", txt: "No limite", ic: "alerta", ordem: 1};
+    if (ps.some(function (x) { return x.naoAbriu; })) return {tom: "limite", txt: "Link não aberto", ic: "link", ordem: 2};
+    if (ps.every(function (x) { return estadoDo(x) === "pausado"; })) return {tom: "pausado", txt: "Pausado", ic: "relogio", ordem: 4};
+    return {tom: "ativo", txt: "Em dia", ic: "selo", ordem: 3};
+  }
+  function ultimoUso(p) {
+    var m = p.entrou;
+    p.aparelhos.forEach(function (a) { if (!a.solto && a.visto > m) m = a.visto; });
+    p.passes.forEach(function (x) { (x.usos || []).forEach(function (u) { if (u.t > m) m = u.t; }); });
+    return m;
+  }
+  // o azulejo diz "no limite de aparelhos": conta só quem tem um passe por aparelho (app ou Clube) no limite
+  function azulejo() {
+    var lim = PESSOAS.filter(function (p) { return p.passes.some(function (x) { return PRODUTOS[x.prod].tipo === "aparelhos" && noLimite(x); }); }).length, sus = abertas().length;
+    return {lim: lim, sus: sus, txt: lim + " no limite de aparelhos · " + plural(sus, "suspeita", "suspeitas"), tom: lim || sus ? "atencao" : "calmo"};
+  }
+
+  // ── estado da interface ──
+  var ui = {tela: 1, escopo: "todos", prod: null, busca: "", sel: "juliana", pessoa: "juliana", caso: "b-ap", saida: "avisar",
+    anima: null, desfazer: null, relogioAviso: 0, voltaFoco: null, acao: null, motivo: null, escolha: null, novoTrilha: null, focoUso: -1, abertoEm: relogio};
+  var QUEM = {LF: "Lia Fernandes", MC: "Marina Couto", DR: "Davi Reis", loja: "a loja, automático"};
+  // a partir de 760 px a pessoa abre ao lado da lista (tablet e ampla); abaixo disso, tocar numa pessoa abre o Atendimento
+  function largo() { return app.clientWidth >= 760; }
+  function prodsDoEscopo() { return ORDEM_PROD.filter(function (k) { return ui.escopo === "todos" || PRODUTOS[k].escopo === ui.escopo; }); }
+  function iniciais(nome) { var p = nome.split(" "); return (p[0][0] + p[p.length - 1][0]).toUpperCase(); }
+
+  // ── a assinatura: o passe picotado ──
+  function tomDo(x) { var e = estadoDo(x); return e !== "ativo" ? e : noLimite(x) ? "limite" : "ativo"; }
+  function furos(x, classe) {
+    var n = usados(x), caixa = h("span", {"class": "pa-furos" + (classe ? " " + classe : ""), role: "img",
+      "aria-label": n + " de " + x.limite + " " + unidade(x) + " em uso"}), p = passeDe(x.id).p;
+    for (var i = 0; i < x.limite; i++) {
+      var tit = i < n ? (x.usos ? "download em " + quandoTxt(x.usos[i].t) + " · " + x.usos[i].apar : (aparelho(p, x.apar[i]) || {}).nome) : "livre";
+      var f = h("i", {"class": "pa-furo", "data-uso": i < n, title: tit});
+      if (ui.anima && ui.anima.passe === x.id && ui.anima.i === i && !classe) f.setAttribute(ui.anima.tipo === "novo" ? "data-novo" : "data-solto", "");
+      caixa.appendChild(f);
+    }
+    return caixa;
+  }
+  function chipDo(x) {
+    var tom = tomDo(x);
+    if (x.naoAbriu && tom === "ativo") return h("span", {"class": "pa-chip", "data-tom": "limite"}, [ic("link"), "Link não aberto"]);
+    var txt = {ativo: "Ativo", limite: "No limite", pausado: "Pausado", revogado: "Revogado"}[tom];
+    return h("span", {"class": "pa-chip", "data-tom": tom}, [ic(tom === "ativo" ? "selo" : tom === "limite" ? "alerta" : tom === "revogado" ? "cadeado" : "relogio"), txt]);
+  }
+  function prazoTxt(x) {
+    if (estadoDo(x) === "revogado") return "revogado às " + horaTxt(x.revogadoEm);
+    if (x.prod === "apostila") return x.umAparelho ? "só abre no " + x.umAparelho : x.link;
+    if (x.prod === "app") return "turma de " + x.turma.toLowerCase() + " · até " + dataTxt(x.ate);
+    return estadoDo(x) === "pausado" ? x.pausa : "assinatura ativa";
+  }
+  function passeCartao(p, x, comAcoes) {
+    var pr = PRODUTOS[x.prod], n = usados(x), tom = tomDo(x);
+    var acoes = null;
+    if (comAcoes && estadoDo(x) === "ativo") {
+      acoes = h("div", {"class": "pa-passe-acoes"});
+      if (x.prod === "apostila") {
+        acoes.appendChild(h("button", {type: "button", "class": "pa-btn", "data-acao": "acao", "data-tipo": "reenviar", "data-passe": x.id, "data-chave": "reenviar-" + x.id}, [ic("link"), "Reenviar o link"]));
+        acoes.appendChild(h("button", {type: "button", "class": "pa-btn" + (noLimite(x) ? " pa-btn-pri" : ""), "data-acao": "acao", "data-tipo": "liberar", "data-passe": x.id, "data-chave": "liberar-" + x.id}, [ic("baixar"), "Liberar downloads"]));
+      } else if (x.prod === "app") {
+        acoes.appendChild(h("button", {type: "button", "class": "pa-btn", "data-acao": "acao", "data-tipo": "estender", "data-passe": x.id, "data-chave": "estender-" + x.id}, [ic("prazo"), "Estender o prazo"]));
+        if (noLimite(x)) acoes.appendChild(h("button", {type: "button", "class": "pa-btn pa-btn-pri", "data-acao": "ir-aparelhos", "data-passe": x.id, "data-chave": "irapar-" + x.id}, [ic("desliga"), "Liberar um furo"]));
+      } else if (x.prod === "clube") {
+        acoes = null;
+      }
+      // o passe com suspeita aberta avisa no próprio atendimento e leva ao caso
+      if (acoes && abertas().some(function (s) { return s.x === x; })) acoes.appendChild(h("button", {type: "button", "class": "pa-btn pa-btn-perigo", "data-acao": "ver-repasse", "data-passe": x.id, "data-chave": "caso-" + x.id}, [ic("alerta"), "Ver o caso de repasse"]));
+    }
+    var explica = x.prod === "apostila" ? "Cada download do link assinado fura o passe. O limite é de " + x.limite + " downloads, um por aparelho; liberar acrescenta furos sem apagar os antigos."
+      : "Cada aparelho com sessão viva ocupa um furo. Furo vazado é aparelho em uso; desvincular devolve o furo e derruba a sessão nos Acessos.";
+    return h("article", {"class": "pa-passe", "data-tom": tom, "data-passe": x.id, "aria-label": pr.nome + ", passe " + x.codigo}, [
+      h("div", {"class": "pa-canhoto", "aria-hidden": "true"}, [h("span", {"class": "pa-canhoto-ic"}, ic(pr.ic)), h("code", {"class": "pa-codigo", text: x.codigo})]),
+      h("div", {"class": "pa-passe-corpo"}, [
+        h("div", {"class": "pa-passe-cab"}, [h("div", {style: "min-width:0"}, [h("span", {"class": "pa-olho", text: x.prod === "app" ? "pela turma" : pr.onde}), h("h3", {text: pr.nome})]), chipDo(x)]),
+        h("div", {"class": "pa-passe-dados"}, [
+          h("span", null, [ic(x.prod === "apostila" ? "link" : "prazo"), prazoTxt(x)]),
+          h("span", null, [ic("recibo"), h("code", {text: x.pedido}), " · desde " + x.desde]),
+          h("span", {"class": "pa-oculto", text: "código " + x.codigo})
+        ]),
+        h("div", {"class": "pa-furos-linha"}, [
+          furos(x),
+          h("span", {"class": "pa-furos-fim"}, [h("span", {"class": "pa-furos-conta"}, [n + " de " + x.limite + " ", h("small", {text: unidade(x)})]), q("Como os furos são contados", explica, "dir")])
+        ]),
+        acoes
+      ])
+    ]);
+  }
+  function mini(x) {
+    var n = usados(x), pr = PRODUTOS[x.prod];
+    return h("span", {"class": "pa-mini", "data-tom": tomDo(x), title: pr.nome + " · " + n + " de " + x.limite + " " + unidade(x)},
+      [h("span", {"class": "pa-mini-ic"}, ic(pr.ic)), furos(x, "pa-mini-furos"), h("span", {"class": "pa-mini-txt pa-num", text: n + "/" + x.limite})]);
+  }
+
+  // ── topo: escopo e títulos ──
+  function desenharEscopo() {
+    var e = ESCOPOS.filter(function (x) { return x.id === ui.escopo; })[0];
+    $("#pa-escopo-nome").textContent = e.nome; $("#pa-escopo-fav").textContent = e.fav;
+    var m = limpar($("#pa-escopo-menu"));
+    ESCOPOS.forEach(function (x) {
+      m.appendChild(h("button", {type: "button", role: "menuitemradio", "aria-checked": String(x.id === ui.escopo), "data-acao": "escolher-escopo", "data-escopo": x.id},
+        [h("span", {"class": "pa-fav", text: x.fav}), x.nome, h("small", {text: x.dica})]));
+    });
+  }
+  function desenharTitulo() {
+    var e = ESCOPOS.filter(function (x) { return x.id === ui.escopo; })[0], tit = $("#pa-titulo"), sub = $("#pa-titulo-sub");
+    tit.firstChild.textContent = ui.tela === 1 ? "Livro de passes" : ui.tela === 2 ? "Atendimento" : "Repasse";
+    sub.textContent = ui.tela === 1 ? (ui.prod ? PRODUTOS[ui.prod].nome : e.nome.toLowerCase() === e.nome ? e.nome : e.nome.charAt(0).toLowerCase() + e.nome.slice(1)) + " · sexta, 27/11/2026"
+      : ui.tela === 2 ? pessoa(ui.pessoa).nome + " · aberto às " + horaTxt(ui.abertoEm)
+      : "mais de " + plural(regra.N, "cidade", "cidades") + " em " + regra.H + " h";
+    var s = abertas().length, b = $("#pa-nav-sus");
+    b.textContent = String(s); b.hidden = !s; b.setAttribute("aria-label", plural(s, "suspeita", "suspeitas"));
+    todos(".pa-nav [data-ir]").forEach(function (n) { if (+n.getAttribute("data-ir") === ui.tela) n.setAttribute("aria-current", "page"); else n.removeAttribute("aria-current"); });
+    $("#pa-hora").textContent = horaTxt(relogio);
+  }
+
+  // ── estado 1: livro de passes ──
+  function desenharProdutos() {
+    var box = limpar($("#pa-produtos"));
+    prodsDoEscopo().forEach(function (k) {
+      var pr = PRODUTOS[k], lim = pessoasNoLimite(k).length, fim = [];
+      if (k === "app") fim.push(h("span", {"class": "pa-chip", text: plural(pr.turmas.length, "turma", "turmas")}));
+      // os pausados saem dos passes da lista (uma fonte só): o cartão e o filtro do Clube contam as mesmas pessoas
+      if (k === "clube") {
+        var pausados = PESSOAS.reduce(function (n, p) { return n + p.passes.filter(function (x) { return x.prod === k && estadoDo(x) === "pausado"; }).length; }, 0);
+        fim.push(h("span", {"class": "pa-chip", "data-tom": "pausado"}, [ic("relogio"), plural(pausados, "pausado", "pausados")]));
+      }
+      fim.push(h("span", {"class": "pa-chip", "data-tom": lim ? "limite" : "ativo"}, [ic(lim ? "alerta" : "selo"), lim ? lim + " no limite" : "ninguém no limite"]));
+      var turmas = null;
+      if (k === "app") { turmas = h("div", {"class": "pa-turmas", role: "img", "aria-label": pr.turmas.map(function (x) { return x[0] + ": " + x[1]; }).join(", ")}); pr.turmas.forEach(function (x) { turmas.appendChild(h("i", {style: "flex:" + x[1]})); }); }
+      box.appendChild(h("button", {type: "button", "class": "pa-prod", "data-acao": "produto", "data-prod": k, "aria-pressed": String(ui.prod === k), "data-chave": "prod-" + k}, [
+        h("span", {"class": "pa-prod-cab"}, [ic(pr.ic), pr.nome, h("small", {text: k === "app" ? "app" : "loja"})]),
+        h("span", {"class": "pa-prod-num"}, [h("b", {text: String(pr.total)}), h("span", {text: k === "apostila" ? "passes" : k === "app" ? "acessos em " + pr.turmas.length + " turmas" : "membros"})]),
+        turmas,
+        h("span", {"class": "pa-prod-fim"}, fim)
+      ]));
+    });
+    box.appendChild(h("button", {type: "button", "class": "pa-todos", "data-acao": "produto", "data-prod": "", hidden: !ui.prod, text: "Ver todos os produtos"}));
+  }
+  function desenharFaixa() {
+    // a faixa só fala do que está no escopo e no filtro de produto da tela
+    var prods = ui.prod ? [ui.prod] : prodsDoEscopo();
+    var f = limpar($("#pa-faixa")), s = abertas().filter(function (k) { return prods.indexOf(k.x.prod) >= 0; })[0];
+    f.hidden = !s;
+    if (!s) return;
+    var vistas = [];
+    s.x.usos.forEach(function (u) { if (u.t >= s.j.de && u.t <= s.j.ate && vistas.indexOf(u.cidade) < 0) vistas.push(u.cidade); });
+    f.appendChild(h("span", {"class": "pa-faixa-ic"}, ic("alerta")));
+    f.appendChild(h("div", {"class": "pa-faixa-txt"}, [
+      h("strong", {text: "O mesmo link usado em " + s.j.n + " cidades em " + plural(diasDe(s.j), "dia", "dias")}),
+      h("span", {text: s.p.nome + " · " + PRODUTOS[s.x.prod].nome + " · entre " + dataTxt(s.j.de) + " e " + dataTxt(s.j.ate)}),
+      h("span", {"class": "pa-cidades"}, vistas.map(function (c) { return h("i", {text: c}); }))
+    ]));
+    f.appendChild(h("button", {type: "button", "class": "pa-btn", "data-acao": "ver-repasse", "data-passe": s.x.id, "data-chave": "faixa", "aria-label": "Ver o repasse"}, [h("span", {"class": "pa-faixa-btn-txt", text: "Ver o repasse"}), ic("seta")]));
+  }
+  function filtrados() {
+    var prods = ui.prod ? [ui.prod] : prodsDoEscopo(), alvo = semAcento(ui.busca.trim());
+    return PESSOAS.filter(function (p) {
+      if (!p.passes.some(function (x) { return prods.indexOf(x.prod) >= 0; })) return false;
+      if (!alvo) return true;
+      var feno = [p.nome, p.email, p.cidade].concat(p.pedidos.map(function (x) { return x[0]; }), p.passes.map(function (x) { return x.codigo; })).join(" ");
+      return semAcento(feno).indexOf(alvo) >= 0 || semAcento(feno.replace(/#/g, "")).indexOf(alvo.replace(/#/g, "")) >= 0;
+    }).sort(function (a, b) { return situacao(a, prods).ordem - situacao(b, prods).ordem || a.nome.localeCompare(b.nome); });
+  }
+  function desenharLista() {
+    var ol = limpar($("#pa-lista")), lista = filtrados(), prods = ui.prod ? [ui.prod] : prodsDoEscopo();
+    $("#pa-pessoas-n").textContent = String(lista.length);
+    if (!lista.length) {
+      var s = sv("svg", {viewBox: "0 0 120 64", "aria-hidden": "true"});
+      s.appendChild(sv("rect", {x: 6, y: 10, width: 108, height: 44, rx: 8, style: "fill:var(--pa-papel2);stroke:var(--pa-fio2)"}));
+      s.appendChild(sv("path", {d: "M34 14v36", style: "stroke:var(--pa-fio2);stroke-dasharray:2 3"}));
+      [52, 68, 84, 100].forEach(function (x) { s.appendChild(sv("circle", {cx: x, cy: 40, r: 5, style: "fill:var(--pa-papel);stroke:var(--pa-fio2);stroke-dasharray:2 2"})); });
+      s.appendChild(sv("rect", {x: 46, y: 20, width: 46, height: 6, rx: 3, style: "fill:var(--pa-aco2)"}));
+      ol.appendChild(h("li", {"class": "pa-vazio"}, [s, h("strong", {text: ui.busca ? "Ninguém com “" + ui.busca.trim() + "”" : "Nenhum passe neste filtro"}),
+        h("span", {text: "Procure pelo nome, pelo e-mail ou pelo número do pedido (#4821) ou do passe (TA-7K2Q)."}),
+        ui.busca ? h("button", {type: "button", "class": "pa-btn", "data-acao": "limpar-busca", text: "Limpar a busca"}) : null]));
+    }
+    lista.forEach(function (p) {
+      var st = situacao(p, prods), u = ultimoUso(p);
+      var ult = p.aparelhos.filter(function (a) { return a.visto === u; })[0];
+      ol.appendChild(h("li", null, h("button", {type: "button", "class": "pa-pes", "data-acao": "pessoa", "data-id": p.id, "aria-pressed": String(largo() && ui.sel === p.id), "data-chave": "pes-" + p.id}, [
+        h("span", {"class": "pa-ini", text: iniciais(p.nome)}),
+        h("span", {"class": "pa-pes-nome"}, [h("b", {text: p.nome}), h("span", {text: p.email})]),
+        h("span", {"class": "pa-pes-passes"}, p.passes.filter(function (x) { return prods.indexOf(x.prod) >= 0; }).map(mini)),
+        h("span", {"class": "pa-pes-uso"}, [quandoTxt(u), h("small", {text: ult ? ult.cidade : p.cidade})]),
+        h("span", {"class": "pa-pes-est"}, h("span", {"class": "pa-chip", "data-tom": st.tom}, [ic(st.ic), st.txt]))
+      ])));
+    });
+    // a lista é uma amostra (quem pede atenção primeiro); o total é o do livro, no filtro em tela
+    var total = prods.reduce(function (s, k) { return s + PRODUTOS[k].total; }, 0), busca = ui.busca.trim();
+    $("#pa-lista-pe").textContent = "Mostrando " + plural(lista.length, "pessoa", "pessoas") + (busca ? " com “" + busca + "”" : ", quem pede atenção primeiro") +
+      " · " + total + " passes " + (prods.length === ORDEM_PROD.length ? "no livro" : "neste filtro");
+  }
+  function desenharAberta() {
+    var box = limpar($("#pa-aberta")), p = pessoa(ui.sel);
+    if (!p || filtrados().indexOf(p) < 0) p = filtrados()[0];
+    if (!p) { box.appendChild(h("p", {"class": "pa-olho", text: "Escolha uma pessoa na lista"})); return; }
+    box.appendChild(h("div", {"class": "pa-aberta-cab"}, [h("span", {"class": "pa-ini", text: iniciais(p.nome)}),
+      h("div", {style: "min-width:0"}, [h("span", {"class": "pa-olho", text: "Pessoa aberta"}), h("h2", {text: p.nome}), h("p", {text: p.cidade + " · " + plural(p.passes.length, "passe", "passes")})])]));
+    // os passes do filtro; no celular, só o primeiro (o resto está a um toque, no Atendimento)
+    var prods = ui.prod ? [ui.prod] : prodsDoEscopo(), ps = p.passes.filter(function (x) { return prods.indexOf(x.prod) >= 0; });
+    (largo() ? ps : ps.slice(0, 1)).forEach(function (x) { box.appendChild(passeCartao(p, x, false)); });
+    box.appendChild(h("button", {type: "button", "class": "pa-btn pa-btn-pri pa-btn-largo", "data-acao": "atender", "data-id": p.id, "data-chave": "atender"}, ["Abrir o atendimento", ic("seta")]));
+  }
+
+  // ── estado 2: pessoa ──
+  function ocupa(p, a) { return p.passes.filter(function (x) { return x.apar && x.apar.indexOf(a.id) >= 0 && estadoDo(x) !== "revogado"; }); }
+  function desenharPessoa() {
+    var p = pessoa(ui.pessoa);
+    var quem = limpar($("#pa-quem"));
+    quem.appendChild(h("div", {"class": "pa-quem-topo"}, [h("span", {"class": "pa-ini", text: iniciais(p.nome)}),
+      h("div", {style: "min-width:0"}, [h("h2", {text: p.nome}), h("p", {text: p.cidade + " (aproximada pela rede) · " + plural(p.passes.length, "passe", "passes")})])]));
+    quem.appendChild(h("div", {"class": "pa-quem-dados"}, [
+      h("div", {"class": "pa-pilha"}, [h("span", {text: "E-mail"}), h("code", {text: p.email})]),
+      h("div", null, [h("span", {text: "Cliente desde"}), h("b", {text: p.desde})]),
+      h("div", null, [h("span", {text: "Última entrada"}), h("b", {text: quandoTxt(p.entrou)})])
+    ]));
+    var mais = limpar($("#pa-quem-mais"));
+    if (p.recado) mais.appendChild(h("div", {"class": "pa-cab"}, h("h3", null, ["A mensagem ", h("span", {text: "no Recado"})])));
+    if (p.recado) mais.appendChild(h("p", {"class": "pa-msg"}, [h("small", {text: p.recado.quando}), p.recado.texto]));
+    mais.appendChild(h("div", {"class": "pa-cab"}, h("h3", null, ["Pedidos ", h("span", {text: "na loja"})])));
+    mais.appendChild(h("ul", {"class": "pa-pedidos"}, p.pedidos.map(function (x) { return h("li", null, [h("code", {text: x[0]}), h("span", {text: x[1]}), h("small", {text: x[2]})]); })));
+    var lista = limpar($("#pa-passes"));
+    $("#pa-passes-tit").textContent = "Os passes de " + p.nome.split(" ")[0];
+    $("#pa-passes-n").textContent = plural(p.passes.filter(function (x) { return estadoDo(x) === "ativo"; }).length, "ativo", "ativos") + " de " + p.passes.length;
+    p.passes.forEach(function (x) { lista.appendChild(passeCartao(p, x, true)); });
+    var ul = limpar($("#pa-aparelhos"));
+    $("#pa-apar-n").textContent = String(p.aparelhos.filter(function (a) { return !a.solto; }).length);
+    if (!p.aparelhos.length) ul.appendChild(h("li", {"class": "pa-apar"}, [h("span", {"class": "pa-apar-ic"}, ic("iphone")), h("span", {"class": "pa-apar-txt"}, [h("b", {text: "Nenhum aparelho"}), h("span", {text: "Sem sessão viva em nenhum passe."})]), null]));
+    p.aparelhos.forEach(function (a) {
+      var oc = ocupa(p, a), lado;
+      if (a.solto) lado = h("span", {"class": "pa-apar-solto", text: "desvinculado às " + horaTxt(a.solto)});
+      else if (oc.length) lado = h("button", {type: "button", "class": "pa-btn", "data-acao": "acao", "data-tipo": "desvincular", "data-apar": a.id, "data-chave": "desv-" + a.id, "aria-label": "Desvincular " + a.nome}, "Desvincular");
+      else lado = h("span", {"class": "pa-apar-solto", text: "sem furo"});
+      var linha2 = a.solto ? "a sessão caiu nos Acessos" : oc.length ? "ocupa um furo: " + oc.map(function (x) { return PRODUTOS[x.prod].curto; }).join(" e ") : (a.nota || "entra na conta, sem passe");
+      ul.appendChild(h("li", {"class": "pa-apar", "data-velho": a.velho && !a.solto}, [
+        h("span", {"class": "pa-apar-ic"}, ic(a.ic)),
+        h("span", {"class": "pa-apar-txt"}, [h("b", {text: a.nome}), h("span", {text: a.sistema + " · visto " + quandoTxt(a.visto) + " · " + a.cidade}), h("span", {text: linha2})]),
+        lado
+      ]));
+    });
+    var ol = limpar($("#pa-trilha"));
+    var itens = p.trilha.slice().sort(function (a, b) { return b.t - a.t; });
+    if (!itens.length) ol.appendChild(h("li", null, [h("time", {text: "—"}), h("span", {text: "Nada feito ainda neste atendimento."})]));
+    itens.forEach(function (x) {
+      ol.appendChild(h("li", {"data-novo": ui.novoTrilha === x}, [h("time", {text: diaDe(x.t) === HOJE && x.t >= 0 ? horaTxt(x.t % 1440) : dataTxt(x.t)}), h("span", null, [x.txt, h("small", {text: QUEM[x.quem] || x.quem})])]));
+    });
+  }
+
+  // ── estado 3: repasse ──
+  function aparelhoMaisUsado(x) {
+    var c = {}, m = null;
+    x.usos.forEach(function (u) { c[u.apar] = (c[u.apar] || 0) + 1; if (!m || c[u.apar] > c[m]) m = u.apar; });
+    return m;
+  }
+  function casoAtual() {
+    var l = suspeitas(), s = l.filter(function (k) { return k.x.id === ui.caso; })[0];
+    return s || l[0] || null;
+  }
+  function desenharRegra() {
+    var f = limpar($("#pa-regra-frase"));
+    f.appendChild(document.createTextNode("Levanta a mão quando o mesmo passe abre em mais de "));
+    f.appendChild(h("b", {text: plural(regra.N, "cidade", "cidades")}));
+    f.appendChild(document.createTextNode(" dentro de "));
+    f.appendChild(h("b", {text: regra.H + " horas"}));
+    f.appendChild(document.createTextNode(". Ela não bloqueia nada: só mostra o caso para a casa decidir."));
+    $("#pa-cid").textContent = String(regra.N);
+    todos('[data-acao="cidades"]').forEach(function (b) { var d = +b.getAttribute("data-d"); b.disabled = (d < 0 && regra.N <= 1) || (d > 0 && regra.N >= 6); });
+    todos("#pa-horas button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-h") === regra.H)); });
+    var l = suspeitas(), ol = limpar($("#pa-sus-lista")), atual = casoAtual();
+    $("#pa-sus-n").textContent = String(l.length);
+    if (!l.length) ol.appendChild(h("li", {"class": "pa-vazio", style: "padding:18px 12px 20px"}, [h("strong", {text: "Nenhuma suspeita"}), h("span", {text: "Com esta regra, nenhum passe passou do limite de cidades."})]));
+    l.forEach(function (s) {
+      var tr = s.x.trato, chip = tr ? h("span", {"class": "pa-chip", "data-tom": tr === "revogado" ? "revogado" : "pausado", text: {avisado: "Avisado", reduzido: "Reduzido", revogado: "Revogado"}[tr]}) : h("span", {"class": "pa-chip", "data-tom": "suspeita", text: "Aberta"});
+      ol.appendChild(h("li", {"data-nova": ui.novas && ui.novas.indexOf(s.x.id) >= 0}, h("button", {type: "button", "class": "pa-sus", "data-acao": "caso", "data-passe": s.x.id, "aria-pressed": String(atual && atual.x === s.x), "data-chave": "sus-" + s.x.id}, [
+        h("span", {"class": "pa-ini", text: iniciais(s.p.nome)}),
+        h("span", {style: "min-width:0"}, [h("b", {text: s.p.nome}), h("small", {text: PRODUTOS[s.x.prod].curto + " · " + s.j.n + " cidades em " + horasDe(s.j) + " h"})]),
+        chip
+      ])));
+    });
+  }
+  function desenharCaso() {
+    var box = limpar($("#pa-caso")), s = casoAtual();
+    if (!s) {
+      var v = sv("svg", {viewBox: "0 0 120 64", "aria-hidden": "true"});
+      v.appendChild(sv("rect", {x: 6, y: 10, width: 108, height: 44, rx: 8, style: "fill:var(--pa-papel2);stroke:var(--pa-fio2)"}));
+      v.appendChild(sv("path", {d: "M34 14v36", style: "stroke:var(--pa-fio2);stroke-dasharray:2 3"}));
+      [52, 68, 84].forEach(function (x) { v.appendChild(sv("circle", {cx: x, cy: 34, r: 5, style: "fill:var(--pa-furo);stroke:var(--pa-az);stroke-width:2.5"})); });
+      box.appendChild(h("div", {"class": "pa-vazio"}, [v, h("strong", {text: "Nada andando por cidades demais"}),
+        h("span", {text: "Com mais de " + plural(regra.N, "cidade", "cidades") + " em " + regra.H + " h, nenhum passe levanta a mão. Diminua o número de cidades para ver os casos de perto."})]));
+      return;
+    }
+    ui.caso = s.x.id;
+    var x = s.x, p = s.p, distintos = {};
+    x.usos.forEach(function (u) { distintos[u.apar] = 1; });
+    box.appendChild(h("div", {"class": "pa-caso-cab"}, [
+      h("div", {style: "min-width:0"}, [h("span", {"class": "pa-olho", text: "O caso aberto"}), h("h2", {text: p.nome}), h("p", null, [PRODUTOS[x.prod].nome + " · ", h("code", {text: x.codigo}), " · " + p.cidade])]),
+      x.trato ? h("span", {"class": "pa-chip", "data-tom": x.trato === "revogado" ? "revogado" : "pausado"}, [ic(x.trato === "revogado" ? "cadeado" : "relogio"), {avisado: "Avisado", reduzido: "Reduzido a um aparelho", revogado: "Revogado"}[x.trato] + " às " + horaTxt(x.tratoEm)])
+        : h("span", {"class": "pa-chip", "data-tom": "suspeita"}, [ic("alerta"), "Regra disparou: " + s.j.n + " cidades em " + horasDe(s.j) + " h"])
+    ]));
+    box.appendChild(h("div", {"class": "pa-caso-nums"}, [
+      h("div", null, [h("span", {"class": "pa-olho"}, ["Cidades ", q("Como as cidades são contadas", "Cidades distintas dentro da janela mais curta que dispara a regra. A cidade vem aproximada pela rede no instante do download; o endereço é descartado na hora.")]), h("b", null, [String(s.j.n), h("small", {text: " em " + horasDe(s.j) + " h"})])]),
+      h("div", null, [h("span", {"class": "pa-olho", text: "Aparelhos"}), h("b", null, [String(Object.keys(distintos).length), h("small", {text: " distintos"})])]),
+      h("div", null, [h("span", {"class": "pa-olho", text: "Downloads"}), h("b", null, [String(usados(x)), h("small", {text: " de " + x.limite})])])
+    ]));
+    var tempo = h("div", {"class": "pa-tempo", id: "pa-tempo", tabindex: "0", role: "group", "aria-label": "Linha do tempo dos usos do link. Use as setas para percorrer.", "data-chave": "tempo"});
+    box.appendChild(tempo);
+    box.appendChild(h("span", {"class": "pa-oculto", id: "pa-tempo-voz", "aria-live": "polite"}));
+    var usos = x.usos.slice().sort(function (a, b) { return a.t - b.t; });
+    box.appendChild(h("ol", {"class": "pa-usos", "aria-label": "Usos do link"}, usos.map(function (u, i) {
+      return h("li", {"class": "pa-uso", "data-i": i, "data-foco": ui.focoUso === i}, [h("time", {text: dataTxt(u.t) + " " + horaTxt(u.t % 1440)}), h("b", null, [u.cidade, h("small", {text: u.uf})]), h("span", {text: u.apar}), h("em", {text: "#" + (i + 1)})]);
+    })));
+    desenharTempo(tempo, s, usos);
+  }
+  function desenharTempo(box, s, usos) {
+    limpar(box);
+    var W = Math.max(300, Math.round(box.clientWidth || 620)), estreito = W < 480, rotW = estreito ? 92 : 128;
+    var cidades = [];
+    usos.forEach(function (u) { if (cidades.indexOf(u.cidade) < 0) cidades.push(u.cidade); });
+    var ini = Math.floor(usos[0].t / 1440) * 1440, fim = Math.ceil((usos[usos.length - 1].t + 1) / 1440) * 1440;
+    if (fim - ini < 2 * 1440) fim = ini + 2 * 1440;
+    var topo = 24, linha = 36, H = topo + cidades.length * linha + 26;
+    var X = function (tm) { return rotW + (tm - ini) / (fim - ini) * (W - rotW - 14); }, Y = function (c) { return topo + cidades.indexOf(c) * linha + linha / 2; };
+    var svg = sv("svg", {viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true"});
+    var x0 = X(s.j.ini) - 10, x1 = X(s.j.fim) + 10;
+    svg.appendChild(sv("rect", {"class": "pa-t-faixa", x: x0.toFixed(1), y: topo - 4, width: (x1 - x0).toFixed(1), height: cidades.length * linha + 8, rx: 10}));
+    var rot = s.j.n + " cidades em " + horasDe(s.j) + " h", rx = Math.min(Math.max(x0, rotW), W - rot.length * 6.4 - 4);
+    svg.appendChild(sv("text", {"class": "pa-t-faixa-rot", x: rx.toFixed(1), y: H - 6}, rot));
+    for (var d = ini; d <= fim; d += 1440) {
+      svg.appendChild(sv("line", {"class": "pa-t-grade", x1: X(d).toFixed(1), x2: X(d).toFixed(1), y1: topo - 8, y2: topo + cidades.length * linha}));
+      if (d < fim) svg.appendChild(sv("text", {"class": "pa-t-dia", x: (X(d) + 5).toFixed(1), y: 13}, dataTxt(d)));
+    }
+    cidades.forEach(function (c) {
+      var y = Y(c), uf = usos.filter(function (u) { return u.cidade === c; })[0].uf, nome = c.length > (estreito ? 10 : 15) ? c.slice(0, estreito ? 8 : 13) + "…" : c;
+      svg.appendChild(sv("line", {"class": "pa-t-grade", x1: rotW - 6, x2: W - 10, y1: y, y2: y, "stroke-dasharray": "1 5"}));
+      svg.appendChild(sv("text", {"class": "pa-t-rot", x: 0, y: y + 4}, [nome, sv("tspan", {"class": "pa-t-uf", dx: 5}, uf)]));
+    });
+    svg.appendChild(sv("polyline", {"class": "pa-t-trilha", points: usos.map(function (u) { return X(u.t).toFixed(1) + "," + Y(u.cidade); }).join(" ")}));
+    usos.forEach(function (u, i) {
+      svg.appendChild(sv("circle", {"class": "pa-t-ponto", cx: X(u.t).toFixed(1), cy: Y(u.cidade), r: 6.5, "data-i": i, "data-foco": ui.focoUso === i ? "" : null}));
+      svg.appendChild(sv("circle", {"class": "pa-t-alvo", cx: X(u.t).toFixed(1), cy: Y(u.cidade), r: 16, "data-i": i}));
+    });
+    box.appendChild(svg);
+    box.appendChild(h("div", {"class": "pa-dica", id: "pa-dica", "aria-hidden": "true"}));
+    box._usos = usos; box._X = X; box._Y = Y; box._W = W;
+  }
+  function mostrarDica(i, anunciar) {
+    var box = $("#pa-tempo"); if (!box || !box._usos) return;
+    var u = box._usos[i], d = $("#pa-dica");
+    ui.focoUso = i;
+    todos(".pa-t-ponto", box).forEach(function (c) { if (+c.getAttribute("data-i") === i) c.setAttribute("data-foco", ""); else c.removeAttribute("data-foco"); });
+    todos(".pa-uso").forEach(function (li) { if (+li.getAttribute("data-i") === i) li.setAttribute("data-foco", ""); else li.removeAttribute("data-foco"); });
+    if (!u) { d.removeAttribute("data-visivel"); return; }
+    limpar(d);
+    d.appendChild(h("b", {text: u.cidade + " · " + u.uf}));
+    d.appendChild(h("span", {text: dataTxt(u.t) + " às " + horaTxt(u.t % 1440) + " · download " + (i + 1)}));
+    d.appendChild(h("span", {text: u.apar}));
+    var x = box._X(u.t), y = box._Y(u.cidade) + 6;
+    d.style.left = Math.max(0, Math.min(x + 14, box._W - 180)) + "px";
+    d.style.top = (y + 12) + "px";
+    d.setAttribute("data-visivel", "");
+    if (anunciar) $("#pa-tempo-voz").textContent = "Download " + (i + 1) + " de " + box._usos.length + ": " + u.cidade + ", " + dataTxt(u.t) + " às " + horaTxt(u.t % 1440) + ", " + u.apar;
+  }
+  var SAIDAS = [
+    {id: "avisar", tit: "Avisar com educação", txt: "Um e-mail gentil; o acesso continua igual.", botao: "Enviar o aviso"},
+    {id: "reduzir", tit: "Reduzir a um aparelho", txt: "O link passa a abrir só no aparelho mais usado.", botao: "Reduzir a um aparelho"},
+    {id: "revogar", tit: "Revogar o passe", txt: "Para de abrir agora e a sessão cai em todos.", botao: "Revogar o passe", perigo: true}
+  ];
+  function previa(s, saida) {
+    var nome = s.p.nome.split(" ")[0], um = aparelhoMaisUsado(s.x), periodo = "entre " + dataTxt(s.j.de) + " e " + dataTxt(s.j.ate);
+    var t = {
+      avisar: ["Sobre o acesso à sua apostila", ["Oi, " + nome + ". Tudo bem?", "Vimos que o link da sua apostila foi aberto em " + s.j.n + " cidades " + periodo + ". Se foi você em viagem, está tudo certo e não precisa fazer nada.", "A apostila é de uso pessoal: se mais alguém está usando, pedimos que o link não seja repassado. Qualquer dúvida, é só responder este e-mail."]],
+      reduzir: ["Sua apostila agora abre em um aparelho", ["Oi, " + nome + ".", "Por segurança, o link da sua apostila passa a abrir só no aparelho em que você mais usa: " + um + ". Os outros saem do acesso agora.", "Se trocar de aparelho, responda este e-mail que a gente libera o novo."]],
+      revogar: ["Seu acesso à apostila foi encerrado", ["Oi, " + nome + ".", "O link da apostila foi aberto em " + s.j.n + " cidades " + periodo + " e, como ela é de uso pessoal, encerramos este acesso.", "Se achar que houve engano, responda este e-mail e a gente revê com você."]]
+    }[saida];
+    return h("div", {"class": "pa-previa", "aria-label": "Prévia do que a pessoa verá"}, [
+      h("div", {"class": "pa-previa-cab"}, [h("span", null, ["Para: ", h("b", {text: s.p.email})]), h("span", null, ["Assunto: ", h("b", {text: t[0]})])]),
+      h("div", {"class": "pa-previa-corpo"}, t[1].map(function (x) { return h("p", {text: x}); }).concat([h("p", {text: "Lia, do Terra Ateliê"})]))
+    ]);
+  }
+  function desenharSaidas() {
+    var box = limpar($("#pa-col-saidas")), s = casoAtual();
+    if (!s) { box.appendChild(h("div", {"class": "pa-cartao pa-vazio"}, [h("strong", {text: "Sem caso aberto"}), h("span", {text: "As saídas aparecem quando um passe levanta a mão."})])); return; }
+    var cartao = h("section", {"class": "pa-cartao", "aria-labelledby": "pa-saidas-tit"});
+    cartao.appendChild(h("h3", {"class": "pa-olho", id: "pa-saidas-tit", text: "Três saídas"}));
+    var grupo = h("div", {"class": "pa-saidas", role: "radiogroup", "aria-labelledby": "pa-saidas-tit"});
+    SAIDAS.forEach(function (o) {
+      grupo.appendChild(h("button", {type: "button", "class": "pa-saida", role: "radio", "aria-checked": String(ui.saida === o.id), "data-acao": "saida", "data-saida": o.id, "data-perigo": !!o.perigo, "data-chave": "saida-" + o.id},
+        [h("i", {"aria-hidden": "true"}), h("span", null, [h("b", {text: o.tit}), h("small", {text: o.txt})])]));
+    });
+    cartao.appendChild(grupo);
+    cartao.appendChild(h("span", {"class": "pa-olho", style: "display:block;margin-top:16px", text: "O que " + s.p.nome.split(" ")[0] + " verá"}));
+    cartao.appendChild(previa(s, ui.saida));
+    var o = SAIDAS.filter(function (k) { return k.id === ui.saida; })[0], feito = s.x.trato;
+    cartao.appendChild(h("p", {"class": "pa-feito", hidden: !feito}, [ic("relogio"), feito ? {avisado: "Avisado", reduzido: "Reduzido a um aparelho", revogado: "Revogado"}[feito] + " às " + horaTxt(s.x.tratoEm) + " por Lia Fernandes" : ""]));
+    var bloqueado = feito === "revogado" || feito === ui.saida;
+    cartao.appendChild(h("button", {type: "button", "class": "pa-btn pa-btn-largo " + (o.perigo ? "pa-btn-perigo" : "pa-btn-pri"), "data-acao": "acao", "data-tipo": o.id, "data-passe": s.x.id, disabled: bloqueado, "data-chave": "aplicar-saida"},
+      bloqueado ? (feito === "revogado" ? "Passe revogado" : "Já feito") : o.botao));
+    box.appendChild(cartao);
+  }
+
+  // ── a folha De onde vêm os dados ──
+  function desenharFontes() {
+    var r = limpar($("#pa-fontes-rolo")), az = azulejo();
+    r.appendChild(h("div", {"class": "pa-bloco", style: "margin-top:0"}, [h("h3", {text: "Fontes"}), h("ul", {"class": "pa-fontes"}, [
+      ["loja", "A loja (provedor de pagamento)", "Compras que criam passe e estornos que o cancelam.", "na hora, por aviso do provedor"],
+      ["recibo", "Recibos da loja de apps", "Inscrição na turma que libera o app Terra Oficinas.", "a cada hora"],
+      ["pessoa", "Acessos (conta da casa)", "Entradas por aparelho: sistema e cidade aproximada.", "a cada 5 minutos"],
+      ["link", "Link de download assinado", "Cada uso do link da apostila, registrado pela função que o gera.", "a cada uso"],
+      ["app", "Identificador de instalação", "O app envia ao abrir; é ele que ocupa o furo.", "a cada abertura do app"]
+    ].map(function (f) { return h("li", null, [h("span", {"class": "pa-fontes-ic"}, ic(f[0])), h("span", null, [h("b", {text: f[1]}), h("span", {text: f[2]}), h("code", {text: f[3]})])]); }))]));
+    r.appendChild(h("div", {"class": "pa-bloco"}, [h("h3", {text: "O que não se guarda"}), h("p", {"class": "pa-nunca", text: "Nenhum endereço de rede: a cidade é aproximada no instante do uso e o endereço é descartado na hora. O Passe mostra o uso para atender melhor; não é trava contra cópia e não vigia ninguém."})]));
+    r.appendChild(h("div", {"class": "pa-bloco"}, [h("h3", {text: "O azulejo"}),
+      h("div", {"class": "pa-azulejo", role: "img", "aria-label": "Azulejo do Passe na entrada do painel: " + az.txt + ", " + (az.tom === "calmo" ? "calmo" : "atenção")}, [
+        h("div", {"class": "pa-azulejo-topo"}, [h("span", {"class": "pa-glifo"}, ic("marca", "stroke-width:1.7")), "Passe", h("span", {"class": "pa-chip", "data-tom": az.tom === "calmo" ? "ativo" : "limite"}, [ic(az.tom === "calmo" ? "selo" : "alerta"), az.tom === "calmo" ? "Calmo" : "Atenção"])]),
+        h("strong", {text: az.txt}),
+        h("div", {"class": "pa-azulejo-pe"}, [h("span", {text: "mudou às " + horaTxt(relogio)}), h("code", {text: "/admin/passe/"})])
+      ]),
+      h("div", {"class": "pa-troca"}, [
+        h("p", null, [h("b", {text: "Troca com os Acessos: "}), "lê as entradas por aparelho e escreve a revogação, que derruba a sessão."]),
+        h("p", null, [h("b", {text: "Troca com o Recado: "}), "escreve o cartão “o que esta pessoa tem” ao lado da mensagem dela."]),
+        h("p", null, [h("b", {text: "Lê da loja: "}), "as compras que criam passe e os estornos que o cancelam."])
+      ])]));
+  }
+
+  // ── desenhar tudo, guardando o foco ──
+  function desenhar() {
+    var foco = document.activeElement, chave = foco && app.contains(foco) && foco.getAttribute("data-chave");
+    desenharEscopo(); desenharTitulo();
+    desenharProdutos(); desenharFaixa(); desenharLista(); desenharAberta();
+    desenharPessoa();
+    desenharRegra(); desenharCaso(); desenharSaidas();
+    if (app.getAttribute("data-folha") === "fontes") desenharFontes();
+    ui.anima = null; ui.novoTrilha = null; ui.novas = null;
+    if (chave) { var n = $('[data-chave="' + chave + '"]'); if (n && !n.disabled && n.offsetParent) n.focus({preventScroll: true}); }
+  }
+
+  // ── aviso com desfazer ──
+  function avisar(texto, desfazer) {
+    var a = $("#pa-aviso");
+    $("#pa-aviso-txt").textContent = texto;
+    $('[data-acao="desfazer"]', a).hidden = !desfazer;
+    ui.desfazer = desfazer || null;
+    a.setAttribute("data-visivel", "");
+    clearTimeout(ui.relogioAviso);
+    ui.relogioAviso = setTimeout(function () { a.removeAttribute("data-visivel"); ui.desfazer = null; }, 6500);
+  }
+  function fotografar() { return JSON.stringify({pessoas: PESSOAS, relogio: relogio}); }
+  function restaurar(foto, msg, chave) {
+    var d = JSON.parse(foto);
+    PESSOAS.length = 0; d.pessoas.forEach(function (p) { PESSOAS.push(p); });
+    relogio = d.relogio;
+    desenhar();
+    avisar(msg || "Desfeito: tudo voltou como estava");
+    // o foco volta ao controle da ação desfeita (ou ao título da tela), nunca cai fora do app
+    var n = chave && $('[data-chave="' + chave + '"]');
+    if (n && n.offsetParent && !n.disabled) n.focus({preventScroll: true});
+    else { var tit = $("#pa-titulo"); tit.setAttribute("tabindex", "-1"); tit.focus({preventScroll: true}); }
+  }
+
+  // ── as ações: cada uma pede motivo e guarda o antes ──
+  var MOTIVOS = {
+    reenviar: ["Não recebeu o e-mail", "O link venceu", "Trocou de celular", "Pedido da pessoa"],
+    liberar: ["Trocou de celular", "O download falhou", "Cortesia", "Pedido da pessoa"],
+    desvincular: ["Trocou de celular", "Aparelho perdido", "Não reconhece o aparelho", "Pedido da pessoa"],
+    estender: ["Faltou a aulas", "Turma remarcada", "Cortesia", "Pedido da pessoa"],
+    avisar: ["Uso fora do normal", "Primeiro contato", "Pedido da equipe"],
+    reduzir: ["Aparelhos demais", "Depois do aviso", "Pedido da pessoa"],
+    revogar: ["Repasse confirmado", "Estorno do pedido", "Pedido da pessoa"]
+  };
+  function lado(rot, conteudo, txt) { return h("div", null, [h("small", {text: rot}), conteudo, h("b", {text: txt})]); }
+  function copia(x, mudar) { var c = JSON.parse(JSON.stringify(x)); mudar(c); return c; }
+  function montarAcao() {
+    var a = ui.acao, x = a.passe ? passeDe(a.passe).x : null, p = pessoa(a.pessoa), antes = limpar($("#pa-acao-antes")), esc = limpar($("#pa-acao-escolha"));
+    var tit = "", sub = "", botao = "Confirmar", perigo = "", dep;
+    if (a.tipo === "reenviar") {
+      tit = "Reenviar o link"; sub = PRODUTOS[x.prod].nome + " · " + x.codigo; botao = "Reenviar o link";
+      antes.appendChild(lado("Agora", furos(x, "pa-f-acao"), x.link));
+      antes.appendChild(ic("seta"));
+      antes.appendChild(lado("Depois", furos(x, "pa-f-acao"), "link novo, vale 72 h"));
+    } else if (a.tipo === "liberar") {
+      tit = "Liberar downloads"; sub = PRODUTOS[x.prod].nome + " · " + x.codigo; botao = "Liberar +" + ui.escolha;
+      dep = copia(x, function (c) { c.limite += ui.escolha; });
+      antes.appendChild(lado("Agora", furos(x, "pa-f-acao"), usados(x) + " de " + x.limite));
+      antes.appendChild(ic("seta"));
+      antes.appendChild(lado("Depois", furos(dep, "pa-f-acao"), usados(dep) + " de " + dep.limite));
+      esc.appendChild(h("span", {"class": "pa-campo-rot", text: "Quantos"}));
+      esc.appendChild(h("div", {"class": "pa-seg", role: "group", "aria-label": "Quantos downloads liberar", style: "display:inline-flex"}, [1, 2].map(function (k) {
+        return h("button", {type: "button", "data-acao": "escolha", "data-v": k, "aria-pressed": String(ui.escolha === k), text: "+" + k});
+      })));
+    } else if (a.tipo === "desvincular") {
+      var ap = aparelho(p, a.apar), oc = ocupa(p, ap);
+      tit = "Desvincular o " + ap.nome; sub = ap.sistema + " · visto " + quandoTxt(ap.visto); botao = "Desvincular";
+      perigo = "A sessão deste aparelho cai agora nos Acessos. O furo volta a ficar livre em: " + oc.map(function (k) { return PRODUTOS[k.prod].nome; }).join(" e ") + ".";
+      x = oc[0];
+      dep = copia(x, function (c) { c.apar = c.apar.filter(function (id) { return id !== ap.id; }); });
+      antes.appendChild(lado("Agora", furos(x, "pa-f-acao"), usados(x) + " de " + x.limite + " aparelhos"));
+      antes.appendChild(ic("seta"));
+      antes.appendChild(lado("Depois", furos(dep, "pa-f-acao"), usados(dep) + " de " + dep.limite + " · um furo livre"));
+    } else if (a.tipo === "estender") {
+      tit = "Estender o prazo do app"; sub = "Turma de " + x.turma.toLowerCase() + " · " + x.codigo; botao = "Estender " + ui.escolha + " dias";
+      antes.appendChild(lado("Agora", null, "até " + dataTxt(x.ate)));
+      antes.appendChild(ic("seta"));
+      antes.appendChild(lado("Depois", null, "até " + dataTxt(x.ate + ui.escolha * 1440)));
+      esc.appendChild(h("span", {"class": "pa-campo-rot", text: "Quanto"}));
+      esc.appendChild(h("div", {"class": "pa-seg", role: "group", "aria-label": "Quantos dias estender", style: "display:inline-flex"}, [7, 30].map(function (k) {
+        return h("button", {type: "button", "data-acao": "escolha", "data-v": k, "aria-pressed": String(ui.escolha === k), text: "+" + k + " dias"});
+      })));
+    } else {
+      var s = suspeitas().filter(function (k) { return k.x === x; })[0], distintos = {};
+      x.usos.forEach(function (u) { distintos[u.apar] = 1; });
+      var nAp = Object.keys(distintos).length, um = aparelhoMaisUsado(x);
+      tit = {avisar: "Avisar com educação", reduzir: "Reduzir a um aparelho", revogar: "Revogar o passe"}[a.tipo];
+      sub = p.nome + " · " + PRODUTOS[x.prod].nome; botao = SAIDAS.filter(function (o) { return o.id === a.tipo; })[0].botao;
+      antes.appendChild(lado("Agora", null, "abre em " + nAp + " aparelhos · " + s.j.n + " cidades"));
+      antes.appendChild(ic("seta"));
+      antes.appendChild(lado("Depois", null, a.tipo === "avisar" ? "igual, com o aviso enviado" : a.tipo === "reduzir" ? "abre só no " + um : "não abre em nenhum"));
+      if (a.tipo === "revogar") perigo = "O passe para de abrir agora e a sessão cai em todos os aparelhos. " + p.nome.split(" ")[0] + " recebe a mensagem da prévia. Dá para desfazer pelo aviso logo depois.";
+    }
+    $("#pa-acao-tit").textContent = tit; $("#pa-acao-sub").textContent = sub;
+    $("#pa-acao-perigo").hidden = !perigo; $("#pa-acao-perigo-txt").textContent = perigo;
+    var m = limpar($("#pa-motivos"));
+    MOTIVOS[a.tipo].forEach(function (k) { m.appendChild(h("button", {type: "button", role: "radio", "aria-checked": String(ui.motivo === k), "data-acao": "motivo", "data-v": k, text: k})); });
+    var c = $("#pa-confirmar");
+    c.textContent = ui.motivo ? botao : "Escolha um motivo";
+    c.disabled = !ui.motivo;
+    c.className = "pa-btn " + (a.tipo === "revogar" ? "pa-btn-perigo" : "pa-btn-pri");
+  }
+  function abrirAcao(b) {
+    var tipo = b.getAttribute("data-tipo"), pid = b.getAttribute("data-passe"), aid = b.getAttribute("data-apar");
+    var dono = pid ? passeDe(pid).p : pessoa(ui.pessoa);
+    ui.acao = {tipo: tipo, passe: pid, apar: aid, pessoa: dono.id};
+    ui.motivo = null; ui.escolha = tipo === "liberar" ? 1 : tipo === "estender" ? 7 : null;
+    $("#pa-nota").value = "";
+    montarAcao();
+    abrirFolha("acao", b);
+  }
+  function trilhar(p, txt) {
+    var nota = $("#pa-nota").value.trim(), e = {t: t(HOJE, 0, 0) + relogio, quem: "LF", txt: txt + " · motivo: " + ui.motivo.toLowerCase() + (nota ? " · " + nota : "")};
+    p.trilha.push(e); ui.novoTrilha = e;
+  }
+  function confirmar() {
+    var a = ui.acao; if (!a || !ui.motivo) return;
+    var foto = fotografar(), p = pessoa(a.pessoa), x = a.passe ? passeDe(a.passe).x : null, msg, chaveVolta = ui.voltaChave;
+    relogio += 1;
+    if (a.tipo === "reenviar") {
+      var vale = dataTxt(t(HOJE, 0, 0) + relogio + 3 * 1440) + " às " + horaTxt(relogio);
+      x.link = "link novo até " + vale; x.naoAbriu = false;
+      trilhar(p, "Reenviou o link da apostila");
+      msg = "Link novo enviado para " + p.email + " · vale até " + vale;
+    } else if (a.tipo === "liberar") {
+      ui.anima = {passe: x.id, i: x.limite, tipo: "novo"};
+      x.limite += ui.escolha;
+      trilhar(p, "Liberou +" + ui.escolha + " " + (ui.escolha === 1 ? "download" : "downloads") + " da apostila");
+      msg = "+" + ui.escolha + " liberado" + (ui.escolha === 1 ? "" : "s") + ": " + usados(x) + " de " + x.limite + " downloads";
+    } else if (a.tipo === "desvincular") {
+      var ap = aparelho(p, a.apar), oc = ocupa(p, ap);
+      oc.forEach(function (k) { k.apar = k.apar.filter(function (id) { return id !== ap.id; }); });
+      if (oc[0]) ui.anima = {passe: oc[0].id, i: oc[0].apar.length, tipo: "solto"};
+      ap.solto = relogio;
+      trilhar(p, "Desvinculou o " + ap.nome);
+      var espera = p.aparelhos.filter(function (k) { return k.nota && !k.solto; })[0];
+      msg = ap.nome + " desvinculado: o furo ficou livre" + (espera ? "; o " + espera.nome + " entra na próxima abertura" : "");
+    } else if (a.tipo === "estender") {
+      x.ate += ui.escolha * 1440;
+      trilhar(p, "Estendeu o app em " + ui.escolha + " dias, até " + dataTxt(x.ate));
+      msg = "Prazo do app estendido até " + dataTxt(x.ate);
+    } else {
+      x.trato = a.tipo === "avisar" ? "avisado" : a.tipo === "reduzir" ? "reduzido" : "revogado"; x.tratoEm = relogio;
+      if (a.tipo === "reduzir") { x.umAparelho = aparelhoMaisUsado(x); p.aparelhos.forEach(function (k) { if (x.umAparelho.indexOf(k.nome) !== 0 && !k.solto) k.solto = relogio; }); }
+      if (a.tipo === "revogar") { x.estado = "revogado"; x.revogadoEm = relogio; p.aparelhos.forEach(function (k) { if (!k.solto) k.solto = relogio; }); }
+      trilhar(p, {avisar: "Avisou com educação sobre o uso em várias cidades", reduzir: "Reduziu a apostila a um aparelho (" + aparelhoMaisUsado(x) + ")", revogar: "Revogou o passe da apostila"}[a.tipo]);
+      msg = {avisar: "Aviso enviado para " + p.nome, reduzir: "Reduzido a um aparelho: " + x.umAparelho, revogar: "Passe revogado; a sessão caiu nos Acessos"}[a.tipo];
+    }
+    desenhar();
+    fecharFolha();
+    avisar(msg, function () { restaurar(foto, null, chaveVolta); });
+  }
+
+  // ── folhas: foco preso, Esc, toque no véu e arrastar para baixo ──
+  function abrirFolha(qual, quem) {
+    fecharMenus();
+    ui.voltaChave = quem && quem.getAttribute ? quem.getAttribute("data-chave") : null;
+    ui.voltaFoco = quem || null;
+    if (qual === "fontes") desenharFontes();
+    app.setAttribute("data-folha", qual);
+    $("#pa-miolo").inert = true;
+    var f = $('.pa-folha[data-folha="' + qual + '"]');
+    f.querySelector(".pa-folha-rolo").scrollTop = 0;
+    setTimeout(function () { var alvo = qual === "acao" ? f.querySelector("#pa-motivos button") : f.querySelector(".pa-fechar"); if (alvo) alvo.focus({preventScroll: true}); }, calmo ? 0 : dur("--pa-t1"));
+  }
+  function fecharFolha() {
+    if (!app.hasAttribute("data-folha")) return;
+    app.removeAttribute("data-folha");
+    $("#pa-miolo").inert = false;
+    var volta = (ui.voltaChave && $('[data-chave="' + ui.voltaChave + '"]')) || (ui.voltaFoco && app.contains(ui.voltaFoco) ? ui.voltaFoco : null);
+    if (volta && volta.offsetParent && !volta.disabled) volta.focus({preventScroll: true});
+    else if (ui.tela === 3 && $(".pa-saida[aria-checked=\"true\"]")) $(".pa-saida[aria-checked=\"true\"]").focus({preventScroll: true});
+    else if (ui.voltaChave && /^desv-/.test(ui.voltaChave)) { var tit = $("#pa-apar-tit"); tit.setAttribute("tabindex", "-1"); tit.focus({preventScroll: true}); }
+  }
+  function fecharMenus(exceto) {
+    var e = $("#pa-escopo");
+    if (exceto !== "escopo" && e.hasAttribute("data-aberto")) { e.removeAttribute("data-aberto"); $(".pa-escopo-btn").setAttribute("aria-expanded", "false"); }
+    todos('.pa-q[aria-expanded="true"]').forEach(function (b) { if (b !== exceto) { b.setAttribute("aria-expanded", "false"); b.nextElementSibling.hidden = true; } });
+  }
+
+  // ── os três estados: 1 Livro · 2 Pessoa · 3 Repasse ──
+  function aplicarEstado(n) {
+    n = n === 2 || n === 3 ? n : 1;
+    if (n === ui.tela && app.getAttribute("data-estado") === String(n)) return;
+    ui.tela = n; ui.focoUso = -1;
+    if (n === 2) ui.abertoEm = relogio;   // a hora em que o atendimento abriu fica parada; quem anda é o "atualizado às"
+    fecharFolha(); fecharMenus();
+    if (app.getAttribute("data-estado") !== String(n)) app.setAttribute("data-estado", String(n));
+    desenhar();
+    $("#pa-miolo").scrollTop = 0;
+    if (!calmo) { app.setAttribute("data-entra", ""); clearTimeout(ui.relogioEntra); ui.relogioEntra = setTimeout(function () { app.removeAttribute("data-entra"); }, dur("--pa-t3") + dur("--pa-t1")); }
+  }
+  function irPara(n) { aplicarEstado(n); }
+  app.addEventListener("maquete:estado", function (e) { aplicarEstado(e.detail && +e.detail.estado); });
+  new MutationObserver(function () { var n = parseInt(app.getAttribute("data-estado"), 10) || 1; if (n !== ui.tela) aplicarEstado(n); }).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+
+  // ── eventos ──
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-acao]");
+    if (!b || !app.contains(b)) { fecharMenus(); return; }
+    var acao = b.getAttribute("data-acao");
+    if (acao !== "q" && acao !== "escopo" && acao !== "escolher-escopo") fecharMenus();
+    if (acao === "q") {
+      var aberto = b.getAttribute("aria-expanded") === "true", bal = b.nextElementSibling;
+      fecharMenus(b); b.setAttribute("aria-expanded", String(!aberto)); bal.hidden = aberto;
+      // o balão nunca sai da tela: se encostar numa borda do app, desliza para dentro
+      if (!aberto) {
+        bal.style.translate = "";
+        var rb = bal.getBoundingClientRect(), ra = app.getBoundingClientRect(), dx = 0;
+        if (rb.left < ra.left + 8) dx = ra.left + 8 - rb.left; else if (rb.right > ra.right - 8) dx = ra.right - 8 - rb.right;
+        if (dx) bal.style.translate = Math.round(dx) + "px 0";
+      }
+    }
+    else if (acao === "escopo") { var es = $("#pa-escopo"), ab = !es.hasAttribute("data-aberto"); fecharMenus("escopo"); es.toggleAttribute("data-aberto", ab); b.setAttribute("aria-expanded", String(ab)); if (ab) setTimeout(function () { $('#pa-escopo-menu [aria-checked="true"]').focus({preventScroll: true}); }, 0); }
+    else if (acao === "escolher-escopo") {
+      ui.escopo = b.getAttribute("data-escopo");
+      if (ui.prod && prodsDoEscopo().indexOf(ui.prod) < 0) ui.prod = null;
+      $("#pa-escopo").removeAttribute("data-aberto"); $(".pa-escopo-btn").setAttribute("aria-expanded", "false");
+      if (ui.tela !== 1) irPara(1); else desenhar();
+      $(".pa-escopo-btn").focus({preventScroll: true});
+    }
+    else if (acao === "voltar-painel") avisar("Maquete: aqui se volta para a entrada do painel");
+    else if (acao === "fontes") abrirFolha("fontes", b);
+    else if (acao === "como") abrirFolha("como", b);
+    else if (acao === "fechar-folha") fecharFolha();
+    else if (acao === "exportar") { var l = filtrados(), pf = ui.prod ? [ui.prod] : prodsDoEscopo(); avisar("Maquete: o CSV sairia com " + plural(l.length, "pessoa", "pessoas") + " e " + l.reduce(function (s, p) { return s + p.passes.filter(function (x) { return pf.indexOf(x.prod) >= 0; }).length; }, 0) + " passes deste filtro"); }
+    else if (acao === "produto") { var k = b.getAttribute("data-prod") || null; ui.prod = ui.prod === k ? null : k; desenhar(); if (!k) { var pr = $('.pa-prod'); if (pr) pr.focus({preventScroll: true}); } }
+    else if (acao === "pessoa") { var id = b.getAttribute("data-id"); if (largo()) { ui.sel = id; desenhar(); } else { ui.pessoa = id; ui.sel = id; irPara(2); } }
+    else if (acao === "atender") { ui.pessoa = b.getAttribute("data-id"); irPara(2); }
+    else if (acao === "ver-repasse") { ui.caso = b.getAttribute("data-passe"); irPara(3); }
+    else if (acao === "caso") { ui.caso = b.getAttribute("data-passe"); ui.focoUso = -1; desenhar(); }
+    else if (acao === "cidades") { var antes = suspeitas().map(function (s) { return s.x.id; }); regra.N = Math.max(1, Math.min(6, regra.N + +b.getAttribute("data-d"))); ui.novas = suspeitas().map(function (s) { return s.x.id; }).filter(function (id) { return antes.indexOf(id) < 0; }); ui.focoUso = -1; desenhar(); }
+    else if (acao === "horas") { var antes2 = suspeitas().map(function (s) { return s.x.id; }); regra.H = +b.getAttribute("data-h"); ui.novas = suspeitas().map(function (s) { return s.x.id; }).filter(function (id) { return antes2.indexOf(id) < 0; }); ui.focoUso = -1; desenhar(); }
+    else if (acao === "saida") { ui.saida = b.getAttribute("data-saida"); desenhar(); }
+    else if (acao === "acao") abrirAcao(b);
+    else if (acao === "motivo") { ui.motivo = b.getAttribute("data-v"); montarAcao(); var mb = $('#pa-motivos [data-v="' + ui.motivo + '"]'); if (mb) mb.focus({preventScroll: true}); }
+    else if (acao === "escolha") { ui.escolha = +b.getAttribute("data-v"); montarAcao(); var eb = $('#pa-acao-escolha [data-v="' + ui.escolha + '"]'); if (eb) eb.focus({preventScroll: true}); }
+    else if (acao === "confirmar") confirmar();
+    else if (acao === "ir-aparelhos") { var c = $("#pa-aparelhos").closest(".pa-cartao"); c.scrollIntoView({block: "start", behavior: calmo ? "auto" : "smooth"});
+      // o furo a liberar é o do aparelho visto há mais tempo naquele passe
+      var xp = passeDe(b.getAttribute("data-passe")), velho = null;
+      if (xp) xp.x.apar.forEach(function (id) { var ap = aparelho(xp.p, id); if (ap && !ap.solto && (!velho || ap.visto < velho.visto)) velho = ap; });
+      var d = (velho && $('[data-chave="desv-' + velho.id + '"]')) || $('#pa-aparelhos [data-acao="acao"]'); if (d) d.focus({preventScroll: true}); }
+    else if (acao === "limpar-busca") { ui.busca = ""; $("#pa-busca-campo").value = ""; $("#pa-busca").removeAttribute("data-cheia"); desenhar(); $("#pa-busca-campo").focus({preventScroll: true}); }
+    else if (acao === "desfazer") { var f = ui.desfazer; $("#pa-aviso").removeAttribute("data-visivel"); ui.desfazer = null; if (f) f(); }
+    else if (acao === "fechar-aviso") { $("#pa-aviso").removeAttribute("data-visivel"); ui.desfazer = null; }
+  });
+  $("#pa-busca-campo").addEventListener("input", function (e) {
+    ui.busca = e.target.value;
+    $("#pa-busca").toggleAttribute("data-cheia", !!ui.busca);
+    if (ui.tela !== 1) irPara(1); else { desenharLista(); desenharAberta(); }
+  });
+  app.addEventListener("keydown", function (e) {
+    var folha = app.getAttribute("data-folha");
+    // o menu de escopo anda pelas setas (é o que role="menu" promete) e fecha quando o foco sai dele por Tab
+    var menu = $("#pa-escopo-menu");
+    if (menu.contains(e.target)) {
+      if (/^(ArrowDown|ArrowUp|Home|End)$/.test(e.key)) {
+        e.preventDefault();
+        var its = todos("button", menu), k = its.indexOf(e.target);
+        its[e.key === "Home" ? 0 : e.key === "End" ? its.length - 1 : (k + (e.key === "ArrowDown" ? 1 : -1) + its.length) % its.length].focus();
+        return;
+      }
+      if (e.key === "Tab") { fecharMenus(); $(".pa-escopo-btn").focus({preventScroll: true}); }
+    }
+    if (e.key === "Escape") {
+      if (folha) { e.stopPropagation(); fecharFolha(); return; }
+      var es = $("#pa-escopo");
+      if (es.hasAttribute("data-aberto")) { fecharMenus(); $(".pa-escopo-btn").focus({preventScroll: true}); return; }
+      fecharMenus(); return;
+    }
+    if (e.key === "Tab" && folha) {
+      var f = $('.pa-folha[data-folha="' + folha + '"]');
+      var foc = todos("button:not([disabled]),input,[tabindex]:not([tabindex='-1'])", f).filter(function (n) { return n.offsetParent; });
+      if (!foc.length) return;
+      var i = foc.indexOf(document.activeElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); foc[foc.length - 1].focus(); }
+      else if (!e.shiftKey && i === foc.length - 1) { e.preventDefault(); foc[0].focus(); }
+      else if (i < 0) { e.preventDefault(); foc[0].focus(); }
+      return;
+    }
+    if (e.target.id === "pa-tempo" && /^Arrow(Left|Right|Up|Down)$/.test(e.key)) {
+      var box = e.target, n = box._usos ? box._usos.length : 0; if (!n) return;
+      e.preventDefault();
+      var i2 = ui.focoUso < 0 ? 0 : (ui.focoUso + (/Left|Up/.test(e.key) ? -1 : 1) + n) % n;
+      mostrarDica(i2, true);
+    }
+    if (e.target.id === "pa-nota" && e.key === "Enter") { e.preventDefault(); confirmar(); }
+  });
+  app.addEventListener("pointerover", function (e) { var c = e.target.closest && e.target.closest(".pa-t-alvo"); if (c) mostrarDica(+c.getAttribute("data-i"), false); });
+  app.addEventListener("pointerout", function (e) { var c = e.target.closest && e.target.closest(".pa-t-alvo"); if (c && document.activeElement !== $("#pa-tempo")) { var d = $("#pa-dica"); if (d) d.removeAttribute("data-visivel"); } });
+  app.addEventListener("focusout", function (e) { if (e.target.id === "pa-tempo") { var d = $("#pa-dica"); if (d) d.removeAttribute("data-visivel"); } });
+  // o véu segura a rolagem do que está atrás
+  $(".pa-veu").addEventListener("wheel", function (e) { e.preventDefault(); }, {passive: false});
+  $(".pa-veu").addEventListener("touchmove", function (e) { e.preventDefault(); }, {passive: false});
+  // arrastar a folha para baixo pelo topo fecha (só no celular, onde ela sobe de baixo)
+  todos(".pa-folha").forEach(function (folha) {
+    var y0 = null, dy = 0;
+    folha.addEventListener("pointerdown", function (e) {
+      if (app.clientWidth >= 760 || !e.target.closest(".pa-puxador,.pa-folha-topo") || e.target.closest("button")) return;
+      y0 = e.clientY; dy = 0; folha.setPointerCapture(e.pointerId); folha.style.transition = "none";
+    });
+    folha.addEventListener("pointermove", function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); folha.style.transform = "translateY(" + dy + "px)"; });
+    var soltar = function () { if (y0 === null) return; y0 = null; folha.style.transition = ""; folha.style.transform = ""; if (dy > 90) fecharFolha(); };
+    folha.addEventListener("pointerup", soltar); folha.addEventListener("pointercancel", soltar);
+  });
+  // a linha do tempo se redesenha quando a largura muda
+  var larguraVista = app.clientWidth;
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    if (Math.abs(app.clientWidth - larguraVista) < 2) return;
+    larguraVista = app.clientWidth;
+    if (ui.tela === 3) desenharCaso(); else if (ui.tela === 1) { desenharLista(); desenharAberta(); }
+  }).observe(app);
+
+  aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1);
+  if (ui.tela === 1 && !$("#pa-lista").firstChild) desenhar();
+})();
+</script>
+<!-- stand:roteiro:inicio -->
+<script>
+// Stand · roteiro. Monta a moldura em volta do <main id="app">: barra com os três estados, tela ampla/celular,
+// ficha técnica e o código limpo do app. Contrato com o app (ver laboratorio/README.md):
+//   · o estado vive em #app[data-estado="1|2|3"]; o stand escreve ali e avisa com o evento "maquete:estado";
+//   · o app pode mudar de estado sozinho (escrevendo o atributo): o stand só observa e acende o botão certo.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var raiz = document.documentElement;
+  var noPortal = raiz.hasAttribute("data-portal");
+  var ficha = {};
+  try { ficha = JSON.parse((document.getElementById("maquete-ficha") || {}).textContent || "{}"); }
+  catch (e) { console.error("[stand] ficha ilegível: " + e.message); }
+  var estados = Array.isArray(ficha.estados) && ficha.estados.length ? ficha.estados : [{nome: "Estado 1"}, {nome: "Estado 2"}, {nome: "Estado 3"}];
+  // tela cheia só na moldura do portal: é ele quem tem a página do app sozinho (apps/<id>/) e quem abre a aba
+  var comTelaCheia = noPortal && window.parent !== window && !!ficha.id;
+
+  window.addEventListener("error", function (e) {
+    // o aviso benigno do ResizeObserver não é defeito do app: reprová-lo só ensinaria os apps a evitar uma API boa
+    if (/ResizeObserver loop/.test(e.message || "")) return;
+    console.error("[maquete] " + (e.message || "erro") + " @" + (e.lineno || "?"));
+  });
+
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+  function svg(d, w) {
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", w || 16); s.setAttribute("height", w || 16);
+    s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.8");
+    s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
+    d.split("|").forEach(function (p) { var path = document.createElementNS(ns, "path"); path.setAttribute("d", p); s.appendChild(path); });
+    return s;
+  }
+  var ICONE = {
+    voltar: "M15 18l-6-6 6-6",
+    ampla: "M3 5h18v12H3z|M8 21h8|M12 17v4",
+    celular: "M7 2h10v20H7z|M11 18h2",
+    ficha: "M6 3h9l4 4v14H6z|M14 3v5h5|M9 13h7|M9 17h5",
+    codigo: "M9 8l-5 4 5 4|M15 8l5 4-5 4",
+    recolher: "M6 15l6-6 6 6",
+    expandir: "M14 4h6v6|M10 20H4v-6|M20 4l-6 6|M4 20l6-6",
+    fechar: "M6 6l12 12|M18 6L6 18",
+    sol: "M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7|M12 2v2.5|M12 19.5V22|M2 12h2.5|M19.5 12H22|M4.9 4.9l1.8 1.8|M17.3 17.3l1.8 1.8|M4.9 19.1l1.8-1.8|M17.3 6.7l1.8-1.8",
+    lua: "M20 13.5A8 8 0 0 1 10.5 4a7 7 0 1 0 9.5 9.5z",
+    copiar: "M9 9h11v11H9z|M5 15H4V4h11v1",
+    baixar: "M12 4v11|M7 11l5 5 5-5|M5 20h14"
+  };
+
+  // navegação: no portal, quem troca a página é ele (postMessage); sozinho, um link relativo comum.
+  function navegar(arquivo) {
+    if (noPortal && window.parent !== window) { window.parent.postMessage({portal: "abrir", file: arquivo}, "*"); return; }
+    location.href = /\/apps\/[^/]+$/.test(location.pathname) ? "../" + arquivo : arquivo;
+  }
+  // tela cheia: o portal abre numa aba nova a página do app sozinho, a versão para iPhone. Daqui de dentro não dá:
+  // a moldura não tem allow-popups, então só se pede (como no "abrir") e quem abre a aba é ele.
+  function telaCheia() {
+    window.parent.postMessage({portal: "tela-cheia", file: "apps/" + ficha.id + ".html"}, "*");
+  }
+
+  // ── barra ────────────────────────────────────────────────────────────────
+  document.body.classList.add("stand-corpo");
+  var barra = el("header", "stand-barra");
+  barra.setAttribute("aria-label", "Stand da maquete");
+  var voltar = el("button", "stand-voltar");
+  voltar.type = "button"; voltar.title = "Voltar à galeria";
+  voltar.append(svg(ICONE.voltar), el("span", "stand-rotulo", "Galeria"));
+  voltar.addEventListener("click", function () { navegar("index.html"); });
+
+  var id = el("div", "stand-id");
+  var olho = ["Maquete", ficha.colecao === "casa" ? "Casa" : "Referência", ficha.tipo].filter(Boolean).join(" · ");
+  id.append(el("span", "stand-olho", olho), el("span", "stand-nome", ficha.nome || document.title));
+
+  var grupo = el("div", "stand-estados");
+  grupo.setAttribute("role", "group"); grupo.setAttribute("aria-label", "Estados da maquete");
+  var botoes = estados.slice(0, 3).map(function (e, i) {
+    var b = el("button", "stand-estado");
+    b.type = "button"; b.title = (e.descricao || e.nome || "") + " · tecla " + (i + 1);
+    b.append(el("b", null, String(i + 1)), el("span", null, e.nome || "Estado " + (i + 1)));
+    b.addEventListener("click", function () { irPara(i + 1); });
+    grupo.appendChild(b);
+    return b;
+  });
+
+  var acoes = el("div", "stand-acoes");
+  var seg = el("div", "stand-seg");
+  seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Tela");
+  var bAmpla = el("button"); bAmpla.type = "button"; bAmpla.title = "Tela ampla"; bAmpla.append(svg(ICONE.ampla));
+  var bCel = el("button"); bCel.type = "button"; bCel.title = "Tela de celular"; bCel.append(svg(ICONE.celular));
+  bAmpla.addEventListener("click", function () { tela("ampla"); });
+  bCel.addEventListener("click", function () { tela("celular"); });
+  seg.append(bAmpla, bCel);
+
+  function acao(rotulo, icone, fn, soIcone) {
+    var b = el("button", "stand-acao" + (soIcone ? " stand-icone" : ""));
+    b.type = "button"; b.title = rotulo; b.setAttribute("aria-label", rotulo);
+    b.append(svg(icone));
+    if (!soIcone) b.append(el("span", "stand-rotulo", rotulo));
+    b.addEventListener("click", fn);
+    return b;
+  }
+  var bTema = acao("Trocar tema", ICONE.sol, function () {
+    raiz.setAttribute("data-tema", raiz.getAttribute("data-tema") === "escuro" ? "claro" : "escuro");
+  }, true);
+  bTema.classList.add("stand-tema");
+  bTema.firstChild.classList.add("stand-sol");
+  var lua = svg(ICONE.lua); lua.classList.add("stand-lua"); bTema.appendChild(lua);
+  acoes.append(seg);
+  if (comTelaCheia) acoes.append(acao("Tela cheia", ICONE.expandir, telaCheia));
+  acoes.append(acao("Ficha", ICONE.ficha, abrirFicha), acao("Código", ICONE.codigo, abrirCodigo), bTema,
+    acao("Recolher o stand", ICONE.recolher, function () { document.body.classList.add("stand-recolhida"); pilula.focus(); }, true));
+  barra.append(voltar, id, grupo, acoes);
+
+  var pilula = el("button", "stand-pilula", "Stand");
+  pilula.type = "button"; pilula.title = "Mostrar o stand";
+  pilula.addEventListener("click", function () { document.body.classList.remove("stand-recolhida"); });
+
+  var palco = el("div", "stand-palco");
+  app.parentNode.insertBefore(palco, app);
+  palco.appendChild(app);
+  document.body.insertBefore(barra, document.body.firstChild);
+  document.body.appendChild(pilula);
+
+  // a altura real da barra (54 px numa linha, ~100 px quando quebra, 0 recolhida) vira --stand-barra: o palco desconta
+  // dela, e um app com cabeçalho grudado usa top: var(--stand-barra, 0px) — sozinho, sem o stand, o recuo some.
+  function medirBarra() {
+    var h = document.body.classList.contains("stand-recolhida") ? 0 : Math.round(barra.getBoundingClientRect().height);
+    raiz.style.setProperty("--stand-barra", h + "px");
+  }
+  if (window.ResizeObserver) new ResizeObserver(medirBarra).observe(barra);
+  new MutationObserver(medirBarra).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+  medirBarra();
+
+  // ── estados ──────────────────────────────────────────────────────────────
+  function estadoAtual() { var n = parseInt(app.getAttribute("data-estado"), 10); return n >= 1 && n <= 3 ? n : 1; }
+  function acender() {
+    var n = estadoAtual();
+    botoes.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i + 1 === n)); });
+  }
+  function irPara(n) {
+    n = Math.max(1, Math.min(3, n | 0));
+    app.setAttribute("data-estado", String(n));
+    app.dispatchEvent(new CustomEvent("maquete:estado", {bubbles: true, detail: {estado: n, origem: "stand"}}));
+    acender();
+    // tela nova começa do topo: na janela e dentro da moldura do celular
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+    app.scrollTop = 0;
+  }
+  new MutationObserver(acender).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+  if (!app.hasAttribute("data-estado")) app.setAttribute("data-estado", "1");
+  acender();
+
+  function tela(t) {
+    t = t === "celular" ? "celular" : "ampla";
+    palco.setAttribute("data-tela", t);
+    bAmpla.setAttribute("aria-pressed", String(t === "ampla"));
+    bCel.setAttribute("aria-pressed", String(t === "celular"));
+    app.dispatchEvent(new CustomEvent("maquete:tela", {bubbles: true, detail: {tela: t}}));
+  }
+  tela(ficha.tela);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+    var alvo = e.target;
+    if (alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName))) return;
+    // com o foco num controle do app (botão, slider, teclado numérico…), a tecla é do app, não do stand
+    if (alvo && alvo !== app && app.contains(alvo) && (/^(BUTTON|A)$/.test(alvo.tagName) || alvo.hasAttribute("role") || alvo.closest("[data-teclas]"))) return;
+    if (document.querySelector(".stand-gaveta[open]")) return;
+    if (e.key === "1" || e.key === "2" || e.key === "3") { irPara(+e.key); }
+  });
+  window.addEventListener("hashchange", function () {
+    var m = /(?:^#|&)tema=(claro|escuro)/.exec(location.hash);
+    if (m) raiz.setAttribute("data-tema", m[1]);
+  });
+
+  // ── gavetas ──────────────────────────────────────────────────────────────
+  function gaveta(titulo, olhoTxt) {
+    var d = el("dialog", "stand-gaveta");
+    var topo = el("div", "stand-g-topo");
+    var t = el("div");
+    t.append(el("span", "stand-olho", olhoTxt), el("h2", null, titulo));
+    var fechar = acao("Fechar", ICONE.fechar, function () { d.close(); }, true);
+    topo.append(t, fechar);
+    var corpo = el("div", "stand-g-corpo");
+    d.append(topo, corpo);
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+    d.addEventListener("close", function () { d.remove(); });
+    document.body.appendChild(d);
+    return {d: d, corpo: corpo};
+  }
+  function secao(corpo, titulo) { corpo.appendChild(el("h3", null, titulo)); }
+
+  function abrirFicha() {
+    var g = gaveta(ficha.nome || document.title, "Ficha técnica");
+    var c = g.corpo;
+    if (ficha.resumo) c.appendChild(el("p", "stand-resumo", ficha.resumo));
+    var chips = el("div", "stand-chips");
+    [ficha.tipo, ficha.colecao === "casa" ? "Conceito da casa" : "Referência de mercado",
+      ficha.origem ? "Origem: " + ficha.origem : null, ficha.proposta ? "Proposta: " + ficha.proposta : null]
+      .filter(Boolean).forEach(function (t) { chips.appendChild(el("span", "stand-chip", t)); });
+    c.appendChild(chips);
+    if (Array.isArray(ficha.referencias) && ficha.referencias.length) {
+      secao(c, "Na linha de");
+      var r = el("div", "stand-chips");
+      ficha.referencias.forEach(function (ref) {
+        var chip = el("span", "stand-chip", ref.nome);
+        chip.appendChild(el("small", null, [ref.modelo, ref.licenca].filter(Boolean).join(" · ")));
+        r.appendChild(chip);
+      });
+      c.appendChild(r);
+      c.appendChild(el("p", "stand-nota", "Maquete original, desenhada do zero na mesma categoria. Nenhum código, marca ou imagem desses produtos foi copiado."));
+    }
+    if (ficha.proposta || ficha.modelo_negocio) {
+      secao(c, "Modelo proposto" + (ficha.proposta ? " · " + ficha.proposta : ""));
+      if (ficha.modelo_negocio) c.appendChild(el("p", null, ficha.modelo_negocio));
+      c.appendChild(el("p", "stand-nota", "Hipótese para discutir, não decisão comercial."));
+    }
+    if (ficha.direcao) { secao(c, "Direção visual"); c.appendChild(el("p", null, ficha.direcao)); }
+    secao(c, "Os três estados");
+    var ul = el("ol", "stand-lista-estados");
+    estados.slice(0, 3).forEach(function (e, i) {
+      var li = el("li");
+      li.append(el("b", null, String(i + 1)), el("strong", null, e.nome || ""), el("span", null, e.descricao || ""));
+      ul.appendChild(li);
+    });
+    c.appendChild(ul);
+    if (Array.isArray(ficha.paleta) && ficha.paleta.length) {
+      secao(c, "Paleta");
+      var p = el("div", "stand-paleta");
+      ficha.paleta.forEach(function (cor) {
+        var box = el("div", "stand-cor");
+        var i = el("i"); i.style.background = cor.hex;
+        var s = el("span", null, cor.nome || ""); s.appendChild(document.createElement("br"));
+        s.appendChild(el("code", null, cor.hex));
+        box.append(i, s); p.appendChild(box);
+      });
+      c.appendChild(p);
+    }
+    if (ficha.tipografia) { secao(c, "Tipografia"); c.appendChild(el("p", null, ficha.tipografia)); }
+    if (Array.isArray(ficha.componentes) && ficha.componentes.length) {
+      secao(c, "Peças da tela");
+      var k = el("div", "stand-chips");
+      ficha.componentes.forEach(function (t) { k.appendChild(el("span", "stand-chip", t)); });
+      c.appendChild(k);
+    }
+    if (Array.isArray(ficha.replicar) && ficha.replicar.length) {
+      secao(c, "Para virar produto");
+      var ol = el("ol", "stand-passos");
+      ficha.replicar.forEach(function (t) { ol.appendChild(el("li", null, t)); });
+      c.appendChild(ol);
+    }
+    if (comTelaCheia) {
+      // para as sócias: o que o botão faz e como guardar o app no iPhone
+      secao(c, "Em tela cheia");
+      c.appendChild(el("p", null, "O botão Tela cheia abre o app sozinho numa aba nova, sem o stand, do jeito que ele rodaria num iPhone."));
+      c.appendChild(el("p", "stand-nota", "No iPhone, toque em Compartilhar e depois em “Adicionar à Tela de Início”. O app ganha um ícone e abre como aplicativo."));
+      var bTela = acao("Abrir em tela cheia", ICONE.expandir, telaCheia);
+      bTela.classList.add("stand-primario");
+      c.appendChild(bTela);
+    }
+    secao(c, "Atalhos");
+    c.appendChild(el("p", "stand-nota", "Teclas 1, 2 e 3 trocam o estado. O botão Código entrega o app sem o stand: um arquivo HTML só, que abre sozinho no navegador."));
+    g.d.showModal();
+  }
+
+  // o código limpo: o DOM capturado antes do app rodar, sem os blocos do stand, com o script do app de volta
+  function fonte() {
+    var bruto = window.__standFonte || "";
+    var scriptApp = document.getElementById("app-script");
+    // a captura acontece de dentro do próprio bloco "captura": o fim dele e tudo que vem depois ainda não existiam.
+    // \x3c no lugar de "<": este script vive inline, e a abertura de comentário HTML ou a tag de script escritas
+    // por extenso (mesmo num comentário JS) fariam o parser HTML fechar ou engolir o bloco.
+    var LT = "\x3c";
+    var s = bruto
+      .replace(/\x3c!-- stand:captura:inicio -->[\s\S]*?(?=\x3c\/body>)/, "")
+      .replace(/\x3c!-- stand:([a-z]+):inicio -->[\s\S]*?\x3c!-- stand:\1:fim -->/g, "")
+      .replace(/\x3cscript type="application\/json" id="maquete-ficha">[\s\S]*?\x3c\/script>/, "")
+      .replace(/\x3ctemplate id="maquete-miniatura">[\s\S]*?\x3c\/template>/, "")
+      .replace(/\x3chtml([^>]*)>/, function (_, a) { return LT + "html" + a.replace(/\s+data-(tema|portal)(="[^"]*")?/g, "") + ' data-tema="claro">'; })
+      .replace(/\x3c\/head>/, LT + "style>html,body{margin:0}" + LT + "/style>\n" + LT + "script>document.documentElement.dataset.tema = matchMedia(\"(prefers-color-scheme: dark)\").matches ? \"escuro\" : \"claro\";" + LT + "/script>\n" + LT + "/head>");
+    if (scriptApp) s = s.replace(/\x3c\/body>/, function () { return LT + "script>" + scriptApp.textContent + LT + "/script>\n" + LT + "/body>"; });
+    return s.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+  }
+
+  function abrirCodigo() {
+    var g = gaveta("Código do app", "Sem o stand · HTML único");
+    var c = g.corpo;
+    var texto = fonte();
+    var barraC = el("div", "stand-codigo-barra");
+    var aviso = el("span", "stand-nota", Math.round(texto.length / 1024) + " KB · CSS e JS embutidos");
+    var area = el("textarea", "stand-codigo");
+    area.readOnly = true; area.spellcheck = false; area.value = texto;
+    area.setAttribute("aria-label", "Código HTML do app");
+    var copiar = acao("Copiar tudo", ICONE.copiar, function () {
+      var feito = function (ok) { aviso.textContent = ok ? "Copiado." : "Selecionado: use ⌘C para copiar."; };
+      area.focus(); area.select();
+      // na moldura do portal a Clipboard API é barrada pela política de permissões: vai direto ao execCommand
+      if (!noPortal && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(function () { feito(true); }, function () { var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} feito(ok); });
+      } else { var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} feito(ok); }
+    });
+    copiar.classList.add("stand-primario");
+    barraC.appendChild(copiar);
+    if (!noPortal) {
+      barraC.appendChild(acao("Baixar .html", ICONE.baixar, function () {
+        var a = el("a");
+        a.href = URL.createObjectURL(new Blob([texto], {type: "text/html"}));
+        a.download = (ficha.id || "maquete") + ".html";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      }));
+    }
+    barraC.appendChild(aviso);
+    c.append(barraC, area);
+    g.d.showModal();
+    area.scrollTop = 0;
+  }
+
+  // para as ferramentas (fotografar.mjs) e para quem inspeciona no console
+  window.Stand = {irPara: irPara, tela: tela, fonte: fonte, ficha: ficha};
+})();
+</script>
+<!-- stand:roteiro:fim -->
+</body>
+</html>

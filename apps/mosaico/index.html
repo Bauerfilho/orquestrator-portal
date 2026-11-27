@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosaico</title>
+<meta name="description" content="A entrada do painel administrativo vira uma parede de azulejos, um por módulo, que se arruma sozinha de manhã: o que pede ação sobe e acende, o que está calmo desce e fica fosco. Cada sócia tem a sua parede, com um traço no que mudou desde a última visita dela.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mosaico">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131418">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<style>:root[data-tema=claro]{background:#f4efe6}:root[data-tema=escuro]{background:#131418}</style>
+
+<style id="app-estilo">
+/* TESE VISUAL: parede de cozinha antiga, mas leve: papel claro, juntas finas de argila entre azulejos de canto pequeno,
+   cada azulejo só com uma marca de 4 px na cor do módulo; o cobalto é o único acento (foco, traço de novidade, urgente),
+   os calmos ficam foscos sem perder contraste; serifa do sistema só na saudação e no azulejo do Mosaico.
+   TESE DE INTERAÇÃO: o toque responde em 120 ms, folhas e gaveta entram em 300 ms com mola sem quique e saem em 200 ms;
+   a parede só se reordena com movimento (FLIP) e nunca enquanto a sócia está arrumando, com a gaveta ou a folha aberta,
+   ou com a leitura ao vivo pausada; nada depende de passar o mouse. */
+:root{
+  --mz-fundo:#f4efe6;--mz-papel:#fffdf9;--mz-junta:#d9c6ae;--mz-junta-forte:#c4ab8a;--mz-fosco:#ebe4d8;
+  --mz-tinta:#24211c;--mz-suave:#5a544b;--mz-fio:rgba(36,33,28,.1);--mz-fio-medio:rgba(36,33,28,.18);
+  --mz-tingido:rgba(36,33,28,.05);--mz-co:#1f4fd1;--mz-co-texto:#1c45b5;--mz-co-btn:#1f4fd1;--mz-co-claro:rgba(31,79,209,.08);
+  --mz-co-medio:rgba(31,79,209,.24);--mz-vidrado:linear-gradient(180deg,#fdfdff 0%,#eef2fe 100%);--mz-calmo:#2f7a55;
+  --mz-vidro:rgba(244,239,230,.94);--mz-veu:rgba(30,24,16,.34);--mz-aviso:#24211c;--mz-aviso-tinta:#f7f2ea;
+  --mz-sombra:0 1px 1px rgba(60,40,20,.05),0 6px 16px -10px rgba(60,40,20,.22);
+  --mz-sombra-alta:0 22px 60px -18px rgba(40,26,10,.4);
+  --mz-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --mz-num:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mz-serifa:ui-serif,"New York","Iowan Old Style","Charter",Georgia,serif;
+  --mz-mono:ui-monospace,"SF Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;
+  --mz-mola:cubic-bezier(.2,.8,.2,1);--mz-t1:.12s;--mz-t2:.2s;--mz-t3:.3s}
+:root[data-tema=escuro]{
+  --mz-fundo:#131418;--mz-papel:#1f2128;--mz-junta:#3b332b;--mz-junta-forte:#56493b;--mz-fosco:#18191d;
+  --mz-tinta:#ede8df;--mz-suave:#b5aea3;--mz-fio:rgba(237,232,223,.1);--mz-fio-medio:rgba(237,232,223,.2);
+  --mz-tingido:rgba(237,232,223,.06);--mz-co:#7d9dff;--mz-co-texto:#a3b9ff;--mz-co-btn:#3a60dc;--mz-co-claro:rgba(125,157,255,.12);
+  --mz-co-medio:rgba(125,157,255,.32);--mz-vidrado:linear-gradient(180deg,#232a3d 0%,#1d2233 100%);--mz-calmo:#6fd3a0;
+  --mz-vidro:rgba(19,20,24,.94);--mz-veu:rgba(0,0,0,.58);--mz-aviso:#ede8df;--mz-aviso-tinta:#1a1b1f;
+  --mz-sombra:0 1px 1px rgba(0,0,0,.3),0 8px 20px -12px rgba(0,0,0,.6);
+  --mz-sombra-alta:0 24px 70px -18px rgba(0,0,0,.8)}
+
+#app{container:app / inline-size;position:relative;height:100vh;height:calc(100dvh - var(--stand-barra,0px));overflow:hidden;
+  background:var(--mz-fundo);color:var(--mz-tinta);font:400 14.5px/1.5 var(--mz-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#app *,#app *::before,#app *::after{box-sizing:border-box}
+#app button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#app h1,#app h2,#app h3,#app p,#app ul,#app ol,#app dl,#app dd{margin:0;padding:0}
+#app ul,#app ol{list-style:none}
+#app :focus-visible{outline:2.5px solid var(--mz-co);outline-offset:2px;border-radius:8px}
+#app [hidden]{display:none!important}
+#app .mz-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .mz-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .mz-mono{font-family:var(--mz-mono);font-size:12.5px}
+
+/* casca e miolo */
+#app .mz-casca{position:relative;height:100%;overflow:hidden}
+#app .mz-miolo{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#app .mz-volta{display:flex;align-items:center;max-width:1240px;margin:0 auto;padding:0 24px}
+#app .mz-volta button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 8px 0 0;font-size:13px;font-weight:600;color:var(--mz-suave);border-radius:8px;transition:color var(--mz-t1)}
+#app .mz-volta button .mz-ic{width:15px;height:15px}
+
+/* topo */
+#app .mz-topo{position:sticky;top:0;z-index:12;background:var(--mz-vidro);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--mz-fio)}
+#app .mz-topo-in{display:flex;align-items:center;gap:14px;max-width:1240px;min-height:64px;margin:0 auto;padding:8px 24px}
+#app .mz-marca{display:flex;align-items:center;gap:10px;font:680 18px/1 var(--mz-num);letter-spacing:-.025em;white-space:nowrap}
+#app .mz-marca-glifo{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--mz-co-btn);color:#fff;flex:none}
+#app .mz-marca-glifo svg{width:18px;height:18px}
+#app .mz-socias{display:flex;align-items:center;gap:2px;padding:0 4px 0 12px;margin-left:4px;border-left:1px solid var(--mz-fio-medio)}
+#app .mz-socias-rot{font-size:12.5px;color:var(--mz-suave);margin-right:6px;white-space:nowrap}
+#app .mz-socia{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+#app .mz-socia span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 12.5px/1 var(--mz-sans);color:#3a2817;background:#efd8c3;box-shadow:0 0 0 2px transparent;transition:box-shadow var(--mz-t1),transform var(--mz-t1)}
+#app .mz-socia[data-socia=mc] span{background:#e3d4ea;color:#3b2547}
+#app .mz-socia[data-socia=dr] span{background:#cfe0dc;color:#163a33}
+#app .mz-socia[aria-checked=true] span{box-shadow:0 0 0 2px var(--mz-fundo),0 0 0 4px var(--mz-co)}
+#app .mz-socia:active span{transform:scale(.94)}
+#app .mz-nav{display:flex;gap:2px;margin-left:auto;padding:3px;border-radius:12px;background:var(--mz-tingido)}
+#app .mz-nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:9px;font-weight:620;font-size:14px;color:var(--mz-suave);white-space:nowrap;transition:background-color var(--mz-t1),color var(--mz-t1)}
+#app .mz-nav button[aria-current=page]{background:var(--mz-papel);color:var(--mz-tinta);box-shadow:0 1px 2px rgba(40,26,10,.12)}
+#app .mz-nav .mz-ic{width:16px;height:16px}
+#app .mz-btn-fontes{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:10px;font-weight:620;font-size:14px;border:1px solid var(--mz-fio-medio);background:var(--mz-papel);white-space:nowrap;transition:border-color var(--mz-t1)}
+
+/* página */
+#app .mz-pagina{max-width:1240px;margin:0 auto;padding:14px 24px 40px}
+#app .mz-tela{display:none}
+#app[data-estado="1"] .mz-tela-parede,#app[data-estado="3"] .mz-tela-parede,#app[data-estado="2"] .mz-tela-arrumar{display:block}
+#app[data-entrou] .mz-tela{animation:mz-entra var(--mz-t3) var(--mz-mola)}
+@keyframes mz-entra{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+#app .mz-linha{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px 16px;margin-bottom:10px}
+#app .mz-ola{font:500 31px/1.1 var(--mz-serifa);letter-spacing:-.015em}
+#app .mz-ola small{display:block;margin-top:6px;font:500 13.5px/1.3 var(--mz-sans);letter-spacing:0;color:var(--mz-suave)}
+#app .mz-selo{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:13px;color:var(--mz-suave)}
+#app .mz-selo .mz-ic{width:15px;height:15px}
+#app .mz-vivo{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;background:var(--mz-papel);border:1px solid var(--mz-fio-medio);font-size:13px;font-weight:620;white-space:nowrap}
+#app .mz-ponto{position:relative;width:8px;height:8px;border-radius:50%;background:var(--mz-co);flex:none}
+#app .mz-vivo[data-pausado] .mz-ponto{background:var(--mz-suave)}
+#app .mz-vivo .mz-ic{width:14px;height:14px}
+
+/* faixa de mudanças */
+#app .mz-faixa{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:10px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--mz-papel);border:1px solid var(--mz-fio)}
+#app .mz-traco-ic{display:block;width:22px;height:5px;border-radius:3px;background:var(--mz-co);transform:rotate(-24deg);flex:none}
+#app .mz-faixa-txt{font-weight:620}
+#app .mz-faixa-txt b{font:700 16px/1 var(--mz-num);font-variant-numeric:tabular-nums}
+#app .mz-faixa-lista{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+#app .mz-faixa-lista li{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;background:var(--mz-tingido);font-size:13px;white-space:nowrap}
+#app .mz-faixa-lista .mz-ic{width:14px;height:14px;color:var(--mz-cor)}
+#app .mz-faixa[data-vazia] .mz-traco-ic{background:var(--mz-junta-forte)}
+#app .mz-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:11px;font-weight:640;font-size:14px;white-space:nowrap;transition:background-color var(--mz-t1),transform var(--mz-t1),border-color var(--mz-t1)}
+#app .mz-btn:active{transform:scale(.97)}
+#app .mz-btn-primario{background:var(--mz-co-btn);color:#fff}
+#app .mz-btn-linha{border:1px solid var(--mz-fio-medio);background:var(--mz-papel)}
+#app .mz-btn-tenue{color:var(--mz-co-texto)}
+#app .mz-btn .mz-ic{width:16px;height:16px}
+#app .mz-btn[disabled]{opacity:.5;cursor:default}
+
+/* o "?" que explica um número */
+#app .mz-q{position:relative;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--mz-fio-medio);font:700 12px/1 var(--mz-sans);color:var(--mz-suave);vertical-align:middle;flex:none}
+#app .mz-q::after{content:"";position:absolute;inset:-11px}
+#app .mz-balao{position:absolute;z-index:40;max-width:280px;padding:12px 14px;border-radius:12px;background:var(--mz-aviso);color:var(--mz-aviso-tinta);font-size:13px;line-height:1.45;box-shadow:var(--mz-sombra-alta);opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity var(--mz-t2),transform var(--mz-t2) var(--mz-mola)}
+#app .mz-balao[data-visivel]{opacity:1;transform:none;pointer-events:auto}
+
+/* corpo do estado 1 e 3: parede | gaveta */
+#app .mz-corpo{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+#app[data-estado="3"] .mz-corpo{grid-template-columns:minmax(0,1fr) 400px}
+#app .mz-gaveta{display:none}
+#app[data-estado="3"] .mz-gaveta{display:block}
+
+/* a parede */
+#app .mz-parede{container:parede / inline-size;padding:8px;border-radius:18px;background:var(--mz-junta);box-shadow:inset 0 1px 2px rgba(60,40,20,.12)}
+#app .mz-fila{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;grid-auto-flow:row dense}
+#app .mz-fila+.mz-fila{margin-top:8px}
+#app .mz-fila-rot{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:2px 4px 0;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#4a3d2d}
+:root[data-tema=escuro] #app .mz-fila-rot{color:#d8c8b4}
+
+/* o azulejo */
+#app .mz-az{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:120px;padding:13px 14px 10px;text-align:left;border-radius:8px;background:var(--mz-papel);box-shadow:var(--mz-sombra);--mz-cor:var(--mz-m);transition:transform var(--mz-t1),box-shadow var(--mz-t2),background-color var(--mz-t3)}
+:root[data-tema=escuro] #app .mz-az,:root[data-tema=escuro] #app .mz-ed,:root[data-tema=escuro] #app .mz-mini-az,:root[data-tema=escuro] #app .mz-faixa-lista li,:root[data-tema=escuro] #app .mz-contrato li{--mz-cor:var(--mz-md)}
+#app .mz-faixa-lista li,#app .mz-contrato li,#app .mz-mini-az,#app .mz-ed{--mz-cor:var(--mz-m)}
+#app .mz-az::before,#app .mz-ed::before,#app .mz-mini-az::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:8px 8px 0 0;background:var(--mz-cor)}
+#app button.mz-az:active{transform:scale(.985)}
+#app .mz-az-cab{display:flex;align-items:center;gap:8px;min-width:0}
+#app .mz-az-cab .mz-ic{color:var(--mz-cor)}
+#app .mz-az-nome{font-weight:650;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#app .mz-az-novo{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;font-weight:700;color:var(--mz-co-texto);white-space:nowrap}
+#app .mz-az-novo .mz-traco-ic{width:14px;height:4px}
+#app .mz-az-num{margin-top:7px;font:680 30px/1.05 var(--mz-num);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .mz-az-rot{margin-top:4px;font-size:13.5px;line-height:1.35;color:var(--mz-suave);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#app .mz-az-pe{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px;min-width:0}
+#app .mz-az-hora{margin-left:auto;font:500 12px/1 var(--mz-mono);color:var(--mz-suave);white-space:nowrap}
+#app .mz-az-pino{display:inline-flex;color:var(--mz-suave)}
+#app .mz-az-pino .mz-ic{width:14px;height:14px}
+
+#app .mz-sel{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:999px;font-size:12px;font-weight:680;white-space:nowrap;background:var(--mz-tingido);color:var(--mz-tinta)}
+#app .mz-sel .mz-ic{width:13px;height:13px;stroke-width:2.2}
+#app .mz-sel[data-e=urgente]{background:var(--mz-co-btn);color:#fff}
+#app .mz-sel[data-e=calmo]{background:transparent;color:#2a6847;padding-left:0}
+:root[data-tema=escuro] #app .mz-sel[data-e=calmo]{color:#7fd8aa}
+#app .mz-sel[data-e=falhou]{background:transparent;border:1.5px dashed var(--mz-fio-medio);color:var(--mz-tinta)}
+
+/* acesos: vidrado cobalto */
+#app .mz-az[data-e=urgente]{min-height:154px;background:var(--mz-vidrado);box-shadow:inset 0 0 0 1.5px var(--mz-co),0 0 0 3px var(--mz-co-claro),var(--mz-sombra)}
+#app .mz-az[data-e=urgente] .mz-az-num{font-size:40px;color:var(--mz-co-texto)}
+#app .mz-az[data-e=urgente] .mz-az-rot{color:var(--mz-tinta)}
+/* foscos: esmalte sem brilho, o número continua inteiro */
+#app .mz-az[data-e=calmo]{background:var(--mz-fosco);box-shadow:none}
+#app .mz-az[data-e=calmo]::before{opacity:.5}
+#app .mz-az[data-e=calmo] .mz-az-cab .mz-ic{opacity:.7}
+/* sem resposta: a falha dita */
+#app .mz-az[data-falhou]{background:repeating-linear-gradient(135deg,var(--mz-papel) 0 9px,var(--mz-tingido) 9px 10px);box-shadow:inset 0 0 0 1.5px var(--mz-fio-medio)}
+#app .mz-az[data-falhou] .mz-az-rot,#app .mz-az[data-falhou] .mz-az-hora{color:var(--mz-tinta)}
+#app .mz-az[data-falhou] .mz-az-num{font-size:17px;font-weight:650;letter-spacing:-.01em;white-space:normal;margin-top:12px}
+#app .mz-az[data-falhou] .mz-az-rot{-webkit-line-clamp:3}
+#app .mz-az[data-tam="2"]{grid-column:span 2}
+#app .mz-vaga[data-vaga="2"]{grid-column:span 2}
+#app .mz-vaga[data-vaga="3"]{grid-column:span 3}
+@media (hover:hover) and (pointer:fine){
+  #app button.mz-az:hover{transform:translateY(-1px);box-shadow:0 1px 1px rgba(60,40,20,.06),0 12px 24px -14px rgba(60,40,20,.35)}
+  #app button.mz-az[data-e=urgente]:hover{box-shadow:inset 0 0 0 1.5px var(--mz-co),0 0 0 4px var(--mz-co-medio)}
+  #app .mz-volta button:hover{color:var(--mz-tinta)}
+  #app .mz-nav button:hover{color:var(--mz-tinta)}
+  #app .mz-btn-linha:hover,#app .mz-btn-fontes:hover,#app .mz-vivo:hover{border-color:var(--mz-co-medio)}
+  #app .mz-btn-primario:hover{background:color-mix(in srgb,var(--mz-co-btn) 88%,#000)}
+  #app .mz-fer:hover{border-color:var(--mz-co-medio)}
+}
+
+/* o azulejo do próprio Mosaico */
+#app .mz-heroi{position:relative;display:flex;flex-direction:column;min-height:154px;padding:16px 16px 14px;border-radius:8px;background:var(--mz-papel);box-shadow:var(--mz-sombra);overflow:hidden}
+#app .mz-heroi::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--mz-co)}
+#app .mz-heroi-cab{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mz-suave)}
+#app .mz-heroi-cab .mz-q{margin-left:auto}
+#app .mz-heroi-num{display:flex;align-items:baseline;gap:10px;margin-top:8px}
+#app .mz-heroi-num b{font:700 62px/.95 var(--mz-num);letter-spacing:-.04em;color:var(--mz-co-texto);font-variant-numeric:tabular-nums}
+#app .mz-heroi-num span{font:500 21px/1.1 var(--mz-serifa);max-width:7em}
+#app .mz-heroi-quem{margin-top:auto;padding:10px 56px 0 0;font-size:13px;color:var(--mz-suave)}
+#app .mz-pintado{position:absolute;right:-6px;bottom:-6px;width:60px;height:60px;opacity:.9;pointer-events:none}
+#app .mz-vaga{display:grid;place-items:center;align-content:center;min-height:154px;padding:16px;border-radius:8px;border:1.5px dashed var(--mz-junta-forte);text-align:center;font:500 16px/1.3 var(--mz-serifa);color:#45392b}
+:root[data-tema=escuro] #app .mz-vaga{color:#ddcdb9}
+#app .mz-vaga small{display:block;margin-top:4px;font:400 12.5px/1.3 var(--mz-sans)}
+
+#app .mz-fila-rot{display:none}
+/* largura da parede */
+/* na parede larga a frase do Mosaico cabe numa linha: a fileira dos acesos fica mais baixa e os foscos sobem para a primeira tela */
+@container parede (min-width:900px){
+  #app .mz-heroi-num span{max-width:none;white-space:nowrap}
+  #app .mz-az[data-falhou] .mz-az-num{margin-top:8px}
+}
+@container parede (max-width:899px){
+  #app .mz-fila{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app .mz-heroi{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:18px}
+  #app .mz-heroi-num{margin-top:0}
+  #app .mz-heroi-quem{margin:0;padding:2px 96px 2px 18px;border-left:1px solid var(--mz-fio-medio);font-size:14px;color:var(--mz-tinta)}
+  #app .mz-heroi-cab{position:absolute;top:12px;right:14px}
+  #app .mz-heroi-cab>span:first-child{display:none}
+  #app .mz-pintado{width:58px;height:58px;right:-6px;bottom:-6px}
+}
+@container parede (max-width:559px){
+  #app .mz-fila{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  #app .mz-fila+.mz-fila{margin-top:6px}
+  #app .mz-fila-acesa>*{grid-column:1/-1}
+  #app .mz-heroi{flex-direction:column;align-items:stretch;gap:0;padding:14px 14px 12px}
+  #app .mz-heroi-cab{position:static}
+  #app .mz-heroi-cab>span:first-child{display:inline}
+  #app .mz-heroi-num{margin-top:6px}
+  #app .mz-heroi-num b{font-size:54px}
+  #app .mz-heroi-quem{margin:0;padding:8px 60px 0 0;border-left:0;font-size:13px;color:var(--mz-suave)}
+  #app .mz-pintado{width:70px;height:70px}
+  #app .mz-az[data-e=urgente]{min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cab cab" "num rot" "pe pe";column-gap:14px;align-items:center}
+  #app .mz-az[data-e=urgente] .mz-az-cab{grid-area:cab}
+  #app .mz-az[data-e=urgente] .mz-az-num{grid-area:num;margin-top:8px;font-size:40px}
+  #app .mz-az[data-e=urgente] .mz-az-rot{grid-area:rot;margin-top:8px;font-size:14.5px}
+  #app .mz-az[data-e=urgente] .mz-az-pe{grid-area:pe}
+  #app .mz-vaga,#app .mz-vaga[data-vaga]{min-height:0;padding:14px;grid-column:1/-1}
+  #app .mz-fila-resto>.mz-az{grid-column:span 3;min-height:126px;padding:14px 12px 10px}
+  #app .mz-fila-resto>.mz-az[data-tam="2"]{grid-column:span 6}
+  #app .mz-fila-resto>.mz-az[data-e=calmo]{grid-column:span 2;min-height:0;padding:12px 10px 10px}
+  #app .mz-fila-resto>.mz-az[data-e=calmo][data-tam="2"]{grid-column:span 2}
+  #app .mz-fila-resto{grid-auto-flow:row}
+  #app .mz-az[data-e=calmo] .mz-az-rot,#app .mz-az[data-e=calmo] .mz-az-hora,#app .mz-az[data-e=calmo] .mz-az-novo-txt{display:none}
+  #app .mz-az[data-e=calmo] .mz-az-novo{position:absolute;right:10px;bottom:16px}
+  #app .mz-az[data-e=calmo] .mz-az-cab{gap:6px}
+  #app .mz-az[data-e=calmo] .mz-az-cab .mz-ic{width:15px;height:15px}
+  #app .mz-az[data-e=calmo] .mz-az-num{font-size:23px;margin-top:8px}
+  #app .mz-az[data-e=calmo] .mz-az-nome{font-size:13px}
+  #app .mz-az[data-e=calmo] .mz-az-pe{padding-top:6px}
+  #app .mz-az-pe{flex-wrap:wrap;row-gap:4px}
+  #app .mz-az-num{font-size:26px}
+  #app .mz-az-rot{font-size:14.5px}
+  #app .mz-fila-rot{display:flex}
+  /* celular: o azulejo do Mosaico numa faixa baixa e os acesos com selo e hora na linha do nome */
+  #app .mz-heroi{padding:10px 12px 10px 14px}
+  #app .mz-heroi-cab{position:absolute;top:8px;right:10px}
+  #app .mz-heroi-cab>span:first-child{display:none}
+  #app .mz-heroi-num{margin-top:0}
+  #app .mz-heroi-num b{font-size:46px}
+  #app .mz-heroi-num span{font-size:19px;max-width:none;white-space:nowrap}
+  #app .mz-heroi-quem{padding:4px 60px 0 0}
+  #app .mz-pintado{width:52px;height:52px}
+  #app .mz-az[data-e=urgente]{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"cab cab pe" "num rot rot";padding:10px 12px 10px 14px}
+  #app .mz-az[data-e=urgente] .mz-az-pe{margin-top:0;padding-top:0;flex-wrap:nowrap}
+  #app .mz-az[data-e=urgente] .mz-az-num,#app .mz-az[data-e=urgente] .mz-az-rot{margin-top:6px}
+}
+/* no 320 o selo e a hora voltam para o pé, para o nome não virar reticência */
+@container parede (max-width:319px){
+  #app .mz-az[data-e=urgente]{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"cab cab" "num rot" "pe pe"}
+  #app .mz-az[data-e=urgente] .mz-az-pe{padding-top:8px;flex-wrap:wrap}
+}
+/* celular (até ~430 px): a parede inteira na primeira tela. O azulejo do Mosaico vira uma faixa curta, os acesos viram
+   linhas largas e baixas, e o resto cabe numa grade 3×n de azulejos pequenos (marca, nome, número e ícone de estado);
+   o texto longo de cada um fica para a gaveta */
+@container parede (max-width:400px){
+  #app .mz-heroi{flex-direction:row;align-items:center;min-height:44px;padding:8px 84px 4px 14px}
+  #app .mz-heroi-num{margin:0;gap:9px}
+  #app .mz-heroi-num b{font-size:32px;line-height:1}
+  #app .mz-heroi-num span{font-size:18px}
+  #app .mz-heroi-quem{display:none}
+  #app .mz-heroi-cab{top:50%;right:48px;transform:translateY(-50%)}
+  #app .mz-pintado{width:42px;height:42px;right:-5px;bottom:-5px}
+  #app .mz-az[data-e=urgente]{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"num cab pe" "num rot rot";column-gap:12px;row-gap:0;padding:8px 10px 6px 13px}
+  #app .mz-az[data-e=urgente] .mz-az-num{margin:0;font-size:34px;line-height:1}
+  #app .mz-az[data-e=urgente] .mz-az-rot{margin:0;font-size:14px;line-height:1.3}
+  #app .mz-az[data-e=urgente] .mz-az-pe{margin:0;padding:0;flex-wrap:nowrap}
+  #app .mz-az[data-e=urgente] .mz-az-hora,#app .mz-az[data-e=urgente] .mz-az-novo-txt{display:none}
+  #app .mz-fila-resto{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app .mz-fila-rot{margin:1px 0 -2px;padding:0 2px;font-size:11px;line-height:13px}
+  #app .mz-fila-resto>.mz-az,#app .mz-fila-resto>.mz-az[data-tam="2"],#app .mz-fila-resto>.mz-az[data-e=calmo],#app .mz-fila-resto>.mz-az[data-e=calmo][data-tam="2"]{grid-column:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cab cab" "num pe";align-content:space-between;row-gap:8px;min-height:72px;padding:12px 8px 8px 9px}
+  #app .mz-fila-resto>.mz-az .mz-az-cab{grid-area:cab;gap:5px}
+  #app .mz-fila-resto>.mz-az .mz-az-cab .mz-ic{width:15px;height:15px}
+  #app .mz-fila-resto>.mz-az .mz-az-nome{font-size:13px}
+  #app .mz-fila-resto>.mz-az .mz-az-num{grid-area:num;align-self:end;margin:0;font-size:22px;line-height:1}
+  #app .mz-fila-resto>.mz-az .mz-az-rot,#app .mz-fila-resto>.mz-az .mz-az-hora,#app .mz-fila-resto>.mz-az .mz-az-novo-txt{display:none}
+  #app .mz-fila-resto>.mz-az .mz-az-pe{grid-area:pe;align-self:end;margin:0;padding:0}
+  #app .mz-fila-resto>.mz-az .mz-sel{gap:0;padding:4px;font-size:0;line-height:0}
+  #app .mz-fila-resto>.mz-az .mz-sel .mz-ic{width:14px;height:14px}
+  #app .mz-fila-resto>.mz-az .mz-sel[data-e=calmo]{padding:4px 0 4px 4px}
+  #app .mz-fila-resto>.mz-az .mz-az-novo{position:absolute;top:1px;right:9px;bottom:auto}
+  #app .mz-fila-resto>.mz-az .mz-az-novo .mz-traco-ic{width:14px;height:4px}
+  /* sem resposta: a falha dita em cima do número que faltou, e o ícone sobe para a linha do nome */
+  #app .mz-fila-resto>.mz-az[data-falhou]{grid-template-areas:"cab pe" "num num";row-gap:4px}
+  #app .mz-fila-resto>.mz-az[data-falhou] .mz-az-pe{align-self:center}
+  #app .mz-fila-resto>.mz-az[data-falhou] .mz-az-num{font-size:12.5px;font-weight:650;line-height:1.2;letter-spacing:0;white-space:normal}
+}
+/* no 320 a grade pequena fica com duas colunas, para nenhum nome virar reticência */
+@container parede (max-width:300px){
+  #app .mz-fila-resto{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* a gaveta do azulejo aberto */
+#app .mz-gaveta{--mz-cor:var(--mz-m)}
+:root[data-tema=escuro] #app .mz-gaveta{--mz-cor:var(--mz-md)}
+#app .mz-gaveta{position:sticky;top:84px;border-radius:18px;background:var(--mz-papel);border:1px solid var(--mz-fio);box-shadow:var(--mz-sombra);overflow:hidden}
+#app[data-entrou] .mz-gaveta{animation:mz-gaveta var(--mz-t3) var(--mz-mola)}
+@keyframes mz-gaveta{from{opacity:.4;transform:translateX(14px)}to{opacity:1;transform:none}}
+#app .mz-gav-cab{position:relative;display:flex;align-items:center;gap:10px;padding:14px 10px 12px 18px;border-bottom:1px solid var(--mz-fio);--mz-cor:var(--mz-m)}
+:root[data-tema=escuro] #app .mz-gav-cab{--mz-cor:var(--mz-md)}
+#app .mz-gav-cab::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--mz-cor)}
+#app .mz-gav-cab .mz-ic{color:var(--mz-cor);width:20px;height:20px}
+#app .mz-gav-cab .mz-sel .mz-ic{color:inherit;width:13px;height:13px}
+#app .mz-gav-cab h2{font:680 18px/1.2 var(--mz-num);letter-spacing:-.02em}
+#app .mz-gav-voltar{display:none}
+#app .mz-fechar{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;border-radius:10px;color:var(--mz-suave)}
+#app .mz-gav-corpo{padding:16px 18px 18px}
+#app .mz-gav-num{font:700 40px/1 var(--mz-num);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#app .mz-gav-rot{margin-top:4px;font-size:15px}
+#app .mz-gav-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;font-size:13px;color:var(--mz-suave)}
+#app .mz-olho{display:block;margin:20px 0 8px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mz-suave)}
+#app .mz-linha7{position:relative;border-radius:12px;padding:10px 8px 4px;background:var(--mz-tingido)}
+#app .mz-linha7 svg{display:block;width:100%;height:auto;overflow:visible}
+#app .mz-linha7-eixo{display:flex;justify-content:space-between;padding:4px 2px 0;font:500 11.5px/1 var(--mz-mono);color:var(--mz-suave)}
+#app .mz-linha7-voz{min-height:20px;margin-top:6px;font-size:13px;color:var(--mz-suave)}
+#app .mz-mudou li{position:relative;padding:8px 0 8px 22px;border-top:1px solid var(--mz-fio);font-size:14px}
+#app .mz-mudou li:first-child{border-top:0}
+#app .mz-mudou li::before{content:"";position:absolute;left:2px;top:17px;width:11px;height:3px;border-radius:2px;background:var(--mz-co);transform:rotate(-24deg)}
+#app .mz-mudou small{display:block;font:500 12px/1.4 var(--mz-mono);color:var(--mz-suave)}
+#app .mz-json{margin:0;padding:12px 14px;border-radius:12px;background:var(--mz-fosco);font:500 12.5px/1.6 var(--mz-mono);white-space:pre-wrap;word-break:break-word;color:var(--mz-tinta)}
+#app .mz-gav-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#app .mz-gav-acoes .mz-btn{flex:1 1 auto}
+#app .mz-falha{display:flex;gap:12px;align-items:flex-start;margin-top:8px;padding:12px 14px;border-radius:12px;border:1.5px dashed var(--mz-fio-medio);--mz-cor:var(--mz-m)}
+:root[data-tema=escuro] #app .mz-falha{--mz-cor:var(--mz-md)}
+#app .mz-falha .mz-ic{color:var(--mz-cor);margin-top:2px}
+#app .mz-falha p{font-size:14px}
+#app .mz-falha small{display:block;color:var(--mz-suave);font-size:13px}
+#app .mz-falha .mz-btn{margin-top:8px;min-height:44px;padding:0 12px}
+
+/* estado 2: arrumar */
+#app .mz-arr-cab{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px 16px;margin-bottom:16px}
+#app .mz-arr-cab>div{flex:1 1 360px;min-width:0}
+#app .mz-arr-cab h1{font:500 29px/1.12 var(--mz-serifa);letter-spacing:-.015em}
+#app .mz-arr-cab p{margin-top:6px;max-width:60ch;color:var(--mz-suave)}
+#app .mz-arr-acoes{display:flex;gap:8px;flex-wrap:wrap}
+#app .mz-arr-grade{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+#app .mz-arr-parede{container:arr / inline-size;padding:12px;border-radius:18px;background-color:var(--mz-junta);
+  background-image:repeating-linear-gradient(90deg,transparent 0 23px,rgba(60,40,20,.07) 23px 24px),repeating-linear-gradient(0deg,transparent 0 23px,rgba(60,40,20,.07) 23px 24px)}
+#app .mz-arr-fila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;grid-auto-flow:row dense}
+#app .mz-arr-rot{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#4a3d2d}
+#app .mz-arr-fila+.mz-arr-rot{margin-top:16px}
+:root[data-tema=escuro] #app .mz-arr-rot{color:#d8c8b4}
+#app .mz-ed{position:relative;display:flex;flex-direction:column;min-width:0;padding:14px 12px 10px 14px;border-radius:8px;background:var(--mz-papel);box-shadow:var(--mz-sombra);outline:1.5px dashed var(--mz-junta-forte);outline-offset:4px;transition:opacity var(--mz-t2),box-shadow var(--mz-t2)}
+#app .mz-ed[data-tam="2"]{grid-column:span 2}
+#app .mz-ed[data-arrastando]{opacity:.35}
+#app .mz-ed[data-alvo]{box-shadow:inset 0 0 0 2px var(--mz-co),var(--mz-sombra)}
+#app .mz-ed[data-alvo=fora]{box-shadow:inset 0 0 0 2px var(--mz-junta-forte),var(--mz-sombra)}
+#app .mz-ed-cab{display:flex;align-items:center;gap:8px;min-width:0}
+#app .mz-ed-cab .mz-ic{color:var(--mz-cor)}
+#app .mz-ed-cab .mz-sel .mz-ic{color:inherit}
+#app .mz-ed-nome{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#app .mz-ed-cab .mz-sel{margin-left:auto}
+#app .mz-ed-frase{margin-top:6px;font-size:13px;color:var(--mz-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .mz-ed-ferr{display:flex;gap:6px;margin-top:10px}
+#app .mz-fer{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 8px;border-radius:10px;border:1px solid var(--mz-fio-medio);background:var(--mz-papel);font:650 12.5px/1 var(--mz-mono);color:var(--mz-suave);transition:background-color var(--mz-t1),color var(--mz-t1),border-color var(--mz-t1)}
+#app .mz-fer[aria-pressed=true]{background:var(--mz-co-claro);border-color:var(--mz-co-medio);color:var(--mz-co-texto)}
+#app .mz-fer-puxa{cursor:grab;touch-action:none;color:var(--mz-tinta)}
+#app .mz-fer-esconde{margin-left:auto}
+#app .mz-fer[aria-disabled=true]{opacity:.45;cursor:default}
+#app .mz-fantasma{position:absolute;z-index:35;pointer-events:none;box-shadow:var(--mz-sombra-alta);transform:rotate(-1.2deg) scale(1.03);opacity:.96}
+@container arr (max-width:619px){
+  #app .mz-arr-fila{grid-template-columns:minmax(0,1fr);gap:10px}
+  #app .mz-ed[data-tam="2"]{grid-column:auto}
+  #app .mz-ed{padding:12px 10px 10px 14px;outline-offset:3px}
+  #app .mz-ed-ferr{margin-top:8px}
+}
+#app .mz-lado{display:grid;gap:16px}
+#app .mz-cartao{border-radius:16px;background:var(--mz-papel);border:1px solid var(--mz-fio);box-shadow:var(--mz-sombra);padding:16px 18px 18px}
+#app .mz-cartao h3{display:flex;align-items:center;gap:8px;font:650 16px/1.25 var(--mz-sans);letter-spacing:-.01em}
+#app .mz-cartao>p{margin-top:4px;font-size:13.5px;color:var(--mz-suave)}
+#app .mz-seg{display:flex;gap:2px;margin-top:12px;padding:3px;border-radius:12px;background:var(--mz-tingido)}
+#app .mz-seg button{flex:1;min-height:44px;border-radius:9px;font-weight:620;font-size:14px;color:var(--mz-suave)}
+#app .mz-seg button[aria-pressed=true]{background:var(--mz-papel);color:var(--mz-tinta);box-shadow:0 1px 2px rgba(40,26,10,.12)}
+#app .mz-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:12px;padding:5px;border-radius:10px;background:var(--mz-junta)}
+#app .mz-mini-az{position:relative;min-width:0;padding:8px 6px 6px;border-radius:4px;background:var(--mz-papel);font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .mz-mini-az:not([data-heroi]){display:flex;align-items:center;gap:3px}
+#app .mz-mini-az .mz-ic{width:12px;height:12px;color:var(--mz-cor)}
+#app .mz-mini-az span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#app .mz-mini-az::before{height:3px;border-radius:4px 4px 0 0}
+#app .mz-mini-az[data-e=urgente]{box-shadow:inset 0 0 0 1.5px var(--mz-co);color:var(--mz-co-texto)}
+#app .mz-mini-az[data-e=calmo]{background:var(--mz-fosco)}
+#app .mz-mini-az[data-tam="2"]{grid-column:span 2}
+#app .mz-mini-az[data-heroi]{grid-column:1/-1;background:var(--mz-co-btn);color:#fff}
+#app .mz-mini-az[data-heroi]::before{display:none}
+#app .mz-mini-nota{margin-top:10px;font-size:13px;color:var(--mz-suave)}
+#app .mz-contrato-campos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#app .mz-contrato-campos code{padding:3px 8px;border-radius:6px;background:var(--mz-fosco);font:500 12.5px/1.3 var(--mz-mono)}
+#app .mz-contrato{margin-top:12px}
+#app .mz-contrato li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--mz-fio);font-size:13.5px}
+#app .mz-contrato li .mz-ic{color:var(--mz-cor);width:16px;height:16px}
+#app .mz-contrato li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .mz-contrato li code{display:block;font:500 11.5px/1.3 var(--mz-mono);color:var(--mz-suave);overflow:hidden;text-overflow:ellipsis}
+#app .mz-contrato em{font-style:normal;font-size:12.5px;color:var(--mz-suave);white-space:nowrap}
+#app .mz-contrato em[data-falhou]{color:#a8392a;font-weight:650}
+:root[data-tema=escuro] #app .mz-contrato em[data-falhou]{color:#ff9a86}
+#app .mz-contrato li.mz-contrato-resumo .mz-ic{color:var(--mz-calmo)}
+#app .mz-contrato-mais{margin:6px 0 -8px -16px}
+#app .mz-escondidos li{display:flex;align-items:center;gap:10px;padding:4px 0;border-top:1px solid var(--mz-fio)}
+#app .mz-escondidos li:first-child{border-top:0}
+#app .mz-escondidos li span{flex:1;min-width:0;font-weight:600}
+#app .mz-vazio{display:flex;gap:12px;align-items:center;margin-top:10px;padding:12px;border-radius:12px;background:var(--mz-tingido);font-size:13.5px;color:var(--mz-suave)}
+#app .mz-vazio svg{width:40px;height:40px;flex:none}
+
+/* rodapé */
+#app .mz-rodape{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin-top:26px;padding-top:16px;border-top:1px solid var(--mz-fio);font-size:13px;color:var(--mz-suave)}
+#app .mz-rodape .mz-selo{margin-left:0}
+#app .mz-rodape-acoes{display:flex;gap:4px;margin-left:auto}
+#app .mz-rodape-acoes .mz-btn{font-size:13.5px;padding:0 12px}
+
+/* véu, folha e aviso */
+#app .mz-veu{position:absolute;inset:0;z-index:20;background:var(--mz-veu);opacity:0;pointer-events:none;transition:opacity var(--mz-t2)}
+#app[data-folha] .mz-veu{opacity:1;pointer-events:auto;transition-duration:var(--mz-t3)}
+#app .mz-folha{position:absolute;top:0;right:0;bottom:0;z-index:21;width:min(460px,100%);overflow-y:auto;overscroll-behavior:contain;padding:18px 22px 26px;background:var(--mz-papel);box-shadow:var(--mz-sombra-alta);transform:translateX(104%);visibility:hidden;transition:transform var(--mz-t2) ease-in,visibility 0s var(--mz-t2)}
+#app[data-folha=fontes] .mz-folha{transform:none;visibility:visible;transition:transform var(--mz-t3) var(--mz-mola),visibility 0s}
+#app .mz-puxador{display:none}
+#app .mz-folha-cab{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;gap:10px;margin:-18px -22px 6px;padding:18px 22px 6px;background:var(--mz-papel)}
+#app .mz-folha-cab h2{flex:1;font:600 23px/1.15 var(--mz-serifa);letter-spacing:-.01em}
+#app .mz-folha-intro{color:var(--mz-suave);font-size:14px}
+#app .mz-fontes li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:11px 0;border-top:1px solid var(--mz-fio)}
+#app .mz-fontes li:first-child{border-top:0}
+#app .mz-fontes .mz-ic{grid-row:span 2;margin-top:2px;color:var(--mz-co-texto)}
+#app .mz-fontes b{font-weight:650}
+#app .mz-fontes span{font-size:13.5px;color:var(--mz-suave)}
+#app .mz-nunca{padding:12px 14px;border-radius:12px;background:var(--mz-fosco);font-size:14px}
+#app .mz-azulejo-amostra{display:grid;grid-template-columns:minmax(0,300px);padding:8px;border-radius:14px;background:var(--mz-junta)}
+#app .mz-azulejo-amostra .mz-heroi{min-height:150px}
+#app .mz-heroi-pe{display:flex;gap:12px;padding:6px 72px 0 0;font:500 12px/1.3 var(--mz-mono);color:var(--mz-suave)}
+#app .mz-azulejo-amostra .mz-heroi-quem{padding-right:72px}
+#app .mz-troca{margin-top:10px;font-size:13.5px;color:var(--mz-suave)}
+#app .mz-troca b{color:var(--mz-tinta);font-weight:620}
+#app .mz-folha .mz-btn-primario{width:100%;margin-top:20px}
+
+#app .mz-aviso{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;bottom:24px;z-index:30;display:flex;align-items:center;gap:6px;max-width:calc(100% - 28px);min-height:48px;padding:2px 4px 2px 18px;border-radius:14px;background:var(--mz-aviso);color:var(--mz-aviso-tinta);box-shadow:var(--mz-sombra-alta);font-size:14px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity var(--mz-t2),transform var(--mz-t2)}
+#app .mz-aviso[data-visivel]{opacity:1;transform:none;pointer-events:auto;transition:opacity var(--mz-t2),transform var(--mz-t3) var(--mz-mola)}
+#app .mz-aviso span{padding-right:4px}
+#app .mz-aviso button{min-height:44px;padding:0 14px;border-radius:10px;font-weight:700;color:var(--mz-aviso-tinta);white-space:nowrap}
+#app .mz-aviso button[hidden]{display:none}
+#app .mz-aviso .mz-aviso-x{display:grid;place-items:center;width:44px;padding:0}
+
+/* larguras do app */
+@container app (max-width:999px){
+  #app .mz-arr-grade{grid-template-columns:minmax(0,1fr)}
+  #app .mz-lado{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  #app[data-estado="3"] .mz-corpo{grid-template-columns:minmax(0,1fr)}
+  #app[data-estado="3"] .mz-parede,#app[data-estado="3"] .mz-tela-parede .mz-faixa,#app[data-estado="3"] .mz-tela-parede .mz-linha{display:none}
+  #app .mz-gaveta{position:relative;top:auto;max-width:640px;margin:0 auto}
+  #app .mz-faixa-lista{display:none}
+  #app .mz-gav-voltar{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-6px 0 8px;padding:0 6px 0 0;font-weight:650;color:var(--mz-co-texto)}
+}
+@container app (max-width:700px){
+  #app .mz-volta,#app .mz-pagina{padding-left:16px;padding-right:16px}
+  #app .mz-topo-in{flex-wrap:wrap;gap:6px 8px;padding:6px 12px 8px 16px}
+  #app .mz-socias{margin-left:auto;padding-left:6px;border-left:0}
+  #app .mz-socias-rot,#app .mz-btn-fontes .mz-btn-txt{display:none}
+  #app .mz-btn-fontes{width:44px;padding:0;justify-content:center}
+  #app .mz-nav{order:9;width:100%;margin:0}
+  #app .mz-nav button{flex:1}
+  #app .mz-pagina{padding-top:14px;font-size:17px}
+  #app .mz-linha .mz-selo{display:none}
+  #app .mz-faixa{flex-wrap:nowrap;gap:10px}
+  #app .mz-faixa-txt{flex:1 1 0;min-width:0;font-size:16px;line-height:1.3}
+  #app .mz-faixa .mz-btn-txt{display:none}
+  #app .mz-faixa .mz-btn{width:44px;padding:0;flex:none}
+  #app .mz-ola{font-size:27px}
+  #app .mz-selo{margin-left:0;width:100%}
+  #app .mz-linha .mz-vivo{margin-left:auto}
+  #app .mz-linha .mz-selo{order:3}
+  #app .mz-faixa-lista{display:none}
+  #app .mz-linha{align-items:flex-start}
+  #app .mz-linha .mz-ola{flex:1 1 0;min-width:0}
+  #app .mz-faixa{padding:10px 8px 8px 14px}
+  #app .mz-faixa-lista{order:3;flex-basis:100%}
+  #app .mz-faixa .mz-btn{margin-left:auto}
+  #app .mz-rodape-acoes{margin-left:0}
+  #app .mz-folha{top:auto;left:0;right:0;width:auto;max-height:90%;padding:6px 18px 24px;border-radius:22px 22px 0 0;transform:translateY(104%)}
+  #app .mz-puxador{display:block;position:sticky;top:-6px;z-index:3;height:30px;margin:-6px -18px 0;padding:6px 0 0;background:var(--mz-papel);cursor:grab;touch-action:none}
+  #app .mz-folha-cab{top:24px;margin:0 -18px 6px;padding:0 18px 6px}
+  #app .mz-puxador::before{content:"";display:block;width:38px;height:5px;margin:8px auto 0;border-radius:3px;background:var(--mz-fio-medio)}
+  #app .mz-aviso{bottom:18px}
+  #app .mz-arr-cab h1{font-size:25px}
+  /* celular: encurtar o que vem antes da parede, para a assinatura subir na primeira tela */
+  #app .mz-topo-in{padding-top:4px;padding-bottom:6px;row-gap:4px}
+  #app .mz-nav{padding:2px}
+  #app .mz-pagina{padding-top:10px}
+  #app .mz-linha{margin-bottom:8px}
+  #app .mz-ola{font-size:25px}
+  #app .mz-ola small{margin-top:3px}
+  #app .mz-faixa{margin-bottom:8px;padding:3px 3px 3px 12px}
+}
+/* do 360 em diante, o retorno ao painel vira a seta da barra de topo (no 320 ele fica na linha própria) */
+@container app (max-width:700px) and (min-width:360px){
+  #app .mz-volta{position:sticky;top:0;z-index:13;height:0;padding:0}
+  #app .mz-volta button{position:absolute;top:4px;left:6px;width:44px;height:44px;padding:0;justify-content:center}
+  #app .mz-volta .mz-volta-txt{display:none}
+  #app .mz-volta button .mz-ic{width:18px;height:18px}
+  #app .mz-topo-in{padding-left:50px}
+  #app .mz-nav{width:calc(100% + 34px);margin-left:-34px}
+}
+/* celular (até ~430 px): a saudação com a data numa linha só e a faixa numa linha, para a parede subir inteira */
+@container app (max-width:430px){
+  #app .mz-linha{flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:6px}
+  #app .mz-ola{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:9px;font-size:23px}
+  #app .mz-ola small{display:inline;margin:0;font-size:13px}
+  #app .mz-linha .mz-vivo{padding:0 14px}
+  #app .mz-linha .mz-vivo #mz-vivo-txt{display:none}
+  #app .mz-pagina{padding-top:8px}
+  #app .mz-faixa{gap:6px;margin-bottom:6px;padding:0 0 0 12px}
+  #app .mz-faixa-txt{font-size:14px}
+  #app .mz-faixa .mz-traco-ic{width:18px}
+  #app .mz-parede{padding:6px;border-radius:14px}
+}
+/* no 320 a miniatura da outra parede fica com duas colunas, para o glifo e o nome caberem inteiros */
+@container app (max-width:359px){
+  #app .mz-mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  #app *,#app *::before,#app *::after{animation:none!important;transition-duration:0s!important}
+}
+</style>
+<style>html,body{margin:0}</style>
+<script>document.documentElement.dataset.tema = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";</script>
+<script>matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) { document.documentElement.dataset.tema = e.matches ? "escuro" : "claro"; });</script>
+</head>
+<body>
+<main id="app" data-estado="1">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="mz-i-contagem" viewBox="0 0 24 24"><path d="M6 5v14M10 5v14M14 5v14M18 5v14M3.5 16.5l17-9"/></symbol>
+  <symbol id="mz-i-acessos" viewBox="0 0 24 24"><path d="M6 20V4h12v16M6 4l7 2.5V21L6 20M10.5 13v.6M3.5 20h17"/></symbol>
+  <symbol id="mz-i-farol" viewBox="0 0 24 24"><path d="M10 21l1-11h2l1 11zM10.5 10h3M11 6h2v4h-2zM15.5 7l5-2M15.5 9.5h5M8.5 7l-5-2M8.5 9.5h-5M8 21h8"/></symbol>
+  <symbol id="mz-i-prazo" viewBox="0 0 24 24"><path d="M12 2.5v4M7 9.5l5-3 5 3V21H7zM12 11.5a1.2 1.2 0 1 0 0 .1"/></symbol>
+  <symbol id="mz-i-lacre" viewBox="0 0 24 24"><path d="M10.6 4.1a8 8 0 0 0 0 15.8M13.4 4.1a8 8 0 0 1 0 15.8M9.5 12h-2M16.5 12h-2"/></symbol>
+  <symbol id="mz-i-tropeco" viewBox="0 0 24 24"><path d="M4.5 8.2l11.2-3.4 3.8 11-11.2 3.4zM8.4 10.6l6.1-1.9M9.3 13.6l4.2-1.3"/></symbol>
+  <symbol id="mz-i-ensaio" viewBox="0 0 24 24"><path d="M4 8.5c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3zM4 12.5c0 1.7 3.6 3 8 3s8-1.3 8-3M4 16.5c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="mz-i-sino" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20.5a2 2 0 0 0 4 0M12 3v2"/></symbol>
+  <symbol id="mz-i-passe" viewBox="0 0 24 24"><path d="M3 6.5h18v11H3zM15 6.5v1.6M15 11.2v1.6M15 15.9v1.6M6.5 10.5h5M6.5 13.5h3"/></symbol>
+  <symbol id="mz-i-recado" viewBox="0 0 24 24"><path d="M5 3.5h14v9.5h-8l-4 3v-3H5zM4 20.5h16"/></symbol>
+  <symbol id="mz-i-carimbo" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></symbol>
+  <symbol id="mz-i-retorno" viewBox="0 0 24 24"><path d="M13.5 4.1a8 8 0 0 1 6.4 6.4M19.9 13.5a8 8 0 0 1-6.4 6.4M10.5 19.9a8 8 0 0 1-6.4-6.4M4.1 10.5a8 8 0 0 1 6.4-6.4"/></symbol>
+  <symbol id="mz-i-mosaico" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path d="M13 13h7v7h-7z" fill="currentColor"/></symbol>
+  <symbol id="mz-i-seta-esq" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="mz-i-seta-dir" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="mz-i-dados" viewBox="0 0 24 24"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="mz-i-parede" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 12h16M12 4v16"/></symbol>
+  <symbol id="mz-i-arrumar" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9.5 5.5L12 3l2.5 2.5M9.5 18.5L12 21l2.5-2.5M5.5 9.5L3 12l2.5 2.5M18.5 9.5L21 12l-2.5 2.5"/></symbol>
+  <symbol id="mz-i-separado" viewBox="0 0 24 24"><path d="M3.5 6h6.5v12H3.5zM14 6h6.5v12H14z"/></symbol>
+  <symbol id="mz-i-urgente" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5v5.5M12 16.6v.1"/></symbol>
+  <symbol id="mz-i-atencao" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17.1v.1"/></symbol>
+  <symbol id="mz-i-calmo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="mz-i-falhou" viewBox="0 0 24 24"><path d="M9.5 14.5l-2.3 2.3a3 3 0 0 1-4.2-4.2l2.3-2.3M14.5 9.5l2.3-2.3a3 3 0 0 1 4.2 4.2l-2.3 2.3M8 8L6 6M16 16l2 2"/></symbol>
+  <symbol id="mz-i-pino" viewBox="0 0 24 24"><path d="M9 3.5h6l-1 6 3 3.5H7l3-3.5zM12 13v8"/></symbol>
+  <symbol id="mz-i-olho" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></symbol>
+  <symbol id="mz-i-esconder" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6zM4 4l16 16"/></symbol>
+  <symbol id="mz-i-puxa" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.4"/></symbol>
+  <symbol id="mz-i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="mz-i-pausa" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="mz-i-tocar" viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z"/></symbol>
+  <symbol id="mz-i-abrir" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+  <symbol id="mz-i-exportar" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="mz-i-tentar" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></symbol>
+  <symbol id="mz-i-conta" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21c1-4 3.8-6 7.5-6s6.5 2 7.5 6"/></symbol>
+  <symbol id="mz-i-relogio" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5V12l3 2"/></symbol>
+  <symbol id="mz-i-desfazer" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+</svg>
+<div class="mz-casca">
+  <div class="mz-miolo" id="mz-miolo">
+    <div class="mz-volta"><button type="button" data-acao="volta" aria-label="Painel administrativo"><svg class="mz-ic"><use href="#mz-i-seta-esq"/></svg><span class="mz-volta-txt">Painel administrativo</span></button></div>
+    <header class="mz-topo">
+      <div class="mz-topo-in">
+        <span class="mz-marca"><span class="mz-marca-glifo" aria-hidden="true"><svg class="mz-ic"><use href="#mz-i-mosaico"/></svg></span>Mosaico</span>
+        <div class="mz-socias" role="radiogroup" aria-label="Parede de">
+          <span class="mz-socias-rot" aria-hidden="true">Parede de</span>
+          <button type="button" role="radio" class="mz-socia" data-acao="socia" data-socia="lf" aria-checked="true" aria-label="Lia Fernandes" title="Lia Fernandes"><span>LF</span></button>
+          <button type="button" role="radio" class="mz-socia" data-acao="socia" data-socia="mc" aria-checked="false" aria-label="Marina Couto" title="Marina Couto"><span>MC</span></button>
+          <button type="button" role="radio" class="mz-socia" data-acao="socia" data-socia="dr" aria-checked="false" aria-label="Davi Reis" title="Davi Reis"><span>DR</span></button>
+        </div>
+        <nav class="mz-nav" aria-label="Seções do Mosaico">
+          <button type="button" data-acao="ir" data-para="1"><svg class="mz-ic"><use href="#mz-i-parede"/></svg>Parede</button>
+          <button type="button" data-acao="ir" data-para="2"><svg class="mz-ic"><use href="#mz-i-arrumar"/></svg>Arrumar</button>
+        </nav>
+        <button type="button" class="mz-btn-fontes" data-acao="fontes" aria-label="De onde vêm os dados"><svg class="mz-ic"><use href="#mz-i-dados"/></svg><span class="mz-btn-txt">De onde vêm</span></button>
+      </div>
+    </header>
+
+    <div class="mz-pagina">
+      <!-- 1 e 3 · a parede (e a gaveta do azulejo aberto) -->
+      <section class="mz-tela mz-tela-parede" aria-labelledby="mz-ola">
+        <div class="mz-linha">
+          <h1 class="mz-ola" id="mz-ola"><span id="mz-ola-txt">Bom dia, Lia</span><small id="mz-data">sexta, 27/11 · 7h04</small></h1>
+          <span class="mz-selo"><svg class="mz-ic"><use href="#mz-i-separado"/></svg>Não soma módulos: cada azulejo fala por si</span>
+          <button type="button" class="mz-vivo" data-acao="vivo" aria-label="Pausar a leitura ao vivo"><span class="mz-ponto" aria-hidden="true"></span><span id="mz-vivo-txt">Ao vivo</span><svg class="mz-ic" id="mz-vivo-ic"><use href="#mz-i-pausa"/></svg></button>
+        </div>
+        <div class="mz-faixa" id="mz-faixa">
+          <span class="mz-traco-ic" aria-hidden="true"></span>
+          <span class="mz-faixa-txt" id="mz-faixa-txt" tabindex="-1"></span>
+          <button type="button" class="mz-q" data-acao="explica" data-explica="mudancas" aria-label="Como as mudanças são contadas">?</button>
+          <ul class="mz-faixa-lista" id="mz-faixa-lista" aria-label="Azulejos que mudaram"></ul>
+          <button type="button" class="mz-btn mz-btn-linha" data-acao="ver-tudo" id="mz-ver-tudo" aria-label="Marcar tudo como visto"><svg class="mz-ic"><use href="#mz-i-calmo"/></svg><span class="mz-btn-txt">Marcar tudo como visto</span></button>
+        </div>
+        <div class="mz-corpo">
+          <div class="mz-parede" id="mz-parede" role="region" aria-label="A parede de azulejos">
+            <div class="mz-fila mz-fila-acesa" id="mz-acesa"></div>
+            <div class="mz-fila mz-fila-resto" id="mz-resto"></div>
+          </div>
+          <aside class="mz-gaveta" id="mz-gaveta" aria-labelledby="mz-gav-titulo"></aside>
+        </div>
+        <p class="mz-oculto" id="mz-voz" aria-live="polite"></p>
+      </section>
+
+      <!-- 2 · arrumar -->
+      <section class="mz-tela mz-tela-arrumar" aria-labelledby="mz-arr-t">
+        <div class="mz-arr-cab">
+          <div>
+            <h1 id="mz-arr-t">Arrumar a parede da Lia</h1>
+            <p id="mz-arr-ajuda">Arraste pelo puxador, ou foque o puxador e use as setas. A parede guarda os grupos da manhã (urgentes no alto, depois fixados, atenção e calmos); a ordem daqui vale dentro de cada grupo.</p>
+          </div>
+          <div class="mz-arr-acoes">
+            <button type="button" class="mz-btn mz-btn-linha" data-acao="padrao"><svg class="mz-ic"><use href="#mz-i-desfazer"/></svg>Voltar ao padrão</button>
+            <button type="button" class="mz-btn mz-btn-primario" data-acao="ir" data-para="1"><svg class="mz-ic"><use href="#mz-i-calmo"/></svg>Pronto</button>
+          </div>
+        </div>
+        <div class="mz-arr-grade">
+          <div class="mz-arr-parede" role="region" aria-label="Parede em edição, com as juntas aparentes"><div class="mz-arr-grupos" id="mz-arr"></div></div>
+          <div class="mz-lado">
+            <article class="mz-cartao">
+              <h3 id="mz-comp-t">Comparar com outra parede</h3>
+              <p>O mesmo dia, arrumado por outra sócia.</p>
+              <div class="mz-seg" id="mz-comp-seg"></div>
+              <div class="mz-mini" id="mz-comp" aria-labelledby="mz-comp-t"></div>
+              <p class="mz-mini-nota" id="mz-comp-nota"></p>
+            </article>
+            <article class="mz-cartao">
+              <h3>O contrato do azulejo</h3>
+              <p>O que cada módulo promete entregar à entrada, a cada 15 minutos.</p>
+              <div class="mz-contrato-campos"><code>numero_ou_frase</code><code>estado</code><code>link</code><code>mudou_em</code></div>
+              <ul class="mz-contrato" id="mz-contrato"></ul>
+              <button type="button" class="mz-btn mz-btn-tenue mz-contrato-mais" data-acao="contrato-todos" aria-expanded="false" aria-controls="mz-contrato">Ver os doze</button>
+            </article>
+            <article class="mz-cartao">
+              <h3>Escondidos</h3>
+              <ul class="mz-escondidos" id="mz-esc"></ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <footer class="mz-rodape">
+        <span class="mz-selo"><svg class="mz-ic"><use href="#mz-i-separado"/></svg>Não soma módulos: cada azulejo fala por si</span>
+        <span class="mz-mono"><span id="mz-conta">12 azulejos</span> · atualizado às <span id="mz-hora">07:04</span></span>
+        <span class="mz-rodape-acoes">
+          <button type="button" class="mz-btn mz-btn-tenue" data-acao="exportar"><svg class="mz-ic"><use href="#mz-i-exportar"/></svg>Exportar CSV</button>
+          <button type="button" class="mz-btn mz-btn-tenue" data-acao="fontes">Como funciona</button>
+        </span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="mz-veu" data-acao="fechar-folha" aria-hidden="true"></div>
+  <section class="mz-folha" role="dialog" aria-modal="true" aria-labelledby="mz-folha-t" id="mz-folha">
+    <div class="mz-puxador" aria-hidden="true"></div>
+    <div class="mz-folha-cab">
+      <h2 id="mz-folha-t">De onde vêm os dados</h2>
+      <button type="button" class="mz-fechar" data-acao="fechar-folha" aria-label="Fechar"><svg class="mz-ic"><use href="#mz-i-fechar"/></svg></button>
+    </div>
+    <p class="mz-folha-intro">O Mosaico não tem dados próprios: ele lê o azulejo que cada módulo publica e a sua última visita.</p>
+    <span class="mz-olho">Fontes</span>
+    <ul class="mz-fontes">
+      <li><svg class="mz-ic"><use href="#mz-i-parede"/></svg><b>O azulejo.json de cada módulo</b><span>Doze funções sem servidor, uma em cada /admin/&lt;módulo&gt;/; quatro campos (número ou frase, estado, link e quando mudou); lidas a cada 15 minutos, às 00, 15, 30 e 45.</span></li>
+      <li><svg class="mz-ic"><use href="#mz-i-conta"/></svg><b>A última visita de cada sócia</b><span>Da conta da casa, que o Acessos já registra a cada entrada no painel.</span></li>
+      <li><svg class="mz-ic"><use href="#mz-i-relogio"/></svg><b>Quem não respondeu</b><span>Módulo que não responde a uma leitura aparece com a falha e a hora da última leitura boa.</span></li>
+    </ul>
+    <span class="mz-olho">O que não se guarda</span>
+    <p class="mz-nunca">Nenhum número de um módulo é somado ao de outro, e o Mosaico não copia o conteúdo dos módulos: guarda só a arrumação de cada parede e o que cada sócia já viu.</p>
+    <span class="mz-olho">O azulejo</span>
+    <div class="mz-azulejo-amostra" id="mz-amostra"></div>
+    <p class="mz-troca">Troca com: <b>todos os doze</b> (lê o azulejo de cada um) · <b>Acessos</b> (última visita) · <b>Sino</b> (recebe o visto por, para não avisar de novo o que você já viu).</p>
+    <button type="button" class="mz-btn mz-btn-primario" data-acao="fechar-folha">Entendi</button>
+  </section>
+
+  <div class="mz-aviso" id="mz-aviso" role="status" aria-live="polite"><span id="mz-aviso-txt"></span><button type="button" data-acao="desfazer" hidden>Desfazer</button><button type="button" class="mz-aviso-x" data-acao="fechar-aviso" aria-label="Fechar aviso"><svg class="mz-ic"><use href="#mz-i-fechar"/></svg></button></div>
+  <div class="mz-balao" id="mz-balao" role="tooltip"></div>
+</div>
+</main>
+<script id="app-script">
+// Mosaico: a entrada do painel feita de azulejos. Tudo é local: os azulejos vivem na memória e nada sai da página.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var MOLA = "cubic-bezier(.2,.8,.2,1)";
+  var calmo = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // ── ajudantes de DOM: nada de HTML em texto ──
+  function h(tag, attrs, filhos) {
+    var n = document.createElement(tag), k;
+    for (k in attrs || {}) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    [].concat(filhos || []).forEach(function (f) { if (f != null && f !== false) n.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+    return n;
+  }
+  function ic(nome, classe) {
+    var s = document.createElementNS(SVGNS, "svg"), u = document.createElementNS(SVGNS, "use");
+    s.setAttribute("class", "mz-ic" + (classe ? " " + classe : "")); s.setAttribute("aria-hidden", "true");
+    u.setAttribute("href", "#mz-i-" + nome); s.appendChild(u);
+    return s;
+  }
+  function svg(tag, attrs) { var n = document.createElementNS(SVGNS, tag), k; for (k in attrs) n.setAttribute(k, attrs[k]); return n; }
+  function $(sel, raiz) { return (raiz || app).querySelector(sel); }
+  function todos(sel, raiz) { return Array.prototype.slice.call((raiz || app).querySelectorAll(sel)); }
+  function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function dois(n) { return (n < 10 ? "0" : "") + n; }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function copia(o) { return JSON.parse(JSON.stringify(o)); }
+
+  // ── o tempo: minutos a partir de 26/11/2026 00:00 ──
+  function t(d, hh, mm) { return (d - 26) * 1440 + hh * 60 + mm; }
+  function dia(min) { return 26 + Math.floor(min / 1440); }
+  function hhmm(min) { var m = ((min % 1440) + 1440) % 1440; return dois(Math.floor(m / 60)) + ":" + dois(m % 60); }
+  function quando(min) { var d = dia(min); return d === 27 ? "hoje, " + hhmm(min) : d === 26 ? "ontem, " + hhmm(min) : dois(d) + "/11, " + hhmm(min); }
+  function horaCurta(min) { var d = dia(min); return d === 27 ? hhmm(min) : d === 26 ? "ontem " + hhmm(min) : dois(d) + "/11"; }
+  function horaFala(min) { return hhmm(min).replace(":", "h"); }
+  var relogio = {agora: t(27, 7, 4)};
+
+  // ── os doze azulejos (os textos e estados do mapa do painel) ──
+  function M(id, nome, cores, estado, num, rot, mudou, serie, unidade, ate, mud) {
+    return {id: id, nome: nome, m: cores[0], md: cores[1], estado: estado, num: num, rot: rot, mudou: mudou, serie: serie, unidade: unidade, ate: ate,
+      mud: mud.map(function (x) { return {txt: x[0], quando: x[1]}; })};
+  }
+  var MODS = [
+    M("contagem", "Contagem", ["#4b4fd6", "#8b8eff"], "calmo", "3.410", "visitas ontem", t(27, 0, 5), [2980, 3120, 2870, 3340, 3050, 3260, 3410], "visitas", "ontem",
+      [["Ontem foi o dia de mais visitas de novembro: 3.410.", "hoje, 00:05"], ["As redes sociais trouxeram 412 visitas, o dobro da média da semana.", "hoje, 00:05"], ["A meta inscrição na oficina chegou a 14; a média do mês é 9.", "hoje, 00:05"]]),
+    M("acessos", "Acessos", ["#4a4f57", "#aab0b9"], "calmo", "41", "entradas ontem", t(27, 0, 5), [36, 44, 29, 38, 40, 35, 41], "entradas", "ontem",
+      [["12 das 41 entradas vieram do app Terra Oficinas.", "hoje, 00:05"], ["Nenhum aparelho novo entrou ontem.", "hoje, 00:05"]]),
+    M("farol", "Farol", ["#1f8a5a", "#4fcf8f"], "urgente", "1", "jornada falhando · inscrição nas oficinas", t(27, 6, 30), [0, 0, 0, 0, 0, 0, 1], "jornadas falhando", "hoje",
+      [["A jornada inscrição nas oficinas falha desde 06:30.", "hoje, 06:30"], ["As outras sete jornadas dos três sites passam.", "hoje, 06:30"]]),
+    M("prazo", "Prazo", ["#b8860b", "#e3b54c"], "atencao", "3", "vencem em 30 dias", t(25, 9, 0), [2, 2, 2, 3, 3, 3, 3], "vencimentos", "hoje",
+      [["Certificado do antigo loja.terraatelie.com.br vence em 30/11.", "25/11, 09:00"], ["Domínio terraatelie.com vence em 02/12.", "25/11, 09:00"], ["Certificado de cafecomprosa.com.br: a renovação automática falhou.", "25/11, 09:00"]]),
+    M("lacre", "Lacre", ["#7a1f2b", "#d77783"], "urgente", "1", "lacre rompido · oficinasdoterra", t(27, 6, 45), [0, 0, 0, 0, 0, 0, 1], "lacres rompidos", "hoje",
+      [["Dois arquivos editados direto na hospedagem de oficinasdoterra.com.br, ontem às 23:12.", "hoje, 06:45"], ["O Farol percebeu a diferença às 06:45.", "hoje, 06:45"], ["Quem publicou, pelo Acessos: Davi.", "hoje, 06:45"]]),
+    M("tropeco", "Tropeço", ["#d6336c", "#ff7aa8"], "atencao", "197", "tropeçaram, 2 contaram", t(26, 15, 10), [131, 140, 152, 171, 180, 197, 197], "tropeços em 7 dias", "hoje",
+      [["O botão Finalizar da apostila: 38 pessoas em 7 dias.", "ontem, 15:10"], ["Começou seis minutos depois da v3.8 da loja, em 24/11.", "24/11, 19:02"]]),
+    M("ensaio", "Ensaio", ["#7f9e8f", "#a9c7b8"], "atencao", "5 de 6", "fontes provadas", t(24, 10, 0), [5, 5, 5, 5, 5, 5, 5], "fontes provadas", "hoje",
+      [["Inscrições: 1.284 registros, há 41 dias sem ensaio.", "24/11, 10:00"], ["Pedidos da loja ensaiados há 9 dias, em 11 minutos.", "18/11, 03:00"]]),
+    M("sino", "Sino", ["#8c5a2b", "#d39d66"], "urgente", "1", "aviso subindo a escada", t(27, 6, 56), [0, 1, 0, 0, 0, 2, 1], "avisos", "hoje",
+      [["Tocou o Davi às 06:46 pelo lacre rompido.", "hoje, 06:46"], ["Sem resposta em 10 minutos, subiu para a Lia às 06:56.", "hoje, 06:56"]]),
+    M("passe", "Passe", ["#2f8576", "#5fc2b0"], "atencao", "3", "no limite de aparelhos · 1 suspeita", t(26, 11, 20), [1, 1, 2, 2, 3, 3, 3], "no limite", "hoje",
+      [["A apostila do Bruno Araújo abriu em quatro cidades entre 24 e 26/11.", "ontem, 11:20"], ["Três alunos usam os três aparelhos permitidos.", "ontem, 11:20"]]),
+    M("recado", "Recado", ["#7b3f6e", "#c890bc"], "atencao", "4", "esperando · 1 passou da promessa", t(26, 17, 30), [2, 3, 2, 5, 4, 13, 4], "esperando", "hoje",
+      [["Tereza Campos espera o link da apostila desde 22/11.", "ontem, 17:30"], ["As onze mensagens de não consigo pagar de ontem já foram respondidas.", "ontem, 16:10"]]),
+    M("carimbo", "Carimbo", ["#d9481f", "#ff8a5c"], "calmo", "214", "leituras na Feira de novembro, 9 compras", t(17, 8, 0), [3, 2, 4, 1, 2, 0, 1], "leituras", "hoje",
+      [["A Feira de novembro fechou com 214 leituras do cartaz e 9 compras.", "17/11, 08:00"]]),
+    M("retorno", "Retorno", ["#1593b5", "#55c8e8"], "atencao", "3", "feitos sem aviso", t(26, 10, 0), [1, 1, 2, 2, 2, 3, 3], "feitos sem aviso", "hoje",
+      [["Fotos da turma no app: feito em 18/11, 17 pediram, ninguém foi avisado.", "ontem, 10:00"], ["Turma aos sábados: feita; a primeira é em 16/01/2027.", "ontem, 10:00"]])
+  ];
+  var POR = {};
+  MODS.forEach(function (m) { POR[m.id] = m; });
+  // o Ensaio não respondeu à leitura das 06h00: a falha é dita, a última leitura fica à vista, nunca um zero
+  POR.ensaio.falhou = {as: t(27, 6, 0), ultima: t(27, 5, 45)};
+  var ROT_SINO = {lf: "aviso subiu até você às 06:56", dr: "aviso tocou você às 06:46", mc: "aviso subindo a escada"};
+  var UM = {farol: "jornada falhando", prazo: "vencimento", lacre: "lacre rompido", sino: "aviso", carimbo: "leitura", retorno: "feito sem aviso", acessos: "entrada", contagem: "visita"};
+  var ROTULO = {urgente: "Urgente", atencao: "Atenção", calmo: "Calmo"};
+
+  // ── as três sócias e as paredes delas ──
+  var SOCIAS = {
+    lf: {nome: "Lia", completo: "Lia Fernandes", visita: t(26, 18, 40),
+      ordem: ["lacre", "farol", "sino", "prazo", "recado", "tropeco", "ensaio", "passe", "retorno", "contagem", "acessos", "carimbo"],
+      fixos: [], tam: {prazo: 2, recado: 2, carimbo: 2}, esc: []},
+    mc: {nome: "Marina", completo: "Marina Couto", visita: t(26, 16, 40),
+      ordem: ["recado", "retorno", "passe", "sino", "farol", "lacre", "tropeco", "prazo", "ensaio", "contagem", "carimbo", "acessos"],
+      fixos: ["recado", "retorno", "passe"], tam: {recado: 2}, esc: []},
+    dr: {nome: "Davi", completo: "Davi Reis", visita: t(27, 6, 47),
+      ordem: ["lacre", "farol", "tropeco", "prazo", "sino", "ensaio", "passe", "recado", "retorno", "acessos", "contagem", "carimbo"],
+      fixos: ["tropeco", "prazo"], tam: {tropeco: 2}, esc: []}
+  };
+  var PADRAO = copia(SOCIAS);
+  var vistos = {lf: {}, mc: {}, dr: {}};
+
+  // a cada 20 s um azulejo muda sozinho; a lista acaba e a parede fica em dia
+  var EVENTOS = [
+    function () { var f = POR.farol; f.estado = "calmo"; f.num = "8 de 8"; f.rot = "jornadas passando"; f.serie[6] = 0; f.unidade = "jornadas falhando";
+      f.mud.unshift({txt: "A jornada inscrição nas oficinas voltou a passar às " + hhmm(relogio.agora) + ".", quando: "hoje, " + hhmm(relogio.agora)});
+      return "O Farol voltou ao verde e desceu para os calmos."; },
+    function () { var r = POR.recado; r.num = "5"; r.serie[6] = 5;
+      r.mud.unshift({txt: "Chegou uma mensagem nova da Aline Figueiredo, de Recife.", quando: "hoje, " + hhmm(relogio.agora)});
+      return "O Recado agora tem cinco esperando."; },
+    function () { var r = POR.tropeco; r.num = "198"; r.serie[6] = 198;
+      r.mud.unshift({txt: "Mais um tropeço na apostila, ainda antes da v3.8.1.", quando: "hoje, " + hhmm(relogio.agora)});
+      return "O Tropeço contou mais um."; }
+  ];
+
+  var ui = {socia: "lf", vista: "parede", aberto: null, comp: "dr", pausado: false, evento: 0, ponto: 6, desfazer: null, relogioAviso: 0, ultimaFolha: null, ultimoAzulejo: null};
+  function S() { return SOCIAS[ui.socia]; }
+  function rotDe(m) { return m.id === "sino" ? ROT_SINO[ui.socia] : m.rot; }
+  function novo(m, s) { var sid = s || ui.socia; return m.mudou > SOCIAS[sid].visita && vistos[sid][m.id] !== m.mudou; }
+  function novos() { return visiveis(S()).filter(function (id) { return novo(POR[id]); }); }
+
+  // a parede de uma sócia: urgentes em cima; depois os fixados, a atenção e os calmos, cada grupo na ordem dela
+  function arrumar(sid) {
+    var s = SOCIAS[sid], vis = s.ordem.filter(function (id) { return s.esc.indexOf(id) < 0; });
+    var acesos = vis.filter(function (id) { return POR[id].estado === "urgente"; });
+    var resto = vis.filter(function (id) { return POR[id].estado !== "urgente"; });
+    var fix = resto.filter(function (id) { return s.fixos.indexOf(id) >= 0; });
+    var at = resto.filter(function (id) { return s.fixos.indexOf(id) < 0 && POR[id].estado === "atencao"; });
+    var cal = resto.filter(function (id) { return s.fixos.indexOf(id) < 0 && POR[id].estado === "calmo"; });
+    return {acesos: acesos, fixos: fix, atencao: at, calmos: cal};
+  }
+
+  // ── peças ──
+  function selo(e) {
+    var nomes = {urgente: ["urgente", "Urgente"], atencao: ["atencao", "Atenção"], calmo: ["calmo", "Calmo"], falhou: ["falhou", "Sem resposta"]};
+    return h("span", {class: "mz-sel", "data-e": e}, [ic(nomes[e][0]), nomes[e][1]]);
+  }
+  function art(m) { return m.id === "contagem" ? "a" : "o"; }
+  function cores(m) { return "--mz-m:" + m.m + ";--mz-md:" + m.md; }
+  function textoFalha(m) { return "Não respondeu às " + horaFala(m.falhou.as); }
+  function rotFalha(m) { return "Última leitura às " + horaFala(m.falhou.ultima) + ": " + m.num + " " + m.rot; }
+
+  function azulejo(m) {
+    var s = S(), nv = novo(m), fix = s.fixos.indexOf(m.id) >= 0, f = m.falhou;
+    var rotulo = m.nome + ", " + (f ? "sem resposta, " + textoFalha(m) + ", " + rotFalha(m) : ROTULO[m.estado] + ", " + m.num + " " + rotDe(m)) +
+      ", mudou " + quando(m.mudou) + (nv ? ", novo desde a sua última visita" : "") + (fix ? ", fixado" : "");
+    var b = h("button", {type: "button", class: "mz-az", "data-acao": "abrir", "data-id": m.id, "data-e": m.estado, "data-tam": s.tam[m.id] === 2 ? "2" : null,
+      "data-falhou": f ? "" : null, "data-novo": nv ? "" : null, style: cores(m), "aria-label": rotulo, "aria-current": ui.aberto === m.id ? "true" : null}, [
+      h("span", {class: "mz-az-cab"}, [ic(m.id), h("span", {class: "mz-az-nome", text: m.nome}),
+        fix ? h("span", {class: "mz-az-pino"}, [ic("pino")]) : null,
+        nv ? h("span", {class: "mz-az-novo"}, [h("span", {class: "mz-traco-ic"}), h("span", {class: "mz-az-novo-txt", text: "novo"})]) : null]),
+      h("span", {class: "mz-az-num", text: f ? textoFalha(m) : m.num}),
+      h("span", {class: "mz-az-rot", text: f ? rotFalha(m) : rotDe(m)}),
+      h("span", {class: "mz-az-pe"}, [selo(f ? "falhou" : m.estado), f ? null : h("span", {class: "mz-az-hora", text: horaCurta(m.mudou)})])
+    ]);
+    if (ui.aberto === m.id) b.style.boxShadow = "inset 0 0 0 2.5px var(--mz-co)";
+    return b;
+  }
+  function pintado() {
+    var s = svg("svg", {class: "mz-pintado", viewBox: "0 0 80 80", "aria-hidden": "true"});
+    [[0, 0, 0], [40, 0, 0], [0, 40, 0], [40, 40, 1]].forEach(function (q) {
+      var r = svg("rect", {x: q[0] + 2, y: q[1] + 2, width: 36, height: 36, rx: 3});
+      r.setAttribute("style", q[2] ? "fill:var(--mz-co);opacity:.9" : "fill:none;stroke:var(--mz-junta-forte);stroke-width:2");
+      s.appendChild(r);
+    });
+    return s;
+  }
+  function heroi(arr, comExplica) {
+    var n = arr.acesos.length;
+    return h("div", {class: "mz-heroi"}, [
+      h("div", {class: "mz-heroi-cab"}, [h("span", {text: "Mosaico · a sua entrada"}),
+        comExplica ? h("button", {type: "button", class: "mz-q", "data-acao": "explica", "data-explica": "pedem", "aria-label": "Como esta conta é feita", text: "?"}) : null]),
+      h("div", {class: "mz-heroi-num"}, [h("b", {text: String(n)}), h("span", {text: n === 1 ? "pede você hoje" : n === 0 ? "nenhum pede você hoje" : "pedem você hoje"})]),
+      h("p", {class: "mz-heroi-quem", text: n ? arr.acesos.map(function (id) { return POR[id].nome; }).join(" · ") : "A parede está calma"}),
+      pintado()
+    ]);
+  }
+
+  // ── a parede ──
+  function desenharParede() {
+    var arr = arrumar(ui.socia), acesa = limpar($("#mz-acesa")), resto = limpar($("#mz-resto"));
+    acesa.appendChild(heroi(arr, true));
+    arr.acesos.forEach(function (id) { acesa.appendChild(azulejo(POR[id])); });
+    if (arr.acesos.length < 3) acesa.appendChild(h("div", {class: "mz-vaga", "data-vaga": String(3 - arr.acesos.length)}, [
+      document.createTextNode("Nada mais pede você agora"), h("small", {text: "Esta vaga fica livre até algo acender."})]));
+    function grupo(lista, rotulo) {
+      if (!lista.length) return;
+      resto.appendChild(h("p", {class: "mz-fila-rot", "aria-hidden": "true", text: rotulo}));
+      lista.forEach(function (id) { resto.appendChild(azulejo(POR[id])); });
+    }
+    grupo(arr.fixos, "Fixados por você");
+    grupo(arr.atencao, "Pedem atenção");
+    grupo(arr.calmos, "Calmos, foscos");
+    desenharFaixa();
+  }
+  function desenharFaixa() {
+    var s = S(), lista = novos(), faixa = $("#mz-faixa"), txt = limpar($("#mz-faixa-txt")), ul = limpar($("#mz-faixa-lista"));
+    var desde = (dia(s.visita) === 27 ? "Desde hoje, " : "Desde ontem, ") + horaFala(s.visita);
+    if (lista.length) {
+      faixa.removeAttribute("data-vazia");
+      txt.appendChild(document.createTextNode(desde + ": "));
+      txt.appendChild(h("b", {text: String(lista.length)}));
+      txt.appendChild(document.createTextNode(lista.length === 1 ? " mudança" : " mudanças"));
+      lista.forEach(function (id) { var m = POR[id]; ul.appendChild(h("li", {style: cores(m)}, [ic(m.id), m.nome])); });
+    } else {
+      faixa.setAttribute("data-vazia", "");
+      txt.textContent = "Tudo visto " + desde.charAt(0).toLowerCase() + desde.slice(1);
+    }
+    $("#mz-ver-tudo").hidden = !lista.length;
+  }
+
+  // ── a gaveta do azulejo aberto ──
+  function linhaSete(m) {
+    var W = 340, H = 92, p = 10, vals = m.serie, max = Math.max.apply(null, vals), min = Math.min.apply(null, vals);
+    var faixaV = max - min || 1, pts = vals.map(function (v, i) { return [p + i * (W - 2 * p) / 6, H - 14 - (v - min) / faixaV * (H - 32)]; });
+    var caixa = h("div", {class: "mz-linha7", tabindex: "0", role: "group", "aria-label": "Linha de sete dias de " + m.nome + ". Use as setas para ler dia a dia."});
+    var s = svg("svg", {viewBox: "0 0 " + W + " " + H, "aria-hidden": "true"});
+    var area = svg("path", {d: "M" + pts.map(function (q) { return q.join(" "); }).join("L") + "L" + pts[6][0] + " " + (H - 4) + "L" + pts[0][0] + " " + (H - 4) + "Z"});
+    area.setAttribute("style", "fill:var(--mz-cor);opacity:.1");
+    var linha = svg("polyline", {points: pts.map(function (q) { return q.join(","); }).join(" "), "stroke-width": "2.4", "stroke-linejoin": "round", "stroke-linecap": "round"});
+    linha.setAttribute("style", "fill:none;stroke:var(--mz-cor)");
+    s.appendChild(area); s.appendChild(linha);
+    pts.forEach(function (q, i) {
+      var c = svg("circle", {cx: q[0], cy: q[1], r: i === ui.ponto ? 5.5 : 3, "data-i": i});
+      c.setAttribute("style", i === ui.ponto ? "fill:var(--mz-cor);stroke:var(--mz-tinta);stroke-width:2" : "fill:var(--mz-papel);stroke:var(--mz-cor);stroke-width:2");
+      s.appendChild(c);
+    });
+    caixa.appendChild(s);
+    var d0 = m.ate === "ontem" ? 20 : 21;
+    caixa.appendChild(h("div", {class: "mz-linha7-eixo", "aria-hidden": "true"}, [h("span", {text: dois(d0) + "/11"}), h("span", {text: "mín. " + fmt(min) + " · máx. " + fmt(max)}), h("span", {text: m.ate})]));
+    caixa.appendChild(h("p", {class: "mz-linha7-voz", "aria-live": "polite", text: leituraDia(m, ui.ponto)}));
+    return caixa;
+  }
+  function leituraDia(m, i) {
+    var d0 = m.ate === "ontem" ? 20 : 21, d = d0 + i, rot = d === 27 ? "hoje" : d === 26 ? "ontem" : dois(d) + "/11";
+    return rot.charAt(0).toUpperCase() + rot.slice(1) + ": " + fmt(m.serie[i]) + " " + (m.serie[i] === 1 && UM[m.id] ? UM[m.id] : m.unidade);
+  }
+  function desenharGaveta() {
+    var g = limpar($("#mz-gaveta")), m = POR[ui.aberto];
+    if (!m) return;
+    var f = m.falhou, nv = novo(m);
+    g.setAttribute("style", cores(m));
+    g.appendChild(h("div", {class: "mz-gav-cab"}, [ic(m.id), h("h2", {id: "mz-gav-titulo", text: m.nome}), selo(f ? "falhou" : m.estado),
+      h("button", {type: "button", class: "mz-fechar", "data-acao": "fechar-gaveta", "aria-label": "Fechar o azulejo"}, [ic("fechar")])]));
+    var c = h("div", {class: "mz-gav-corpo"});
+    c.appendChild(h("button", {type: "button", class: "mz-gav-voltar", "data-acao": "fechar-gaveta"}, [ic("seta-esq"), "Parede"]));
+    c.appendChild(h("p", {class: "mz-gav-num", text: f ? textoFalha(m) : m.num, style: f ? "font-size:24px;letter-spacing:-.015em" : null}));
+    c.appendChild(h("p", {class: "mz-gav-rot", text: f ? rotFalha(m) + ". Nova tentativa às 07h15." : rotDe(m)}));
+    c.appendChild(h("p", {class: "mz-gav-meta"}, [h("span", {text: "mudou " + quando(m.mudou)}), h("span", {class: "mz-mono", text: "/admin/" + m.id + "/"}),
+      nv ? h("span", {class: "mz-az-novo", style: "margin-left:0"}, [h("span", {class: "mz-traco-ic"}), "novo desde a sua última visita"]) : h("span", {text: "nada novo para você"})]));
+    c.appendChild(h("span", {class: "mz-olho", text: "Sete dias"}));
+    c.appendChild(linhaSete(m));
+    c.appendChild(h("span", {class: "mz-olho", text: m.mud.length === 1 ? "O que mudou" : "As " + ["", "", "duas", "três", "quatro"][Math.min(m.mud.length, 4)] + " coisas que mudaram"}));
+    c.appendChild(h("ol", {class: "mz-mudou"}, m.mud.slice(0, 3).map(function (x) { return h("li", {}, [x.txt, h("small", {text: x.quando})]); })));
+    c.appendChild(h("span", {class: "mz-olho", text: "O azulejo que " + art(m) + " " + m.nome + " entrega"}));
+    c.appendChild(h("pre", {class: "mz-json", text: "{\n  \"numero_ou_frase\": \"" + m.num + " " + m.rot + "\",\n  \"estado\": \"" + m.estado + "\",\n  \"link\": \"/admin/" + m.id + "/\",\n  \"mudou_em\": \"2026-11-" + dois(dia(m.mudou)) + "T" + hhmm(m.mudou) + "\"\n}" +
+      (f ? "\n\nleitura das " + hhmm(f.as) + ": sem resposta" : "")}));
+    c.appendChild(h("div", {class: "mz-gav-acoes"}, [
+      h("button", {type: "button", class: "mz-btn mz-btn-primario", "data-acao": "ir-modulo"}, ["Abrir " + art(m) + " " + m.nome, ic("abrir")]),
+      nv ? h("button", {type: "button", class: "mz-btn mz-btn-linha", "data-acao": "visto"}, [ic("calmo"), "Marcar como visto"]) : null,
+      f ? h("button", {type: "button", class: "mz-btn mz-btn-linha", "data-acao": "tentar"}, [ic("tentar"), "Tentar agora"]) : null]));
+    // o azulejo sem resposta fica à vista na mesma tela
+    var falhos = MODS.filter(function (x) { return x.falhou && x.id !== m.id; });
+    if (falhos.length) {
+      c.appendChild(h("span", {class: "mz-olho", text: "Sem resposta na parede"}));
+      falhos.forEach(function (x) {
+        c.appendChild(h("div", {class: "mz-falha", style: cores(x)}, [ic(x.id), h("div", {}, [
+          h("p", {}, [h("b", {text: x.nome}), " " + textoFalha(x).charAt(0).toLowerCase() + textoFalha(x).slice(1)]),
+          h("small", {text: rotFalha(x) + ". Nada é mostrado como zero."}),
+          h("button", {type: "button", class: "mz-btn mz-btn-linha", "data-acao": "tentar"}, [ic("tentar"), "Tentar agora"])])]));
+      });
+    }
+    g.appendChild(c);
+  }
+
+  // ── arrumar ──
+  // o editor mostra os mesmos grupos da parede, e a ordem daqui vale dentro de cada grupo
+  var GRUPOS = [["acesos", "Acesos · sobem sozinhos"], ["fixos", "Fixados por você"], ["atencao", "Pedem atenção"], ["calmos", "Calmos"]];
+  var NO_GRUPO = {acesos: "nos acesos", fixos: "nos fixados", atencao: "nos que pedem atenção", calmos: "nos calmos"};
+  function grupoDe(arr, id) { for (var k = 0; k < GRUPOS.length; k++) if (arr[GRUPOS[k][0]].indexOf(id) >= 0) return GRUPOS[k][0]; return null; }
+  function foraDoGrupo(id, g) {
+    var m = POR[id], quem = art(m).toUpperCase() + " " + m.nome;
+    if (g === "acesos") return quem + " está urgente: fica no alto enquanto pedir você.";
+    return quem + " continua " + NO_GRUPO[g] + ": arraste dentro do grupo" + (g === "fixos" ? ", ou desafixe." : ", ou fixe para subir.");
+  }
+  function desenharArrumar() {
+    var s = S(), raiz = limpar($("#mz-arr")), arr = arrumar(ui.socia);
+    $("#mz-arr-t").textContent = "Arrumar a parede " + (ui.socia === "dr" ? "do " : "da ") + s.nome;
+    GRUPOS.forEach(function (g) {
+      var lista = arr[g[0]];
+      if (!lista.length) return;
+      var grade = h("div", {class: "mz-arr-fila"});
+      raiz.appendChild(h("p", {class: "mz-arr-rot", "aria-hidden": "true", text: g[1]}));
+      raiz.appendChild(grade);
+      lista.forEach(function (id, i) { grade.appendChild(editavel(id, i, lista.length, g[0])); });
+    });
+    desenharComparar(); desenharContrato(); desenharEscondidos();
+  }
+  function editavel(id, i, total, g) {
+      var s = S(), m = POR[id], fix = s.fixos.indexOf(id) >= 0, tam = s.tam[id] === 2 ? 2 : 1, urg = m.estado === "urgente";
+      return (h("div", {class: "mz-ed", "data-id": id, "data-grupo": g, "data-e": m.estado, "data-tam": tam === 2 ? "2" : null, style: cores(m), role: "group", "aria-label": m.nome + ", " + (i + 1) + "º de " + total + " " + NO_GRUPO[g]}, [
+        h("div", {class: "mz-ed-cab"}, [ic(id), h("span", {class: "mz-ed-nome", text: m.nome}), selo(m.falhou ? "falhou" : m.estado)]),
+        h("p", {class: "mz-ed-frase", text: m.falhou ? textoFalha(m) : m.num + " " + rotDe(m)}),
+        h("div", {class: "mz-ed-ferr"}, [
+          h("button", {type: "button", class: "mz-fer mz-fer-puxa", "data-acao": "puxa", "aria-label": "Mover " + m.nome + ": arraste, ou use as setas", "aria-describedby": "mz-arr-ajuda"}, [ic("puxa")]),
+          h("button", {type: "button", class: "mz-fer", "data-acao": "fixar", "aria-pressed": fix ? "true" : "false", "aria-label": (fix ? "Desafixar " : "Fixar ") + m.nome, title: fix ? "Desafixar" : "Fixar"}, [ic("pino")]),
+          h("button", {type: "button", class: "mz-fer", "data-acao": "tamanho", "aria-pressed": tam === 2 ? "true" : "false", "aria-label": "Tamanho de " + m.nome + ": " + (tam === 2 ? "2 por 1" : "1 por 1"), title: "Tamanho", text: tam === 2 ? "2×1" : "1×1"}),
+          h("button", {type: "button", class: "mz-fer mz-fer-esconde", "data-acao": "esconder", "aria-disabled": urg ? "true" : null,
+            "aria-label": urg ? "Esconder " + m.nome + ": indisponível enquanto estiver urgente" : "Esconder " + m.nome, title: urg ? "Urgente não se esconde" : "Esconder"}, [ic("esconder")])])
+      ]));
+  }
+  function desenharComparar() {
+    var outras = ["lf", "mc", "dr"].filter(function (x) { return x !== ui.socia; });
+    if (outras.indexOf(ui.comp) < 0) ui.comp = outras.indexOf("dr") >= 0 ? "dr" : outras[0];
+    var seg = limpar($("#mz-comp-seg"));
+    outras.forEach(function (x) { seg.appendChild(h("button", {type: "button", "data-acao": "comparar", "data-socia": x, "aria-pressed": ui.comp === x ? "true" : "false", text: "Parede " + (x === "dr" ? "do " : "da ") + SOCIAS[x].nome})); });
+    var arr = arrumar(ui.comp), s = SOCIAS[ui.comp], mini = limpar($("#mz-comp"));
+    mini.appendChild(h("div", {class: "mz-mini-az", "data-heroi": "", text: arr.acesos.length + " pedem"}));
+    arr.acesos.concat(arr.fixos, arr.atencao, arr.calmos).forEach(function (id) {
+      var m = POR[id];
+      mini.appendChild(h("div", {class: "mz-mini-az", "data-e": m.estado, "data-tam": s.tam[id] === 2 ? "2" : null, style: cores(m)}, [ic(m.id), h("span", {text: m.nome})]));
+    });
+    $("#mz-comp-nota").textContent = (s.fixos.length ? "Fixados " + (ui.comp === "dr" ? "pelo " : "pela ") + s.nome + ": " + s.fixos.map(function (id) { return POR[id].nome; }).join(", ") + "." : "Nenhum fixado.") +
+      " Última visita " + quando(s.visita) + ".";
+  }
+  function desenharContrato() {
+    var ul = limpar($("#mz-contrato")), hora = hhmm(Math.floor(relogio.agora / 15) * 15), ok = MODS.filter(function (m) { return !m.falhou; });
+    var mais = $(".mz-contrato-mais");
+    mais.setAttribute("aria-expanded", ui.contratoTodos ? "true" : "false");
+    mais.textContent = ui.contratoTodos ? "Mostrar só o resumo" : "Ver os " + (MODS.length === 12 ? "doze" : MODS.length) + ", um por um";
+    // recolhido: uma linha com quem respondeu e, inteiros, os que não responderam
+    if (!ui.contratoTodos) {
+      ul.appendChild(h("li", {class: "mz-contrato-resumo"}, [ic("calmo"), h("span", {}, [ok.length + (ok.length === 1 ? " módulo respondeu" : " módulos responderam"), h("code", {text: "/admin/<módulo>/azulejo.json"})]), h("em", {text: "às " + hora})]));
+      MODS.filter(function (m) { return m.falhou; }).forEach(function (m) {
+        ul.appendChild(h("li", {style: cores(m)}, [ic(m.id), h("span", {}, [m.nome, h("code", {text: "/admin/" + m.id + "/azulejo.json"})]), h("em", {"data-falhou": ""}, ["sem resposta desde " + hhmm(m.falhou.as)])]));
+      });
+      return;
+    }
+    MODS.forEach(function (m) {
+      ul.appendChild(h("li", {style: cores(m)}, [ic(m.id), h("span", {}, [m.nome, h("code", {text: "/admin/" + m.id + "/azulejo.json"})]),
+        m.falhou ? h("em", {"data-falhou": ""}, ["sem resposta desde " + hhmm(m.falhou.as)]) : h("em", {text: "respondeu às " + hhmm(Math.floor(relogio.agora / 15) * 15)})]));
+    });
+  }
+  function desenharEscondidos() {
+    var s = S(), ul = limpar($("#mz-esc"));
+    if (!s.esc.length) {
+      var desenho = svg("svg", {viewBox: "0 0 40 40", "aria-hidden": "true"});
+      [[2, 2], [21, 2], [2, 21], [21, 21]].forEach(function (q, i) {
+        var r = svg("rect", {x: q[0], y: q[1], width: 17, height: 17, rx: 2});
+        r.setAttribute("style", i === 3 ? "fill:none;stroke:var(--mz-co);stroke-width:1.6;stroke-dasharray:3 2.5" : "fill:var(--mz-papel);stroke:var(--mz-junta-forte);stroke-width:1.6");
+        desenho.appendChild(r);
+      });
+      ul.appendChild(h("li", {class: "mz-vazio"}, [desenho, "Nenhum azulejo escondido. Esconder tira da parede, não desliga o módulo."]));
+      return;
+    }
+    s.esc.forEach(function (id) {
+      var m = POR[id];
+      ul.appendChild(h("li", {style: cores(m)}, [ic(id), h("span", {text: m.nome}), h("button", {type: "button", class: "mz-btn mz-btn-tenue", "data-acao": "mostrar", "data-id": id}, [ic("olho"), "Mostrar"])]));
+    });
+  }
+  function desenharAmostra() {
+    var a = limpar($("#mz-amostra")), ladrilho = heroi(arrumar(ui.socia), false);
+    // o contrato inteiro: além do número e da lista, quando mudou e o link
+    ladrilho.insertBefore(h("p", {class: "mz-heroi-pe"}, [h("span", {text: "mudou " + hhmm(relogio.agora)}), h("span", {text: "/admin/"})]), ladrilho.querySelector(".mz-pintado"));
+    a.appendChild(ladrilho);
+  }
+
+  // ── tudo ──
+  function desenhar() {
+    var s = S();
+    $("#mz-ola-txt").textContent = "Bom dia, " + s.nome;
+    $("#mz-data").textContent = "sexta, 27/11 · " + String(Math.floor(relogio.agora % 1440 / 60)) + "h" + dois(relogio.agora % 60);
+    $("#mz-hora").textContent = hhmm(relogio.agora);
+    var nv = visiveis(s).length;
+    $("#mz-conta").textContent = s.esc.length ? nv + (nv === 1 ? " azulejo à vista · " : " azulejos à vista · ") + s.esc.length + (s.esc.length === 1 ? " escondido" : " escondidos") : MODS.length + " azulejos";
+    todos(".mz-socia").forEach(function (b) { var sim = b.getAttribute("data-socia") === ui.socia; b.setAttribute("aria-checked", sim ? "true" : "false"); b.tabIndex = sim ? 0 : -1; });
+    todos(".mz-nav button").forEach(function (b) { var alvo = b.getAttribute("data-para") === "2" ? "arrumar" : "parede"; if (alvo === ui.vista) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    desenharParede();
+    if (ui.aberto) desenharGaveta(); else limpar($("#mz-gaveta"));
+    if (ui.vista === "arrumar") desenharArrumar();
+  }
+  // a parede só muda de lugar com movimento: guarda onde cada azulejo estava e desliza do lugar antigo para o novo
+  function comMovimento(fn, raiz) {
+    var area = raiz || $("#mz-parede");
+    if (calmo) { fn(); return; }
+    var antes = {};
+    todos("[data-id]", area).forEach(function (n) { antes[n.getAttribute("data-id")] = n.getBoundingClientRect(); });
+    fn();
+    todos("[data-id]", area).forEach(function (n) {
+      var a = antes[n.getAttribute("data-id")]; if (!a) return;
+      var b = n.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      n.style.transition = "none"; n.style.transform = "translate(" + dx + "px," + dy + "px)";
+      n.getBoundingClientRect();
+      n.style.transition = "transform .3s " + MOLA; n.style.transform = "";
+      n.addEventListener("transitionend", function fim() { n.style.transition = ""; n.removeEventListener("transitionend", fim); });
+    });
+  }
+
+  // ── aviso com desfazer, voz e balão ──
+  function avisar(texto, desfazer) {
+    var a = $("#mz-aviso");
+    $("#mz-aviso-txt").textContent = texto;
+    $('#mz-aviso [data-acao="desfazer"]').hidden = !desfazer;
+    ui.desfazer = desfazer || null;
+    a.setAttribute("data-visivel", "");
+    clearTimeout(ui.relogioAviso);
+    ui.relogioAviso = setTimeout(function () { a.removeAttribute("data-visivel"); ui.desfazer = null; }, 5600);
+  }
+  function falar(t) { var v = $("#mz-voz"); v.textContent = ""; setTimeout(function () { v.textContent = t; }, 30); }
+  var EXPLICA = {
+    pedem: "Conta os azulejos que o próprio módulo marcou como urgente. Nenhum número é somado: cada módulo diz o seu estado, e o Mosaico só ordena.",
+    mudancas: "Uma mudança é um azulejo cujo «quando mudou» é depois da sua última visita ao painel (vem do Acessos) e que você ainda não marcou como visto."
+  };
+  function fecharBalao() { var b = $("#mz-balao"); if (b.hasAttribute("data-visivel")) { b.removeAttribute("data-visivel"); if (ui.balaoDe) ui.balaoDe.removeAttribute("aria-describedby"); ui.balaoDe = null; } }
+  function explicar(btn) {
+    var b = $("#mz-balao");
+    if (ui.balaoDe === btn) { fecharBalao(); return; }
+    fecharBalao();
+    b.textContent = EXPLICA[btn.getAttribute("data-explica")];
+    var c = $(".mz-casca").getBoundingClientRect(), r = btn.getBoundingClientRect(), w = Math.min(280, c.width - 24);
+    b.style.maxWidth = w + "px";
+    b.style.left = Math.max(12, Math.min(r.left - c.left - 24, c.width - w - 12)) + "px";
+    b.style.top = (r.bottom - c.top + 10) + "px";
+    b.id = "mz-balao"; btn.setAttribute("aria-describedby", "mz-balao");
+    b.setAttribute("data-visivel", ""); ui.balaoDe = btn;
+    var alto = b.getBoundingClientRect();
+    if (alto.bottom > c.bottom - 8) b.style.top = (r.top - c.top - alto.height - 10) + "px";
+  }
+
+  // ── folha "De onde vêm os dados" ──
+  function abrirFolha() {
+    ui.ultimaFolha = document.activeElement;
+    fecharBalao(); desenharAmostra();
+    app.setAttribute("data-folha", "fontes");
+    $("#mz-miolo").inert = true;
+    setTimeout(function () { $(".mz-folha .mz-fechar").focus({preventScroll: true}); }, calmo ? 0 : 120);
+  }
+  function fecharFolha(semFoco) {
+    if (!app.hasAttribute("data-folha")) return;
+    app.removeAttribute("data-folha");
+    $("#mz-miolo").inert = false;
+    if (!semFoco && ui.ultimaFolha && ui.ultimaFolha.focus && app.contains(ui.ultimaFolha)) ui.ultimaFolha.focus({preventScroll: true});
+  }
+
+  // ── os três estados: 1 Manhã · 2 Arrumar · 3 Azulejo aberto ──
+  function estadoDaTela() { return ui.vista === "arrumar" ? 2 : ui.aberto ? 3 : 1; }
+  function sincronizarEstado() { var n = String(estadoDaTela()); if (app.getAttribute("data-estado") !== n) app.setAttribute("data-estado", n); }
+  function marcarEntrada() {
+    if (calmo) return;
+    app.removeAttribute("data-entrou"); void app.offsetWidth; app.setAttribute("data-entrou", "");
+    clearTimeout(ui.relEntrada); ui.relEntrada = setTimeout(function () { app.removeAttribute("data-entrou"); }, 380);
+  }
+  function estreito() { return app.clientWidth < 1000; }
+  function irPara(vista, aberto) {
+    var antes = estadoDaTela(), miolo = $("#mz-miolo");
+    // no celular a gaveta toma o lugar da parede: guarda onde a parede estava para voltar ao mesmo ponto
+    if (antes === 1 && estreito()) ui.rolagemParede = miolo.scrollTop;
+    ui.vista = vista; ui.aberto = aberto || null; ui.ponto = 6;
+    fecharBalao();
+    desenhar(); sincronizarEstado();
+    var depois = estadoDaTela();
+    if (depois !== antes) {
+      marcarEntrada();
+      if (antes === 3 && depois === 1 && estreito()) miolo.scrollTop = ui.rolagemParede || 0;
+      else if (antes === 2 || depois === 2 || estreito()) miolo.scrollTop = 0;
+    }
+  }
+  function aplicarEstado(n) {
+    if (n === estadoDaTela()) return;
+    fecharFolha(true);
+    if (n === 2) irPara("arrumar");
+    else if (n === 3) {
+      irPara("parede", ui.ultimoAzulejo || "contagem");
+      // na tela larga a parede fica ao lado da gaveta: rola até o azulejo aberto, para ver de onde a gaveta saiu
+      var aberto = !estreito() && $('.mz-parede [data-id="' + ui.aberto + '"]');
+      if (aberto) mostrarAzulejo(aberto);
+    }
+    else irPara("parede", null);
+  }
+  app.addEventListener("maquete:estado", function (e) { aplicarEstado(e.detail && +e.detail.estado); });
+  new MutationObserver(function () { aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1); }).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+
+  function focar(sel) { var n = $(sel); if (n) n.focus({preventScroll: true}); }
+  // devolve o foco ao azulejo que estava aberto e, se ele ficou fora da vista, rola a parede até ele
+  function focarAzulejo(id) {
+    var n = $('.mz-parede [data-id="' + id + '"]');
+    if (!n) return;
+    n.focus({preventScroll: true});
+    mostrarAzulejo(n);
+  }
+  function mostrarAzulejo(n) {
+    var mi = $("#mz-miolo"), r = n.getBoundingClientRect(), mr = mi.getBoundingClientRect(), alto = Math.max(0, $(".mz-topo").getBoundingClientRect().bottom - mr.top) + 12;
+    if (r.top < mr.top + alto || r.bottom > mr.bottom - 16) mi.scrollTop += r.top - mr.top - Math.max(alto, (mr.height - r.height) / 2);
+  }
+  function focarGaveta() {
+    setTimeout(function () { var v = $(".mz-gav-voltar"); if (v && v.offsetParent) v.focus({preventScroll: true}); else focar(".mz-gaveta .mz-fechar"); }, calmo ? 0 : 60);
+  }
+
+  // ── ações da parede ──
+  function trocarSocia(sid) {
+    if (sid === ui.socia || !SOCIAS[sid]) return;
+    ui.socia = sid;
+    if (ui.vista === "arrumar") { desenhar(); }
+    else comMovimento(desenhar);
+    falar("Parede " + (sid === "dr" ? "do " : "da ") + SOCIAS[sid].nome + ": " + arrumar(sid).acesos.length + " pedem atenção hoje.");
+  }
+  function verTudo() {
+    var sid = ui.socia, antes = copia(vistos[sid]), lista = novos();
+    if (!lista.length) return;
+    lista.forEach(function (id) { vistos[sid][id] = POR[id].mudou; });
+    desenhar(); focar("#mz-faixa-txt");
+    avisar(lista.length + (lista.length === 1 ? " mudança marcada" : " mudanças marcadas") + (lista.length === 1 ? " como vista" : " como vistas") + ". O Sino não avisa de novo.", function () { vistos[sid] = antes; desenhar(); focar("#mz-ver-tudo"); });
+  }
+  function marcarVisto() {
+    var sid = ui.socia, m = POR[ui.aberto]; if (!m) return;
+    var antes = vistos[sid][m.id];
+    vistos[sid][m.id] = m.mudou; desenhar(); focar('.mz-gaveta [data-acao="ir-modulo"]');
+    avisar(art(m).toUpperCase() + " " + m.nome + (art(m) === "a" ? " foi marcada como vista." : " foi marcado como visto."), function () { if (antes === undefined) delete vistos[sid][m.id]; else vistos[sid][m.id] = antes; desenhar(); focar('.mz-gaveta [data-acao="visto"]'); });
+  }
+
+  // ── ações de arrumar ──
+  function guardar() { return {sid: ui.socia, s: copia(SOCIAS[ui.socia])}; }
+  function restaurar(c, foco) { return function () { SOCIAS[c.sid] = c.s; comMovimento(desenhar, $("#mz-arr")); if (foco) focar(foco); }; }
+  function visiveis(s) { return s.ordem.filter(function (id) { return s.esc.indexOf(id) < 0; }); }
+  // reordena dentro do grupo do azulejo (o mesmo grupo em que ele aparece na parede)
+  function reordenar(id, j) {
+    var s = S(), arr = arrumar(ui.socia), g = grupoDe(arr, id);
+    if (!g) return false;
+    var lista = arr[g], i = lista.indexOf(id);
+    j = Math.max(0, Math.min(lista.length - 1, j));
+    if (i === j) return false;
+    lista.splice(i, 1); lista.splice(j, 0, id);
+    s.ordem = arr.acesos.concat(arr.fixos, arr.atencao, arr.calmos, s.esc);
+    comMovimento(function () { desenharArrumar(); desenharParede(); }, $("#mz-arr"));
+    ui.ultimaPosicao = POR[id].nome + " agora é o " + (j + 1) + "º de " + lista.length + " " + NO_GRUPO[g] + ".";
+    falar(ui.ultimaPosicao);
+    return true;
+  }
+  // "para cima" e "para baixo" andam o número de azulejos da fileira em que o azulejo está (1 na lista do celular)
+  function colunas(id) {
+    var eu = $('#mz-arr [data-id="' + id + '"]');
+    if (!eu) return 1;
+    var eds = todos(".mz-ed", eu.parentNode);
+    return eds.filter(function (n) { return Math.abs(n.offsetTop - eu.offsetTop) < 4; }).length || 1;
+  }
+  function alternar(lista, id) { var i = lista.indexOf(id); if (i >= 0) lista.splice(i, 1); else lista.push(id); return i < 0; }
+
+  // ── leitura ao vivo: a cada 20 s, um azulejo muda sozinho ──
+  function atualizarVivo() {
+    var b = $(".mz-vivo"), acabou = ui.evento >= EVENTOS.length;
+    if (ui.pausado) b.setAttribute("data-pausado", ""); else b.removeAttribute("data-pausado");
+    b.setAttribute("aria-label", ui.pausado ? "Retomar a leitura ao vivo" : "Pausar a leitura ao vivo");
+    $("#mz-vivo-txt").textContent = ui.pausado ? "Pausado" : acabou ? "Ao vivo · em dia" : "Ao vivo";
+    $("#mz-vivo-ic use").setAttribute("href", "#mz-i-" + (ui.pausado ? "tocar" : "pausa"));
+  }
+  function agendar() { clearTimeout(ui.relVivo); if (ui.evento < EVENTOS.length) ui.relVivo = setTimeout(tique, 20000); }
+  function tique() {
+    if (ui.pausado || document.hidden || ui.vista !== "parede" || ui.aberto || ui.arrasto || app.hasAttribute("data-folha")) { agendar(); return; }
+    relogio.agora += 1;
+    var alvo = ["farol", "recado", "tropeco"][ui.evento], fala = EVENTOS[ui.evento]();
+    ui.evento++;
+    POR[alvo].mudou = relogio.agora;
+    comMovimento(desenhar);
+    falar(fala); atualizarVivo(); agendar();
+  }
+
+  // ── eventos ──
+  app.addEventListener("click", function (e) {
+    var linha = e.target.closest(".mz-linha7");
+    if (linha) { var r = linha.getBoundingClientRect(); ui.ponto = Math.max(0, Math.min(6, Math.round((e.clientX - r.left - 12) / ((r.width - 24) / 6)))); trocarLinha(); return; }
+    var b = e.target.closest("[data-acao]");
+    if (ui.balaoDe && (!b || b.getAttribute("data-acao") !== "explica")) fecharBalao();
+    if (!b || !app.contains(b)) return;
+    var acao = b.getAttribute("data-acao"), dono = b.closest("[data-id]"), id = dono && dono.getAttribute("data-id");
+    var s = S(), c;
+    if (acao === "abrir") { ui.ultimoAzulejo = id; irPara("parede", id); focarGaveta(); }
+    else if (acao === "fechar-gaveta") { var era = ui.aberto; irPara("parede", null); focarAzulejo(era); }
+    else if (acao === "ir") irPara(b.getAttribute("data-para") === "2" ? "arrumar" : "parede", null);
+    else if (acao === "socia") trocarSocia(b.getAttribute("data-socia"));
+    else if (acao === "fontes") abrirFolha();
+    else if (acao === "fechar-folha") fecharFolha();
+    else if (acao === "desfazer") { var d = ui.desfazer; $("#mz-aviso").removeAttribute("data-visivel"); ui.desfazer = null; if (d) d(); }
+    else if (acao === "fechar-aviso") { $("#mz-aviso").removeAttribute("data-visivel"); ui.desfazer = null; }
+    else if (acao === "explica") explicar(b);
+    else if (acao === "ver-tudo") verTudo();
+    else if (acao === "visto") marcarVisto();
+    else if (acao === "tentar") avisar("Maquete: o Ensaio ainda não respondeu. A próxima leitura sai às 07h15, e a falha continua dita até lá.");
+    else if (acao === "ir-modulo") avisar("Maquete: aqui se abre /admin/" + (ui.aberto || "") + "/, no próprio módulo.");
+    else if (acao === "volta") avisar("Maquete: o Mosaico passa a ser a própria entrada do /admin; aqui ficaria o menu com todos os módulos.");
+    else if (acao === "exportar") avisar("Maquete: sairia um CSV com os 12 azulejos e o visto por de cada sócia.");
+    else if (acao === "vivo") { ui.pausado = !ui.pausado; atualizarVivo(); falar(ui.pausado ? "Leitura ao vivo pausada: a parede não se mexe sozinha." : "Leitura ao vivo retomada."); }
+    else if (acao === "puxa") { if (ui.acabouDeArrastar) { ui.acabouDeArrastar = false; return; } avisar("Arraste pelo puxador, ou use as setas do teclado com ele em foco."); }
+    else if (acao === "fixar") {
+      c = guardar(); var fixou = alternar(s.fixos, id);
+      comMovimento(desenhar, $("#mz-arr")); focar('#mz-arr [data-id="' + id + '"] [data-acao="fixar"]');
+      avisar(POR[id].nome + (fixou ? " fixado: fica logo abaixo dos urgentes, fora da ordem automática." : " desafixado: volta à ordem automática."), restaurar(c, '#mz-arr [data-id="' + id + '"] [data-acao="fixar"]'));
+    }
+    else if (acao === "tamanho") {
+      c = guardar(); s.tam[id] = s.tam[id] === 2 ? 1 : 2;
+      comMovimento(desenhar, $("#mz-arr")); focar('#mz-arr [data-id="' + id + '"] [data-acao="tamanho"]');
+      avisar(POR[id].nome + " agora ocupa " + (s.tam[id] === 2 ? "2 por 1" : "1 por 1") + " na parede.", restaurar(c, '#mz-arr [data-id="' + id + '"] [data-acao="tamanho"]'));
+    }
+    else if (acao === "esconder" && POR[id].estado === "urgente") {
+      avisar(art(POR[id]).toUpperCase() + " " + POR[id].nome + " está urgente e não se esconde enquanto pedir você; quando acalmar, dá para esconder.");
+    }
+    else if (acao === "esconder") {
+      c = guardar(); s.esc.push(id);
+      comMovimento(desenhar, $("#mz-arr")); focar('#mz-esc [data-id="' + id + '"]');
+      avisar(POR[id].nome + " saiu da parede e foi para Escondidos.", restaurar(c, '#mz-arr [data-id="' + id + '"] [data-acao="esconder"]'));
+    }
+    else if (acao === "mostrar") {
+      var alvo = b.getAttribute("data-id"); s.esc.splice(s.esc.indexOf(alvo), 1);
+      comMovimento(desenhar, $("#mz-arr")); focar('#mz-arr [data-id="' + alvo + '"] [data-acao="puxa"]');
+      falar(POR[alvo].nome + " voltou para a parede.");
+    }
+    else if (acao === "padrao") {
+      c = guardar(); SOCIAS[ui.socia] = copia(PADRAO[ui.socia]);
+      comMovimento(desenhar, $("#mz-arr"));
+      avisar("A parede " + (ui.socia === "dr" ? "do " : "da ") + S().nome + " voltou ao padrão.", restaurar(c));
+    }
+    else if (acao === "contrato-todos") { ui.contratoTodos = !ui.contratoTodos; desenharContrato(); focar(".mz-contrato-mais"); }
+    else if (acao === "comparar") { ui.comp = b.getAttribute("data-socia"); desenharComparar(); focar('#mz-comp-seg [data-socia="' + ui.comp + '"]'); }
+  });
+
+  function trocarLinha() {
+    var velho = $(".mz-linha7"), m = POR[ui.aberto]; if (!velho || !m) return;
+    var foco = document.activeElement === velho, novo = linhaSete(m);
+    velho.parentNode.replaceChild(novo, velho);
+    if (foco) novo.focus({preventScroll: true});
+  }
+
+  app.addEventListener("keydown", function (e) {
+    var k = e.key, alvo = e.target;
+    if (k === "Escape") {
+      if (ui.balaoDe) { var q = ui.balaoDe; fecharBalao(); q.focus({preventScroll: true}); e.stopPropagation(); return; }
+      if (app.hasAttribute("data-folha")) { e.stopPropagation(); fecharFolha(); return; }
+      if (ui.aberto) { e.stopPropagation(); var era = ui.aberto; irPara("parede", null); focarAzulejo(era); return; }
+    }
+    if (k === "Tab" && app.hasAttribute("data-folha")) {
+      var lista = todos("button:not([hidden])", $("#mz-folha")).filter(function (n) { return n.offsetParent !== null; });
+      if (!lista.length) return;
+      var i = lista.indexOf(document.activeElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); lista[lista.length - 1].focus(); }
+      else if (!e.shiftKey && (i === lista.length - 1 || i < 0)) { e.preventDefault(); lista[0].focus(); }
+      return;
+    }
+    // o seletor de sócia é um grupo de rádio: as setas andam entre LF, MC e DR e já escolhem
+    if (alvo.classList && alvo.classList.contains("mz-socia") && /^Arrow/.test(k)) {
+      e.preventDefault();
+      var ordem = ["lf", "mc", "dr"], p = ordem.indexOf(alvo.getAttribute("data-socia"));
+      var prox = ordem[(p + (k === "ArrowLeft" || k === "ArrowUp" ? 2 : 1)) % 3];
+      trocarSocia(prox); focar('.mz-socia[data-socia="' + prox + '"]');
+      return;
+    }
+    if (alvo.classList && alvo.classList.contains("mz-fer-puxa") && /^Arrow/.test(k)) {
+      e.preventDefault();
+      var id = alvo.closest("[data-id]").getAttribute("data-id"), arr = arrumar(ui.socia), i0 = arr[grupoDe(arr, id)].indexOf(id), cols = colunas(id);
+      var delta = k === "ArrowLeft" ? -1 : k === "ArrowRight" ? 1 : k === "ArrowUp" ? -cols : cols;
+      var sel = '#mz-arr [data-id="' + id + '"] [data-acao="puxa"]';
+      // teclas seguidas no mesmo azulejo dividem uma cópia só: um Desfazer devolve a ordem de antes da primeira
+      var ct = ui.copiaTecla && ui.copiaTecla.id === id && ui.desfazer === ui.copiaTecla.fn ? ui.copiaTecla : null, c = ct ? ct.c : guardar();
+      if (reordenar(id, i0 + delta)) {
+        focar(sel);
+        var fn = ct ? ct.fn : restaurar(c, sel);
+        ui.copiaTecla = {id: id, c: c, fn: fn};
+        avisar(ui.ultimaPosicao, fn);
+      }
+      return;
+    }
+    if (alvo.classList && alvo.classList.contains("mz-linha7") && /^(ArrowLeft|ArrowRight|Home|End)$/.test(k)) {
+      e.preventDefault();
+      ui.ponto = k === "Home" ? 0 : k === "End" ? 6 : Math.max(0, Math.min(6, ui.ponto + (k === "ArrowLeft" ? -1 : 1)));
+      trocarLinha();
+    }
+  });
+
+  // arrastar pelo puxador: um fantasma segue o dedo, o azulejo de baixo marca o lugar, soltar reordena com desfazer
+  app.addEventListener("pointerdown", function (e) {
+    var puxa = e.target.closest(".mz-fer-puxa");
+    if (!puxa || e.button > 0) return;
+    var ed = puxa.closest(".mz-ed");
+    ui.arrasto = {id: ed.getAttribute("data-id"), ed: ed, x0: e.clientX, y0: e.clientY, fant: null, alvo: null, puxa: puxa};
+    puxa.setPointerCapture(e.pointerId);
+  });
+  app.addEventListener("pointermove", function (e) {
+    var a = ui.arrasto; if (!a) return;
+    var dx = e.clientX - a.x0, dy = e.clientY - a.y0;
+    if (!a.fant) {
+      if (Math.abs(dx) + Math.abs(dy) < 6) return;
+      var r = a.ed.getBoundingClientRect(), c = $(".mz-casca").getBoundingClientRect();
+      a.r = r; a.c = c;
+      a.fant = a.ed.cloneNode(true); a.fant.classList.add("mz-fantasma"); a.fant.setAttribute("aria-hidden", "true"); a.fant.inert = true;
+      a.fant.removeAttribute("data-id");
+      a.fant.style.width = r.width + "px"; a.fant.style.height = r.height + "px";
+      $(".mz-casca").appendChild(a.fant);
+      a.ed.setAttribute("data-arrastando", "");
+    }
+    a.fant.style.left = (a.r.left - a.c.left + dx) + "px"; a.fant.style.top = (a.r.top - a.c.top + dy) + "px";
+    var sob = document.elementFromPoint(e.clientX, e.clientY), t = sob && sob.closest("#mz-arr .mz-ed");
+    if (a.alvo && a.alvo !== t) a.alvo.removeAttribute("data-alvo");
+    a.alvo = t && t !== a.ed ? t : null;
+    if (a.alvo) a.alvo.setAttribute("data-alvo", a.alvo.getAttribute("data-grupo") === a.ed.getAttribute("data-grupo") ? "" : "fora");
+    var miolo = $("#mz-miolo"), mr = miolo.getBoundingClientRect();
+    if (e.clientY < mr.top + 70) miolo.scrollTop -= 10; else if (e.clientY > mr.bottom - 50) miolo.scrollTop += 10;
+  });
+  function soltar() {
+    var a = ui.arrasto; if (!a) return;
+    ui.arrasto = null;
+    if (!a.fant) return;
+    ui.acabouDeArrastar = true; setTimeout(function () { ui.acabouDeArrastar = false; }, 400);
+    a.fant.remove(); a.ed.removeAttribute("data-arrastando");
+    if (a.alvo) {
+      a.alvo.removeAttribute("data-alvo");
+      var arr = arrumar(ui.socia), g = grupoDe(arr, a.id), outro = a.alvo.getAttribute("data-id");
+      if (grupoDe(arr, outro) !== g) { avisar(foraDoGrupo(a.id, g)); focar('#mz-arr [data-id="' + a.id + '"] [data-acao="puxa"]'); return; }
+      var c = guardar();
+      if (reordenar(a.id, arr[g].indexOf(outro))) {
+        focar('#mz-arr [data-id="' + a.id + '"] [data-acao="puxa"]');
+        avisar(ui.ultimaPosicao, restaurar(c, '#mz-arr [data-id="' + a.id + '"] [data-acao="puxa"]'));
+      }
+    }
+  }
+  app.addEventListener("pointerup", soltar);
+  app.addEventListener("pointercancel", soltar);
+
+  // no celular, a folha fecha arrastando o puxador para baixo
+  (function () {
+    var folha = $("#mz-folha"), y0 = null, dy = 0;
+    folha.addEventListener("pointerdown", function (e) {
+      if (app.clientWidth > 700 || !e.target.closest(".mz-puxador,.mz-folha-cab") || e.target.closest("button")) return;
+      y0 = e.clientY; dy = 0; folha.setPointerCapture(e.pointerId); folha.style.transition = "none";
+    });
+    folha.addEventListener("pointermove", function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); folha.style.transform = "translateY(" + dy + "px)"; });
+    function fim() { if (y0 === null) return; y0 = null; folha.style.transition = ""; folha.style.transform = ""; if (dy > 90) fecharFolha(); }
+    folha.addEventListener("pointerup", fim); folha.addEventListener("pointercancel", fim);
+  })();
+  $(".mz-veu").addEventListener("wheel", function (e) { e.preventDefault(); }, {passive: false});
+  $(".mz-veu").addEventListener("touchmove", function (e) { e.preventDefault(); }, {passive: false});
+  $("#mz-miolo").addEventListener("scroll", fecharBalao, {passive: true});
+
+  desenhar();
+  atualizarVivo();
+  aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1);
+  agendar();
+})();
+</script>
+</body>
+</html>

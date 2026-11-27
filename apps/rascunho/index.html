@@ -1,0 +1,1403 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rascunho</title>
+<meta name="description" content="Uma calculadora que se escreve em linhas, em português: &quot;aluguel 2.400 dividido por 3&quot;, &quot;12x de 249&quot;, &quot;menos 15%&quot;, &quot;total&quot;; cada linha ganha o resultado na margem vermelha do caderno, as linhas usam o nome das anteriores e mudar um número refaz a folha inteira. Para quem faz conta de reforma, de mercado, de viagem ou de oferta parcelada e perde o fio no terceiro número da calculadora do celular.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rascunho">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf4e1">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b382d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<style>:root[data-tema=claro]{background:#faf4e1}:root[data-tema=escuro]{background:#1b382d}</style>
+
+<style id="app-estilo">
+/* ===== Rascunho =====
+   TESE VISUAL: papel amarelado pautado de azul a cada 44 px, texto em grafite e nomes em azul de caneta; a margem vermelha
+   dupla mora à DIREITA e é ali, em monoespaçada tabular alinhada pela vírgula, que os resultados vivem; título em serifada
+   itálica de capa de caderno, nada de caixas onde a pauta basta; no escuro a folha vira lousa (verde e giz).
+   TESE DE INTERAÇÃO: escrever é o gesto principal e nada o interrompe; cada tecla refaz a folha em menos de um quadro e só o
+   resultado que mudou pisca o marca-texto (480 ms); toque responde em 120 ms, gavetas entram em 320 ms e saem em 220 ms;
+   tocar no resultado copia, segurar mostra "como entendi"; nada pula de lugar, nada se apaga sem desfazer. */
+:root{
+  --rs-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,"Segoe UI",Roboto,sans-serif;
+  --rs-serif:ui-serif,"New York","Iowan Old Style",Georgia,"Times New Roman",serif;
+  --rs-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --rs-mesa:#ece5d0;--rs-papel:#faf4e1;--rs-papel2:#f3ebd3;--rs-papel3:#efe5c8;
+  --rs-tinta:#26262a;--rs-suave:#5a564c;--rs-lapis:#5f5a50;
+  --rs-pauta:rgba(64,110,170,.26);--rs-fio:rgba(38,38,42,.1);--rs-fio2:rgba(38,38,42,.2);
+  --rs-margem:#d6574c;--rs-acento:#b3332a;--rs-acento-bg:#f6dfd3;--rs-sobre-acento:#ffffff;
+  --rs-caneta:#1d4aa8;--rs-caneta-bg:rgba(29,74,168,.09);
+  --rs-marca:rgba(255,206,64,.62);
+  --rs-vidro:rgba(250,244,225,.95);--rs-veu:rgba(30,26,18,.38);
+  --rs-sombra:0 1px 1px rgba(60,48,20,.05),0 10px 26px -14px rgba(60,48,20,.3);
+  --rs-sombra2:0 2px 6px rgba(60,48,20,.1),0 28px 60px -22px rgba(60,48,20,.45);
+  --rs-mola:cubic-bezier(.2,.8,.2,1);--rs-sai:cubic-bezier(.4,0,1,1);
+  --rs-t1:120ms;--rs-t2:220ms;--rs-t3:320ms;--rs-t4:480ms;
+  --rs-linha:44px;
+  color-scheme:light;
+}
+:root[data-tema=escuro]{
+  --rs-mesa:#11241d;--rs-papel:#1b382d;--rs-papel2:#173126;--rs-papel3:#21443a;
+  --rs-tinta:#eef1e7;--rs-suave:#bccabd;--rs-lapis:#c1cfc2;
+  --rs-pauta:rgba(226,240,228,.1);--rs-fio:rgba(238,241,231,.1);--rs-fio2:rgba(238,241,231,.2);
+  --rs-margem:#ee9087;--rs-acento:#f29a90;--rs-acento-bg:rgba(242,154,144,.16);--rs-sobre-acento:#2a0d0a;
+  --rs-caneta:#a9d0ff;--rs-caneta-bg:rgba(169,208,255,.12);
+  --rs-marca:rgba(255,236,140,.24);
+  --rs-vidro:rgba(27,56,45,.95);--rs-veu:rgba(4,12,9,.62);
+  --rs-sombra:0 1px 1px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.65);
+  --rs-sombra2:0 2px 6px rgba(0,0,0,.4),0 28px 64px -20px rgba(0,0,0,.85);
+  color-scheme:dark;
+}
+html,body{margin:0}
+body{background:var(--rs-mesa)}
+
+/* ===== base: a casca tem a altura da tela; quem rola é o miolo ===== */
+#app{container:app / inline-size;position:relative;height:100vh;height:calc(100dvh - var(--stand-barra,0px));overflow:hidden;
+  background:var(--rs-papel);color:var(--rs-tinta);font:400 17px/1.35 var(--rs-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#app *,#app *::before,#app *::after{box-sizing:border-box}
+#app h1,#app h2,#app h3,#app p,#app ul,#app ol{margin:0;padding:0}
+#app ul,#app ol{list-style:none}
+#app button,#app input,#app textarea{font:inherit;color:inherit;letter-spacing:inherit}
+#app button{cursor:pointer;border:0;background:none;padding:0;margin:0;text-align:inherit;-webkit-tap-highlight-color:transparent}
+#app svg{display:block;flex:none}
+#app :focus-visible{outline:2.5px solid var(--rs-caneta);outline-offset:2px;border-radius:8px}
+#app .rs-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .rs-ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .rs-casca{position:relative;height:100%;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr)}
+
+/* ===== coluna das folhas (tablet e tela ampla) ===== */
+#app .rs-lateral{display:none;flex-direction:column;gap:16px;min-height:0;padding:18px 12px 14px;background:var(--rs-papel2);border-right:1px solid var(--rs-fio);overflow-y:auto}
+#app .rs-marca{display:flex;align-items:center;gap:10px;padding:2px 10px 4px;font:italic 600 24px/1 var(--rs-serif);letter-spacing:-.02em}
+#app .rs-glifo{position:relative;display:block;width:30px;height:34px;border-radius:4px;background:var(--rs-papel);box-shadow:0 0 0 1px var(--rs-fio2),0 3px 8px -4px rgba(0,0,0,.3);overflow:hidden;flex:none}
+#app .rs-glifo i{position:absolute;left:4px;right:9px;height:1.5px;background:var(--rs-pauta)}
+#app .rs-glifo i:nth-child(1){top:10px}#app .rs-glifo i:nth-child(2){top:17px}#app .rs-glifo i:nth-child(3){top:24px}
+#app .rs-glifo b{position:absolute;top:0;bottom:0;right:7px;width:1.5px;background:var(--rs-margem)}
+#app .rs-rot{padding:0 10px 2px;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--rs-suave)}
+#app .rs-lista-folhas{display:grid;gap:2px}
+#app .rs-item-folha{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;width:100%;min-height:54px;padding:8px 12px;border-radius:12px;transition:background-color var(--rs-t1)}
+#app .rs-item-folha strong{grid-column:1 / -1;font-size:15.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .rs-item-folha small{grid-column:1;font-size:13px;line-height:1.3;color:var(--rs-suave);overflow-wrap:anywhere}
+#app .rs-item-folha em{grid-column:2;grid-row:2;align-self:end;font:500 13.5px/1 var(--rs-mono);font-style:normal;font-variant-numeric:tabular-nums;color:var(--rs-tinta);white-space:nowrap}
+#app .rs-item-folha[aria-current=page]{background:var(--rs-papel);box-shadow:var(--rs-sombra),inset 3px 0 0 var(--rs-margem)}
+#app .rs-nova-folha{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600;color:var(--rs-acento)}
+#app .rs-nova-folha .rs-ic{width:20px;height:20px}
+#app .rs-plano-cartao{margin-top:auto;display:grid;gap:4px;width:100%;padding:14px;border-radius:14px;background:var(--rs-papel);box-shadow:var(--rs-sombra);font-size:13.5px;line-height:1.35;color:var(--rs-suave);text-align:left}
+#app .rs-plano-cartao b{font-size:15px;color:var(--rs-tinta)}
+#app .rs-plano-cartao span.rs-link{margin-top:4px;font-weight:650;color:var(--rs-acento)}
+
+/* ===== coluna principal ===== */
+#app .rs-principal{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--rs-papel)}
+#app .rs-barra{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:4px;height:52px;padding:0 8px 0 6px;border-bottom:1px solid transparent;transition:background-color var(--rs-t2),border-color var(--rs-t2)}
+#app .rs-barra h2{flex:1;min-width:0;font:italic 600 17px/1.2 var(--rs-serif);text-align:center;opacity:0;transform:translateY(6px);transition:opacity var(--rs-t2),transform var(--rs-t2) var(--rs-mola);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .rs-principal[data-rolado] .rs-barra{background:var(--rs-vidro);border-bottom-color:var(--rs-fio);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5)}
+#app .rs-principal[data-rolado] .rs-barra h2{opacity:1;transform:none}
+#app .rs-voltar{display:flex;align-items:center;gap:2px;min-height:44px;min-width:44px;padding:0 10px 0 4px;border-radius:12px;font-size:17px;color:var(--rs-acento);font-weight:500}
+#app .rs-voltar .rs-ic{width:24px;height:24px;stroke-width:2.2}
+#app .rs-principal[data-rolado] .rs-voltar-txt{display:none}
+#app .rs-redondo{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--rs-tinta);transition:background-color var(--rs-t1),transform var(--rs-t1),color var(--rs-t1)}
+#app .rs-redondo:active{transform:scale(.92)}
+#app .rs-redondo[aria-pressed=true]{background:var(--rs-caneta-bg);color:var(--rs-caneta)}
+#app .rs-pro{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--rs-margem);color:var(--rs-acento);font-size:14px;font-weight:700;white-space:nowrap;position:relative}
+#app .rs-pro::after{content:"";position:absolute;inset:-6px -2px}
+#app .rs-barra .rs-so-largo{display:none}
+#app .rs-miolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:52px 0 calc(120px + var(--rs-teclado,0px));scroll-padding-bottom:calc(110px + var(--rs-teclado,0px))}
+#app .rs-papel{position:relative;background:var(--rs-papel)}
+#app .rs-vista{animation:rs-entra var(--rs-t3) var(--rs-mola)}
+@keyframes rs-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* cabeçalho da folha */
+#app .rs-cab{display:flex;align-items:flex-end;gap:12px;padding:6px 18px 12px}
+#app .rs-cab-texto{flex:1;min-width:0}
+#app .rs-cab h1{font:italic 600 32px/1.1 var(--rs-serif);letter-spacing:-.02em;overflow-wrap:anywhere}
+#app .rs-cab p{margin-top:5px;font-size:13px;color:var(--rs-suave)}
+#app .rs-cab p b{font-weight:600;color:var(--rs-tinta)}
+#app .rs-perfura{display:none}
+
+/* ===== a folha pautada e a margem vermelha (a assinatura) ===== */
+#app .rs-folha{--rs-col:132px;position:relative;padding:0 0 var(--rs-linha);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--rs-linha) - 1px),var(--rs-pauta) calc(var(--rs-linha) - 1px),var(--rs-pauta) var(--rs-linha));
+  border-top:1px solid var(--rs-pauta)}
+#app .rs-folha::before{content:"";position:absolute;top:-1px;bottom:0;right:var(--rs-col);width:6px;border-left:2px solid var(--rs-margem);border-right:2px solid var(--rs-margem);pointer-events:none}
+#app .rs-linhas{position:relative}
+#app .rs-linha{position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--rs-col);scroll-margin-top:60px;scroll-margin-bottom:calc(120px + var(--rs-teclado,0px))}
+#app .rs-escrita{position:relative;grid-column:1;padding:0 12px 0 18px;min-width:0}
+#app .rs-espelho,#app .rs-campo{display:block;width:100%;margin:0;border:0;padding:0;font:400 17px/var(--rs-linha) var(--rs-sans);letter-spacing:-.005em;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;tab-size:2}
+#app .rs-espelho{min-height:var(--rs-linha);color:var(--rs-tinta);pointer-events:none}
+#app .rs-campo{position:absolute;top:0;left:18px;right:12px;bottom:0;width:auto;height:100%;resize:none;overflow:hidden;background:transparent;color:transparent;caret-color:var(--rs-acento);-webkit-text-fill-color:transparent;outline:0}
+#app .rs-campo::selection{background:var(--rs-caneta-bg);-webkit-text-fill-color:transparent}
+#app .rs-campo::placeholder{color:var(--rs-suave);-webkit-text-fill-color:var(--rs-suave)}
+#app .rs-campo:focus-visible{outline:0}
+#app .rs-linha:focus-within .rs-escrita::before{content:"";position:absolute;left:6px;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--rs-acento)}
+#app .rs-esp-n{font-weight:650;font-variant-numeric:tabular-nums}
+#app .rs-esp-u{color:var(--rs-lapis);font-weight:500}
+#app .rs-esp-nome{color:var(--rs-caneta);font-weight:550}
+#app .rs-esp-def{color:var(--rs-caneta);font-weight:650;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--rs-caneta) 45%,transparent)}
+#app .rs-esp-op{color:var(--rs-lapis)}
+#app .rs-esp-chave{font-weight:700;letter-spacing:.01em}
+#app .rs-linha[data-tipo=titulo] .rs-espelho{font:italic 600 20px/var(--rs-linha) var(--rs-serif)}
+#app .rs-linha[data-tipo=titulo] .rs-campo{font:italic 600 20px/var(--rs-linha) var(--rs-serif)}
+#app .rs-linha[data-tipo=nota] .rs-espelho{color:var(--rs-suave);font-style:italic}
+
+/* a célula da margem: resultado, dúvida, total */
+#app .rs-cel{grid-column:2;position:relative;display:flex;align-items:flex-start;justify-content:flex-end;padding:0 8px 0 10px;min-width:0}
+#app .rs-res{position:relative;display:inline-flex;align-items:center;justify-content:flex-end;width:100%;height:var(--rs-linha);padding:0 2px;border-radius:8px;font:500 14.5px/1 var(--rs-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--rs-tinta);white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform var(--rs-t1)}
+#app .rs-res:active{transform:scale(.97)}
+#app .rs-res-int{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:clip}
+#app .rs-res-dec{width:3ch;text-align:left}
+#app .rs-res-un{width:3.4ch;padding-left:.3ch;text-align:left;font-size:12.5px;color:var(--rs-lapis)}
+#app .rs-res[data-dinheiro] .rs-res-un{width:0;padding:0}
+#app .rs-res::before{content:"";position:absolute;inset:7px -4px;border-radius:6px;background:var(--rs-marca);opacity:0;pointer-events:none}
+#app .rs-res[data-mudou]::before{animation:rs-marca var(--rs-t4) ease-out}
+@keyframes rs-marca{0%{opacity:1}100%{opacity:0}}
+#app .rs-res-txt{position:relative}
+#app .rs-linha[data-tipo=total] .rs-cel::before{content:"";position:absolute;left:10px;right:8px;top:3px;height:1.5px;background:var(--rs-tinta);opacity:.8}
+#app .rs-linha[data-tipo=total] .rs-res{font-weight:700}
+#app .rs-linha[data-tipo=total] .rs-esp-chave{text-transform:uppercase;letter-spacing:.06em;font-size:15px}
+#app .rs-duvida{position:relative;display:grid;place-items:center;width:30px;height:30px;margin:7px 0 0;border-radius:50%;border:1.5px dashed var(--rs-margem);color:var(--rs-acento);font:700 15px/1 var(--rs-sans)}
+#app .rs-duvida::after{content:"";position:absolute;inset:-8px}
+#app .rs-linha[data-tipo=erro] .rs-esp-n{text-decoration:underline wavy var(--rs-margem);text-decoration-thickness:1px;text-underline-offset:4px}
+
+/* "como entendi" a lápis, sob a linha */
+#app .rs-pensa{display:none;align-items:center;min-height:var(--rs-linha);grid-column:1;padding:0 12px 0 18px;font:500 12.5px/22px var(--rs-mono);color:var(--rs-caneta);letter-spacing:-.01em;overflow-wrap:anywhere}
+#app .rs-pensa-in{display:block;padding:0}
+#app .rs-pensa i{font-style:normal;color:var(--rs-lapis)}
+#app[data-entendi] .rs-linha[data-pensa] .rs-pensa{display:flex}
+@container app (min-width:1100px){#app .rs-linha[data-escolhida] .rs-escrita::after{content:"";position:absolute;inset:4px 4px 4px 10px;border-radius:8px;background:var(--rs-caneta-bg);pointer-events:none;z-index:-1}}
+#app .rs-linha{z-index:0;touch-action:pan-y pinch-zoom}
+
+/* estado vazio da folha nova */
+#app .rs-vazio{display:grid;justify-items:start;gap:8px;padding:22px 18px 8px;max-width:520px}
+#app .rs-vazio svg{width:74px;height:60px;margin-bottom:4px}
+#app .rs-vazio strong{font:italic 600 22px/1.2 var(--rs-serif)}
+#app .rs-vazio p{font-size:15px;line-height:1.45;color:var(--rs-suave)}
+#app .rs-exemplos{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#app .rs-exemplo{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--rs-fio2);background:var(--rs-papel);font-size:15px;color:var(--rs-tinta);position:relative}
+#app .rs-exemplo::after{content:"";position:absolute;inset:-3px 0}
+#app .rs-exemplo:active{background:var(--rs-papel3)}
+
+/* ===== comparar: duas ofertas e a faixa da diferença ===== */
+#app .rs-lados{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0 12px}
+#app .rs-lado{position:relative;display:flex;flex-direction:column;border-radius:16px;background:var(--rs-papel);box-shadow:0 0 0 1px var(--rs-fio),var(--rs-sombra);overflow:hidden}
+#app .rs-lado-cab{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px 8px 18px}
+#app .rs-lado-letra{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--rs-tinta);font:700 14px/1 var(--rs-mono);flex:none}
+#app .rs-lado-cab h3{flex:1;min-width:0;font:italic 600 19px/1.2 var(--rs-serif)}
+#app .rs-selo{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 10px;border-radius:999px;background:var(--rs-acento-bg);color:var(--rs-acento);font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+#app .rs-selo .rs-ic{width:14px;height:14px;stroke-width:2.4}
+#app .rs-lado .rs-folha{--rs-col:132px;flex:1}
+#app .rs-selo[hidden]{display:none}
+:root[data-tema=escuro] #app .rs-selo{color:#ffbdb4}
+#app .rs-dif{position:relative;margin:2px 12px 16px;padding:16px 18px 18px;border-radius:18px;background:var(--rs-tinta);color:var(--rs-papel);box-shadow:var(--rs-sombra2);overflow:hidden}
+#app .rs-dif::after{content:"";position:absolute;top:0;bottom:0;right:22px;width:5px;border-left:1.5px solid var(--rs-margem);border-right:1.5px solid var(--rs-margem);opacity:.9}
+#app .rs-dif small{display:block;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.82}
+#app .rs-dif-frase{display:block;margin-top:6px;padding-right:30px;font:italic 600 21px/1.25 var(--rs-serif)}
+#app .rs-dif-valor{display:block;margin-top:4px;padding-right:30px;font:600 34px/1.1 var(--rs-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+#app .rs-dif-pe{display:block;margin-top:8px;padding-right:30px;font-size:14px;line-height:1.4;opacity:.86}
+#app .rs-dif[data-mudou] .rs-dif-valor{animation:rs-pulso var(--rs-t4) var(--rs-mola)}
+@keyframes rs-pulso{0%{transform:scale(1.04)}100%{transform:none}}
+
+/* ===== doca: a fita do total e a nova linha, na zona do polegar ===== */
+#app .rs-doca{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none;transform:translateY(calc(-1 * var(--rs-teclado,0px)))}
+#app .rs-doca::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:28px;background:linear-gradient(to top,var(--rs-papel),transparent);pointer-events:none}
+#app .rs-doca>*{pointer-events:auto}
+#app .rs-fita{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:60px;padding:8px 16px 8px 18px;border-radius:18px;background:var(--rs-vidro);border:1px solid var(--rs-fio);box-shadow:var(--rs-sombra2);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);text-align:left;transition:transform var(--rs-t1)}
+#app .rs-fita:active{transform:scale(.985)}
+#app .rs-fita small{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rs-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .rs-fita b{grid-column:2;grid-row:1 / span 2;font:650 23px/1 var(--rs-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+#app .rs-fita span{grid-column:1;font-size:13px;color:var(--rs-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .rs-fita[data-mudou] b{animation:rs-pulso var(--rs-t4) var(--rs-mola)}
+#app[data-estado="2"] .rs-fita,#app[data-estado="2"] .rs-doca::before{display:none}
+#app .rs-mais{margin-left:auto;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--rs-acento);color:var(--rs-sobre-acento);box-shadow:0 14px 28px -12px var(--rs-acento),var(--rs-sombra2);transition:transform var(--rs-t1) var(--rs-mola);flex:none}
+#app .rs-mais .rs-ic{width:26px;height:26px;stroke-width:2.4}
+#app .rs-mais:active{transform:scale(.92)}
+
+/* ===== coluna da direita (tela ampla): total, como entendi, nomes, unidades ===== */
+#app .rs-detalhe{display:none;min-height:0;overflow-y:auto;padding:20px 20px 28px;background:var(--rs-papel2);border-left:1px solid var(--rs-fio)}
+#app .rs-bloco{margin-bottom:22px}
+#app .rs-bloco>h3{display:flex;align-items:center;gap:8px;margin-bottom:8px;white-space:nowrap;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--rs-suave)}
+#app .rs-bloco>h3 small{margin-left:auto;font:500 12.5px/1 var(--rs-mono);letter-spacing:0;text-transform:none}
+#app .rs-total-grande{display:grid;gap:4px;width:100%;padding:16px 18px;border-radius:16px;background:var(--rs-papel);box-shadow:var(--rs-sombra);text-align:left}
+#app .rs-total-grande b{font:650 32px/1.1 var(--rs-mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+#app .rs-total-grande span{font-size:13.5px;color:var(--rs-suave)}
+#app .rs-entendi-cartao{padding:14px 16px;border-radius:14px;background:var(--rs-papel);box-shadow:var(--rs-sombra)}
+#app .rs-entendi-cartao p{font-size:14px;color:var(--rs-suave);margin-bottom:8px;overflow-wrap:anywhere}
+#app .rs-entendi-cartao code{display:block;font:500 14px/1.55 var(--rs-mono);color:var(--rs-caneta);overflow-wrap:anywhere}
+#app .rs-entendi-cartao strong{display:block;margin-top:8px;font:650 20px/1.2 var(--rs-mono);font-variant-numeric:tabular-nums}
+#app .rs-nomes{border-radius:14px;background:var(--rs-papel);box-shadow:var(--rs-sombra);overflow:hidden}
+#app .rs-nomes li{display:flex;align-items:baseline;gap:10px;padding:10px 14px;font-size:15px}
+#app .rs-nomes li+li{border-top:1px solid var(--rs-fio)}
+#app .rs-nomes span{flex:1;min-width:0;color:var(--rs-caneta);font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .rs-nomes b{font:500 14px/1 var(--rs-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .rs-nomes .rs-nada{color:var(--rs-suave);font-style:italic}
+#app .rs-unidades{display:flex;flex-wrap:wrap;gap:6px}
+#app .rs-unidade{display:inline-flex;align-items:baseline;gap:6px;min-height:32px;padding:6px 11px;border-radius:10px;background:var(--rs-papel);box-shadow:0 0 0 1px var(--rs-fio);font-size:13.5px;color:var(--rs-suave)}
+#app .rs-unidade b{font:600 13.5px/1 var(--rs-mono);color:var(--rs-tinta)}
+#app .rs-gramatica{font-size:13.5px;line-height:1.5;color:var(--rs-suave)}
+#app .rs-gramatica code{font:500 13px/1 var(--rs-mono);color:var(--rs-tinta)}
+
+/* ===== véu, gavetas, balão e aviso ===== */
+#app .rs-veu{position:absolute;inset:0;z-index:20;background:var(--rs-veu);opacity:0;pointer-events:none;transition:opacity var(--rs-t2)}
+#app[data-gaveta] .rs-veu{opacity:1;pointer-events:auto}
+#app .rs-gaveta{position:absolute;left:0;right:0;bottom:0;z-index:21;display:flex;flex-direction:column;max-height:92%;background:var(--rs-papel);border-radius:26px 26px 0 0;box-shadow:var(--rs-sombra2);transform:translateY(105%);visibility:hidden;transition:transform var(--rs-t2) var(--rs-sai),visibility 0s var(--rs-t2)}
+#app[data-gaveta=planos] .rs-gaveta[data-gaveta=planos],#app[data-gaveta=folhas] .rs-gaveta[data-gaveta=folhas]{transform:none;visibility:visible;transition:transform var(--rs-t3) var(--rs-mola),visibility 0s}
+#app .rs-gaveta-rolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px 12px}
+#app .rs-gaveta-pe{flex:none;padding:10px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--rs-fio);background:var(--rs-papel)}
+#app .rs-puxador{width:38px;height:5px;margin:0 auto 12px;border-radius:99px;background:var(--rs-fio2)}
+#app .rs-gaveta-topo{display:flex;align-items:center;gap:10px;margin-bottom:10px;touch-action:none}
+#app .rs-gaveta-topo h2{flex:1;font:italic 600 24px/1.15 var(--rs-serif);letter-spacing:-.01em}
+#app .rs-fechar{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--rs-fio);color:var(--rs-suave)}
+#app .rs-fechar::after{content:"";position:absolute;inset:-5px}
+#app .rs-fechar .rs-ic{width:16px;height:16px;stroke-width:2.6}
+#app .rs-gaveta .rs-lista-folhas .rs-item-folha{min-height:60px;padding:10px 12px}
+#app .rs-gaveta .rs-lista-folhas .rs-item-folha[aria-current=page]{background:var(--rs-papel2);box-shadow:inset 3px 0 0 var(--rs-margem)}
+#app .rs-contagem{margin:12px 2px 0;font-size:13.5px;color:var(--rs-suave)}
+#app .rs-planos-lede{font-size:15.5px;line-height:1.45;color:var(--rs-suave);margin-bottom:14px}
+#app .rs-planos-teste{margin:-6px 0 12px;padding:7px 12px;border-radius:10px;background:var(--rs-caneta-bg);color:var(--rs-tinta);font-size:14px;line-height:1.35}
+#app .rs-planos-teste b{font-weight:650}
+#app .rs-opcoes-plano{display:grid;gap:10px;margin-bottom:16px}
+#app .rs-opcao{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px;width:100%;min-height:68px;padding:12px 16px;border-radius:16px;box-shadow:0 0 0 1.5px var(--rs-fio2);background:var(--rs-papel);transition:box-shadow var(--rs-t1),background-color var(--rs-t1)}
+#app .rs-opcao i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid var(--rs-fio2);grid-row:1 / span 2}
+#app .rs-opcao i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--rs-acento);transform:scale(0);transition:transform var(--rs-t1) var(--rs-mola)}
+#app .rs-opcao strong{font-size:16px;font-weight:650}
+#app .rs-opcao small{grid-column:2;font-size:13.5px;color:var(--rs-suave)}
+#app .rs-opcao b{grid-column:3;grid-row:1 / span 2;font:650 18px/1 var(--rs-mono);white-space:nowrap}
+#app .rs-opcao[aria-checked=true]{box-shadow:0 0 0 2px var(--rs-margem);background:var(--rs-acento-bg)}
+#app .rs-opcao[aria-checked=true] i{border-color:var(--rs-acento)}
+#app .rs-opcao[aria-checked=true] i::after{transform:none}
+#app .rs-vantagens{display:grid;gap:12px;margin:4px 0 14px}
+#app .rs-vantagens li{display:flex;gap:12px;font-size:15.5px;line-height:1.35}
+#app .rs-vantagens li .rs-ic{color:var(--rs-acento);margin-top:1px;width:20px;height:20px}
+#app .rs-vantagens li small{display:block;font-size:13.5px;color:var(--rs-suave)}
+#app .rs-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:14px;font-size:16px;font-weight:650;white-space:nowrap;transition:transform var(--rs-t1),background-color var(--rs-t1)}
+#app .rs-btn:active{transform:scale(.97)}
+#app .rs-btn-pri{background:var(--rs-acento);color:var(--rs-sobre-acento)}
+#app .rs-btn-sec{color:var(--rs-acento)}
+#app .rs-btn-largo{width:100%;min-height:52px;border-radius:16px;font-size:17px}
+#app .rs-pe-linha{display:flex;justify-content:center;margin-top:4px}
+#app .rs-miudo{margin-top:6px;font-size:12.5px;line-height:1.4;color:var(--rs-suave);text-align:center}
+#app .rs-balao{position:absolute;z-index:25;max-width:min(300px,calc(100% - 24px));padding:12px 14px;border-radius:14px;background:var(--rs-tinta);color:var(--rs-papel);box-shadow:var(--rs-sombra2);font-size:14px;line-height:1.4;opacity:0;transform:translateY(6px) scale(.98);transform-origin:var(--rs-ox,80%) 100%;pointer-events:none;visibility:hidden;transition:opacity var(--rs-t2),transform var(--rs-t2) var(--rs-sai),visibility 0s var(--rs-t2)}
+#app .rs-balao[data-visivel]{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity var(--rs-t2),transform var(--rs-t3) var(--rs-mola),visibility 0s}
+#app .rs-balao small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;opacity:.8;margin-bottom:4px}
+#app .rs-balao code{display:block;font:500 14px/1.5 var(--rs-mono);overflow-wrap:anywhere}
+#app .rs-balao p{margin-top:4px}
+#app .rs-aviso{position:absolute;left:50%;bottom:98px;z-index:30;display:flex;align-items:center;gap:12px;max-width:calc(100% - 28px);min-height:48px;padding:0 6px 0 18px;border-radius:999px;background:var(--rs-tinta);color:var(--rs-papel);font-size:15px;font-weight:550;box-shadow:var(--rs-sombra2);white-space:nowrap;opacity:0;transform:translate(-50%,14px);pointer-events:none;transition:opacity var(--rs-t2),transform var(--rs-t2) var(--rs-sai)}
+#app .rs-aviso[data-visivel]{opacity:1;transform:translate(-50%,0);pointer-events:auto;transition:opacity var(--rs-t2),transform var(--rs-t3) var(--rs-mola)}
+#app .rs-aviso-texto{overflow:hidden;text-overflow:ellipsis;padding:0 4px 0 0}
+#app .rs-aviso button{min-height:38px;padding:0 14px;border-radius:999px;background:color-mix(in srgb,var(--rs-papel) 18%,transparent);font-weight:700}
+#app .rs-aviso button[hidden]{display:none}
+
+@media (hover:hover) and (pointer:fine){
+  #app .rs-item-folha:hover,#app .rs-redondo:hover,#app .rs-voltar:hover,#app .rs-nova-folha:hover{background:var(--rs-fio)}
+  #app .rs-item-folha[aria-current=page]:hover{background:var(--rs-papel)}
+  #app .rs-res:hover{background:var(--rs-caneta-bg)}
+  #app .rs-btn-pri:hover,#app .rs-mais:hover{filter:brightness(1.08)}
+  #app .rs-exemplo:hover,#app .rs-opcao:hover{background:var(--rs-papel3)}
+  #app .rs-pro:hover{background:var(--rs-acento-bg)}
+}
+
+/* ===== tablet: as folhas à esquerda, a folha no centro ===== */
+@container app (min-width:720px){
+  #app .rs-casca{grid-template-columns:252px minmax(0,1fr)}
+  #app .rs-lateral{display:flex}
+  #app .rs-principal{background:var(--rs-mesa)}
+  #app .rs-barra{position:relative;height:60px;padding:0 20px;gap:8px;background:none!important;border-bottom-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  #app .rs-barra h2{opacity:1;transform:none;text-align:left;font:600 13px/1.2 var(--rs-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--rs-suave);font-style:normal}
+  #app .rs-barra .rs-voltar{display:none}
+  #app .rs-barra .rs-so-largo{display:inline-flex}
+  #app .rs-barra .rs-so-amplo{display:none}
+  #app .rs-barra .rs-barra-titulo+.rs-so-largo{margin-left:auto}
+  #app .rs-miolo{padding:0 24px 120px}
+  #app .rs-papel{max-width:780px;margin:4px auto 0;border-radius:6px 6px 10px 10px;box-shadow:var(--rs-sombra2),0 0 0 1px var(--rs-fio);padding-top:26px}
+  #app .rs-perfura{display:block;position:absolute;top:9px;left:18px;right:18px;height:8px;background-image:radial-gradient(circle at 4px 4px,var(--rs-mesa) 3px,transparent 3.6px);background-size:16px 8px;background-repeat:repeat-x;opacity:.9}
+  #app .rs-cab{padding:6px 24px 14px}
+  #app .rs-cab h1{font-size:36px}
+  #app .rs-escrita{padding-left:24px}
+  #app .rs-campo{left:24px}
+  #app .rs-folha{--rs-col:176px}
+  #app .rs-cel{padding:0 10px 0 12px}
+  #app .rs-linha[data-tipo=total] .rs-cel::before{left:12px;right:10px}
+  #app .rs-res{font-size:16px}
+  #app .rs-pensa{padding-left:24px}
+  #app .rs-lados{padding:0 16px 18px}
+  #app .rs-dif{margin:2px 16px 18px}
+  #app .rs-gaveta{left:50%;right:auto;bottom:auto;top:10%;width:min(560px,calc(100% - 48px));max-height:80%;border-radius:24px;transform:translate(-50%,-10px) scale(.98);opacity:0;transition:transform var(--rs-t2) var(--rs-sai),opacity var(--rs-t2),visibility 0s var(--rs-t2)}
+  #app[data-gaveta=planos] .rs-gaveta[data-gaveta=planos],#app[data-gaveta=folhas] .rs-gaveta[data-gaveta=folhas]{transform:translate(-50%,0);opacity:1;transition:transform var(--rs-t3) var(--rs-mola),opacity var(--rs-t2),visibility 0s}
+  #app .rs-puxador{display:none}
+  #app .rs-gaveta-rolo{padding-top:20px}
+  #app .rs-gaveta-pe{border-radius:0 0 24px 24px}
+  #app .rs-doca{left:50%;right:auto;width:min(560px,calc(100% - 48px));transform:translate(-50%,calc(-1 * var(--rs-teclado,0px)))}
+  #app .rs-doca::before{display:none}
+  #app .rs-aviso{bottom:100px}
+}
+/* ===== tela ampla: três colunas, como num Mac ===== */
+@container app (min-width:1100px){
+  #app .rs-casca{grid-template-columns:256px minmax(0,1fr) 300px}
+  #app .rs-lados{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .rs-lado .rs-folha{--rs-col:124px}
+  #app .rs-lado .rs-res{font-size:13.5px}
+  #app .rs-lado .rs-res-un:empty{width:0;padding:0}
+  #app .rs-lado .rs-escrita{padding-left:16px}
+  #app .rs-lado .rs-campo{left:16px}
+  #app .rs-lado .rs-pensa{padding-left:16px}
+  #app .rs-detalhe{display:block}
+  #app .rs-doca{display:none}
+  #app .rs-barra .rs-so-amplo{display:inline-flex}
+  #app .rs-miolo{padding-bottom:48px}
+  #app .rs-folha{--rs-col:196px}
+  #app .rs-aviso{bottom:28px}
+}
+@container app (max-width:359px){
+  #app .rs-folha{--rs-col:124px}
+  #app .rs-lado .rs-folha{--rs-col:120px}
+  #app .rs-cab h1{font-size:28px}
+  #app .rs-fita b{font-size:20px}
+  #app .rs-dif-valor{font-size:28px}
+  #app .rs-pro{padding:0 9px}
+}
+@media (prefers-reduced-motion:reduce){
+  #app *,#app *::before,#app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
+<style>html,body{margin:0}</style>
+<script>document.documentElement.dataset.tema = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";</script>
+<script>matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) { document.documentElement.dataset.tema = e.matches ? "escuro" : "claro"; });</script>
+</head>
+<body>
+<main id="app" data-estado="1">
+  <svg class="rs-so-leitor" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="rs-i-voltar" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+      <symbol id="rs-i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="rs-i-fechar" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+      <symbol id="rs-i-lapis" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.2L15.8 5a2.1 2.1 0 0 1 3 0l.2.2a2.1 2.1 0 0 1 0 3L8.7 18.5z"/><path d="M13.6 7.2l3.2 3.2M4.5 19.5h4"/></symbol>
+      <symbol id="rs-i-entendi" viewBox="0 0 24 24"><path d="M4 6.5h9M4 11h6M4 15.5h5"/><circle cx="16" cy="14" r="3.6"/><path d="m18.6 16.6 2.4 2.4"/></symbol>
+      <symbol id="rs-i-folha" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8 8.5h5M8 12h5M8 15.5h3M15.5 3.5v17"/></symbol>
+      <symbol id="rs-i-exportar" viewBox="0 0 24 24"><path d="M12 14.5V4M8 7.5 12 3.5l4 4"/><path d="M6 11H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 20h14a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 19 11h-1"/></symbol>
+      <symbol id="rs-i-ok" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="rs-i-regua" viewBox="0 0 24 24"><path d="M3.5 15.5 15.5 3.5l5 5-12 12z"/><path d="m7 12 2 2M10 9l2 2M13 6l2 2"/></symbol>
+      <symbol id="rs-i-nome" viewBox="0 0 24 24"><path d="M5 7h14M5 12h8M5 17h11"/><path d="M17 12.5h3"/></symbol>
+      <symbol id="rs-i-balanca" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7 2.5 13a2.6 2.6 0 0 0 5 0zM19 7l-2.5 6a2.6 2.6 0 0 0 5 0z"/></symbol>
+    </defs>
+  </svg>
+  <div class="rs-casca">
+    <aside class="rs-lateral" aria-label="Suas folhas">
+      <div class="rs-marca"><span class="rs-glifo" aria-hidden="true"><i></i><i></i><i></i><b></b></span>Rascunho</div>
+      <p class="rs-rot">Folhas</p>
+      <ul class="rs-lista-folhas" data-lista="lateral"></ul>
+      <button type="button" class="rs-nova-folha" data-acao="nova-folha"><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-mais"/></svg>Nova folha</button>
+      <button type="button" class="rs-plano-cartao" data-acao="planos"><b>Teste grátis: faltam 5 dias</b>Depois, três folhas grátis para sempre; o resto fica só de leitura.<span class="rs-link">Conhecer o Completo</span></button>
+    </aside>
+
+    <section class="rs-principal" aria-label="A folha">
+      <header class="rs-barra">
+        <button type="button" class="rs-voltar" data-acao="abrir-folhas" aria-label="Suas folhas"><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-voltar"/></svg><span class="rs-voltar-txt">Folhas</span></button>
+        <h2 class="rs-barra-titulo">Reforma do banheiro</h2>
+        <button type="button" class="rs-btn rs-btn-sec rs-so-largo rs-so-amplo" data-acao="nova-linha"><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-mais"/></svg>Nova linha</button>
+        <button type="button" class="rs-btn rs-btn-sec rs-so-largo" data-acao="exportar"><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-exportar"/></svg>Exportar</button>
+        <button type="button" class="rs-redondo" data-acao="entendi" aria-pressed="false" aria-label="Como entendi: mostrar a conta sob cada linha"><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-entendi"/></svg></button>
+        <button type="button" class="rs-pro" data-acao="planos">Completo</button>
+      </header>
+      <div class="rs-miolo">
+        <article class="rs-papel">
+          <div class="rs-perfura" aria-hidden="true"></div>
+          <div class="rs-cab"><div class="rs-cab-texto"><h1 class="rs-titulo" contenteditable="plaintext-only" spellcheck="false" enterkeyhint="done">Reforma do banheiro</h1><p class="rs-meta"></p></div></div>
+          <div class="rs-corpo"></div>
+        </article>
+      </div>
+      <div class="rs-doca">
+        <button type="button" class="rs-fita" data-acao="copiar-total"><small class="rs-fita-rot">Total da folha</small><b class="rs-fita-valor">R$ 0,00</b><span class="rs-fita-pe">toque para copiar</span></button>
+        <button type="button" class="rs-mais" data-acao="nova-linha" aria-label="Nova linha"><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-mais"/></svg></button>
+      </div>
+    </section>
+
+    <aside class="rs-detalhe" aria-label="Ao lado da folha">
+      <section class="rs-bloco">
+        <h3 class="rs-total-rot">Total da folha</h3>
+        <button type="button" class="rs-total-grande" data-acao="copiar-total"><b class="rs-total-valor">R$ 0,00</b><span class="rs-total-pe">toque para copiar</span></button>
+      </section>
+      <section class="rs-bloco">
+        <h3><svg class="rs-ic" aria-hidden="true" style="width:16px;height:16px"><use href="#rs-i-entendi"/></svg>Como entendi<small class="rs-entendi-qual"></small></h3>
+        <div class="rs-entendi-cartao"></div>
+      </section>
+      <section class="rs-bloco">
+        <h3><svg class="rs-ic" aria-hidden="true" style="width:16px;height:16px"><use href="#rs-i-nome"/></svg>Nomes em uso<small class="rs-nomes-n"></small></h3>
+        <ul class="rs-nomes"></ul>
+      </section>
+      <section class="rs-bloco">
+        <h3><svg class="rs-ic" aria-hidden="true" style="width:16px;height:16px"><use href="#rs-i-regua"/></svg>Unidades nesta folha</h3>
+        <div class="rs-unidades"></div>
+      </section>
+      <section class="rs-bloco">
+        <h3>O que o Rascunho entende</h3>
+        <p class="rs-gramatica">Números como <code>1.234,56</code>; <code>mais</code>, <code>menos</code>, <code>vezes</code>, <code>dividido por</code>; <code>15% de</code>, <code>menos 15%</code>, <code>com 5% de desconto</code>; <code>12x de</code>; <code>nome = …</code> ou <code>nome: …</code>; <code>total</code> soma até a linha em branco; <code>arredonda pra cima</code>; <code>por cabeça</code>; unidades e <code>em</code> para converter. Palavra que ele não conhece, ele pula.</p>
+      </section>
+    </aside>
+
+    <div class="rs-veu" data-acao="fechar-gaveta"></div>
+
+    <section class="rs-gaveta" data-gaveta="folhas" role="dialog" aria-modal="true" aria-labelledby="rs-folhas-titulo">
+      <div class="rs-gaveta-rolo">
+        <div class="rs-puxador" aria-hidden="true"></div>
+        <div class="rs-gaveta-topo"><h2 id="rs-folhas-titulo">Suas folhas</h2><button type="button" class="rs-fechar" data-acao="fechar-gaveta" aria-label="Fechar"><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-fechar"/></svg></button></div>
+        <ul class="rs-lista-folhas" data-lista="gaveta"></ul>
+        <p class="rs-contagem"></p>
+      </div>
+      <div class="rs-gaveta-pe">
+        <button type="button" class="rs-btn rs-btn-pri rs-btn-largo" data-acao="nova-folha"><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-mais"/></svg>Nova folha</button>
+        <div class="rs-pe-linha"><button type="button" class="rs-btn rs-btn-sec" data-acao="exportar"><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-exportar"/></svg>Exportar a folha aberta</button></div>
+      </div>
+    </section>
+
+    <section class="rs-gaveta" data-gaveta="planos" role="dialog" aria-modal="true" aria-labelledby="rs-planos-titulo">
+      <div class="rs-gaveta-rolo">
+        <div class="rs-puxador" aria-hidden="true"></div>
+        <div class="rs-gaveta-topo"><h2 id="rs-planos-titulo">Rascunho Completo</h2><button type="button" class="rs-fechar" data-acao="fechar-gaveta" aria-label="Fechar"><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-fechar"/></svg></button></div>
+        <p class="rs-planos-lede">A conta que dá para conferir depois e mostrar para o outro. Três folhas ficam grátis para sempre.</p>
+        <p class="rs-planos-teste"></p>
+        <div class="rs-opcoes-plano" role="radiogroup" aria-label="Escolha o plano">
+          <button type="button" class="rs-opcao" role="radio" aria-checked="true" data-acao="plano" data-plano="unica"><i aria-hidden="true"></i><strong>Compra única</strong><small>Pague uma vez</small><b>R$ 24,90</b></button>
+          <button type="button" class="rs-opcao" role="radio" aria-checked="false" data-acao="plano" data-plano="mensal"><i aria-hidden="true"></i><strong>Mensal</strong><small>Sem fidelidade</small><b>R$ 3,90/mês</b></button>
+        </div>
+        <ul class="rs-vantagens">
+          <li><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-folha"/></svg><span>Folhas sem limite<small>Reforma, mercado, viagem: cada conta na sua folha.</small></span></li>
+          <li><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-regua"/></svg><span>Unidades e conversões<small>km, l, m², kg, h, polegadas e o "em" para converter.</small></span></li>
+          <li><svg class="rs-ic" aria-hidden="true"><use href="#rs-i-exportar"/></svg><span>Nomes entre folhas e exportar<small>Use o "aluguel" de uma folha na outra; mande a folha pronta.</small></span></li>
+        </ul>
+      </div>
+      <div class="rs-gaveta-pe">
+        <button type="button" class="rs-btn rs-btn-pri rs-btn-largo rs-comprar" data-acao="comprar">Testar 7 dias grátis</button>
+        <div class="rs-pe-linha"><button type="button" class="rs-btn rs-btn-sec" data-acao="restaurar">Restaurar compra</button></div>
+        <p class="rs-miudo">Maquete: os valores são hipótese e nada é cobrado aqui.</p>
+      </div>
+    </section>
+
+    <div class="rs-balao" id="rs-balao" role="tooltip"></div>
+    <div class="rs-aviso" role="status" aria-live="polite"><span class="rs-aviso-texto"></span><button type="button" data-acao="desfazer" hidden>Desfazer</button></div>
+  </div>
+</main>
+<script id="app-script">
+// Rascunho: o app sozinho. As folhas vivem na memória; o interpretador é uma gramática pequena e declarada, e nada sai da página.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var calmo = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // ── ajudantes de DOM: o que a pessoa escreve entra sempre como texto ──
+  function h(tag, attrs, filhos) {
+    var n = document.createElement(tag), k;
+    for (k in attrs || {}) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    [].concat(filhos || []).forEach(function (f) { if (f != null && f !== false) n.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+    return n;
+  }
+  function ic(nome, classe) {
+    var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), u = document.createElementNS(ns, "use");
+    s.setAttribute("class", "rs-ic" + (classe ? " " + classe : "")); s.setAttribute("aria-hidden", "true");
+    u.setAttribute("href", "#rs-i-" + nome); s.appendChild(u);
+    return s;
+  }
+  function $(sel, raiz) { return (raiz || app).querySelector(sel); }
+  function todos(sel, raiz) { return Array.prototype.slice.call((raiz || app).querySelectorAll(sel)); }
+  function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+
+  // ── números no formato brasileiro ──
+  function milhar(s) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function partesNum(x, dinheiro, casas) {
+    var neg = x < 0, a = Math.abs(x), s = a.toFixed(dinheiro ? 2 : casas || 2).split("."), dec = "," + s[1];
+    if (!dinheiro) { dec = dec.replace(/0+$/, ""); if (dec === ",") dec = ""; }
+    return {int: (neg ? "−" : "") + milhar(s[0]), dec: dec};
+  }
+  function lerNumero(s) { return parseFloat(s.replace(/\./g, "").replace(",", ".")); }
+
+  // ── grandezas e unidades: valor guardado na unidade base de cada grandeza ──
+  var UN = {
+    "mm": {d: "L", f: 0.001, nome: "milímetro"}, "cm": {d: "L", f: 0.01, nome: "centímetro"}, "m": {d: "L", f: 1, nome: "metro"},
+    "km": {d: "L", f: 1000, nome: "quilômetro"}, "pol": {d: "L", f: 0.0254, nome: "polegada"},
+    "m²": {d: "A", f: 1, nome: "metro quadrado"},
+    "ml": {d: "V", f: 0.001, nome: "mililitro"}, "l": {d: "V", f: 1, nome: "litro"},
+    "g": {d: "M", f: 0.001, nome: "grama"}, "kg": {d: "M", f: 1, nome: "quilo"},
+    "min": {d: "T", f: 1, nome: "minuto"}, "h": {d: "T", f: 60, nome: "hora"},
+    "km/l": {d: "E", f: 1, nome: "consumo"},
+    "R$": {d: "$", f: 1, nome: "dinheiro"}
+  };
+  var APELIDO = {"m2": "m²", "litro": "l", "litros": "l", "quilo": "kg", "quilos": "kg", "grama": "g", "gramas": "g", "polegada": "pol",
+    "polegadas": "pol", "metro": "m", "metros": "m", "minuto": "min", "minutos": "min", "hora": "h", "horas": "h", "reais": "R$", "real": "R$"};
+  var GRANDEZA = {"L": "comprimento", "A": "área", "V": "volume", "M": "massa", "T": "tempo", "E": "consumo", "$": "dinheiro", "": "número"};
+  var RE_UN = /^\s*(km\/l|m²|m2|km|cm|mm|ml|kg|min|pol|polegadas?|litros?|horas?|minutos?|metros?|quilos?|gramas?|reais|real|m|g|l|h)(?![a-zà-öø-ÿç0-9²\/])/;
+  function chaveUn(s) { return APELIDO[s] || s; }
+  function V(x, un) { un = un || ""; return {v: un ? x * UN[un].f : x, d: un ? UN[un].d : "", u: un}; }
+  function naUnidade(a) { return a.u ? a.v / UN[a.u].f : a.v; }
+
+  // como o valor aparece: inteiro, centavos e unidade em colunas, para alinhar pela vírgula
+  function mostrar(a) {
+    if (a.d === "T") {
+      var t = Math.round(a.v), hh = Math.floor(Math.abs(t) / 60), mm = Math.abs(t) % 60;
+      if (hh === 0) return {int: String(mm), dec: "", un: "min"};
+      return {int: (t < 0 ? "−" : "") + hh + "h" + (mm < 10 ? "0" : "") + mm, dec: "", un: ""};
+    }
+    if (a.d === "$") { var p = partesNum(a.v, true); return {int: "R$ " + p.int, dec: p.dec, un: ""}; }
+    var q = partesNum(naUnidade(a), false);
+    return {int: q.int, dec: q.dec, un: a.u === "R$" ? "" : a.u};
+  }
+  function texto(a) { var m = mostrar(a); return m.int + m.dec + (m.un ? " " + m.un : ""); }
+  // o passo do meio de uma conversão ou arredondamento leva três casas, para a conta se conferir de cabeça (0,375 kg → 375 g)
+  function textoFino(a) {
+    if (a.d === "T" || a.d === "$") return texto(a);
+    var q = partesNum(naUnidade(a), false, 3); return q.int + q.dec + (a.u && a.u !== "R$" ? " " + a.u : "");
+  }
+
+  // a álgebra das grandezas: o que não faz sentido vira dúvida, nunca um número inventado
+  function Erro(msg) { this.msg = msg; }
+  function rotuloUn(a) { return a.u ? a.u : "número"; }
+  function somar(a, b, sinal) {
+    if (a.d === b.d) return {v: a.v + sinal * b.v, d: a.d, u: a.u || b.u};
+    if (b.d === "") return {v: a.v + sinal * b.v * (a.u ? UN[a.u].f : 1), d: a.d, u: a.u};
+    if (a.d === "") return {v: a.v * (b.u ? UN[b.u].f : 1) + sinal * b.v, d: b.d, u: b.u};
+    throw new Erro("Não dá para " + (sinal > 0 ? "somar " : "tirar ") + rotuloUn(b) + (sinal > 0 ? " com " : " de ") + rotuloUn(a) + ": são grandezas diferentes.");
+  }
+  function multiplicar(a, b) {
+    if (a.d === "") return {v: a.v * b.v, d: b.d, u: b.u};
+    if (b.d === "") return {v: a.v * b.v, d: a.d, u: a.u};
+    if (b.d === "$") return {v: naUnidade(a) * b.v, d: "$", u: "R$"};
+    if (a.d === "$") return {v: a.v * naUnidade(b), d: "$", u: "R$"};
+    if (a.d === "L" && b.d === "L") return {v: a.v * b.v, d: "A", u: "m²"};
+    throw new Erro("Não sei multiplicar " + rotuloUn(a) + " por " + rotuloUn(b) + ".");
+  }
+  function dividir(a, b) {
+    if (b.v === 0) throw new Erro("Divisão por zero: confira o número depois do \"dividido por\".");
+    if (b.d === "") return {v: a.v / b.v, d: a.d, u: a.u};
+    if (a.d === b.d) return {v: a.v / b.v, d: "", u: ""};
+    if (a.d === "L" && b.d === "E") return {v: (a.v / 1000) / b.v, d: "V", u: "l"};
+    if (a.d === "$") return {v: a.v / naUnidade(b), d: "$", u: "R$"};
+    if (a.d === "A" && b.d === "L") return {v: a.v / b.v, d: "L", u: "m"};
+    throw new Erro("Não sei dividir " + rotuloUn(a) + " por " + rotuloUn(b) + ".");
+  }
+
+  // ── o tokenizador: lê a frase e marca números, unidades, nomes e palavras-chave ──
+  var LETRA = /[a-zà-öø-ÿç]/;
+  function ehLetra(c) { return !!c && LETRA.test(c); }
+  function tokenizar(expr, nomes) {
+    var t = expr.toLowerCase(), i = 0, toks = [], marcas = [], ultimo = "", para = false, m, chaves = Object.keys(nomes).sort(function (a, b) { return b.length - a.length; });
+    function marca(a, b, cls) { marcas.push([a, b, cls]); }
+    function resto() { return t.slice(i); }
+    while (i < t.length) {
+      var c = t[i], r = resto();
+      if (/\s|,|;|\(|\)/.test(c)) { i++; continue; }
+      // nomes das linhas anteriores (o mais comprido primeiro); nome logo depois de número é só rótulo ("8 pessoas")
+      var achou = null;
+      if (!ehLetra(t[i - 1])) {
+        for (var k = 0; k < chaves.length; k++) {
+          var nm = chaves[k];
+          if (t.substr(i, nm.length) === nm && !ehLetra(t[i + nm.length]) && !/\d/.test(t[i + nm.length] || "")) { achou = nm; break; }
+        }
+      }
+      if (achou && ultimo !== "num") { toks.push({k: "val", a: nomes[achou], nome: achou}); marca(i, i + achou.length, "nome"); i += achou.length; ultimo = "val"; continue; }
+      if (achou) { i += achou.length; continue; }
+      // 1h40
+      if ((m = r.match(/^(\d+)h(\d{1,2})?(?![a-zà-öø-ÿç0-9])/))) {
+        toks.push({k: "val", a: {v: (+m[1]) * 60 + (+(m[2] || 0)), d: "T", u: m[2] ? "min" : "h"}}); marca(i, i + m[0].length, "n"); i += m[0].length; ultimo = "num"; continue;
+      }
+      // número, com R$ antes, % depois, "12x de" ou unidade depois
+      var cifrao = r.match(/^r\$\s*/);
+      var rn = cifrao ? r.slice(cifrao[0].length) : r;
+      if ((m = rn.match(/^(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?)/))) {
+        var ini = i, x = lerNumero(m[1]), un = cifrao ? "R$" : "";
+        if (cifrao) marca(i, i + cifrao[0].length, "u");
+        i += (cifrao ? cifrao[0].length : 0) + m[1].length;
+        marca(i - m[1].length, i, "n");
+        var dep = t.slice(i), mm;
+        if (!un && (mm = dep.match(/^\s*%/))) {
+          marca(i, i + mm[0].length, "u"); i += mm[0].length;
+          var dd = t.slice(i).match(/^\s*de\s+desconto\b/), de = !dd && t.slice(i).match(/^\s*de\b/);
+          if (dd) { marca(i, i + dd[0].length, "op"); i += dd[0].length; toks.push({k: "op", o: "-"}); toks.push({k: "pct", p: x}); ultimo = "val"; }
+          else if (de) { marca(i, i + de[0].length, "op"); i += de[0].length; toks.push({k: "val", a: V(x / 100), rot: m[1] + "%"}); toks.push({k: "op", o: "*"}); ultimo = "op"; }
+          else { toks.push({k: "pct", p: x}); ultimo = "val"; }
+          continue;
+        }
+        if (!un && (mm = dep.match(/^\s*x(\s+de\b)?(?![a-zà-öø-ÿç])/))) {
+          marca(i, i + mm[0].length, "op"); i += mm[0].length;
+          toks.push({k: "val", a: V(x)}); toks.push({k: "op", o: "*"}); ultimo = "op"; continue;
+        }
+        if (!un && (mm = dep.match(RE_UN))) { un = chaveUn(mm[1]); marca(i + mm[0].length - mm[1].length, i + mm[0].length, "u"); i += mm[0].length; }
+        toks.push({k: "val", a: V(x, un), ini: ini}); ultimo = "num"; continue;
+      }
+      // operadores e palavras-chave
+      var op = null, tam = 0, cls = "op";
+      if ((m = r.match(/^(dividid[oa] por|÷|\/)/))) { op = {k: "op", o: "/"}; tam = m[0].length; }
+      else if ((m = r.match(/^(mais|\+)(?![a-zà-öø-ÿç])/))) { op = {k: "op", o: "+"}; tam = m[0].length; }
+      else if ((m = r.match(/^(menos|-|−)(?![a-zà-öø-ÿç])/))) { op = {k: "op", o: "-"}; tam = m[0].length; }
+      else if ((m = r.match(/^(vezes|×|\*|x(?=\s))(?![a-zà-öø-ÿç])/))) { op = {k: "op", o: "*"}; tam = m[0].length; }
+      else if ((m = r.match(/^a(?=\s+\d[\d.,]*\s*km\/l)/))) { op = {k: "op", o: "/"}; tam = 1; }
+      else if ((m = r.match(/^para(?=\s+\d)/))) { op = {k: "op", o: "/"}; tam = m[0].length; para = true; }
+      else if ((m = r.match(/^por\s+(cabeça|pessoa)(?![a-zà-öø-ÿç])/))) { op = para ? {k: "nada"} : {k: "porcab"}; tam = m[0].length; }
+      else if ((m = r.match(/^por(?=\s+\d)/))) { op = {k: "op", o: "/"}; tam = m[0].length; }
+      else if ((m = r.match(/^arredond[ae](do)?\s+(pra|para)\s+cima/))) { op = {k: "teto"}; tam = m[0].length; cls = "chave"; }
+      else if ((m = r.match(/^arredond[ae](do)?(?![a-zà-öø-ÿç])/))) { op = {k: "arred"}; tam = m[0].length; cls = "chave"; }
+      else if ((m = r.match(/^em(\s+)/)) && (mm = t.slice(i + 2).match(RE_UN))) {
+        op = {k: "em", u: chaveUn(mm[1])}; marca(i, i + 2, "op"); marca(i + 2 + mm[0].length - mm[1].length, i + 2 + mm[0].length, "u"); i += 2 + mm[0].length; toks.push(op); ultimo = "op"; continue;
+      }
+      else if ((m = r.match(/^total(?![a-zà-öø-ÿç])/))) { op = {k: "total"}; tam = m[0].length; cls = "chave"; }
+      if (op) { if (op.k !== "nada") toks.push(op); marca(i, i + tam, cls); i += tam; ultimo = op.k === "total" ? "val" : "op"; continue; }
+      // palavra que o Rascunho não conhece: pula
+      m = r.match(/^[^\s\d,;()]+/); i += m ? m[0].length : 1;
+    }
+    return {toks: toks, marcas: marcas};
+  }
+
+  // ── o avaliador: precedência de vezes e dividido sobre mais e menos; porcentagem relativa ao que vem antes ──
+  function fmtPct(p) { var q = partesNum(p, false); return q.int + q.dec + "%"; }
+  function avaliarExpr(toks, ctx) {
+    var lista = [], fim = [], corpo = [], i;
+    toks.forEach(function (tk) {
+      if (tk.k === "total") {
+        if (!ctx.ultimoTotal) throw new Erro(ctx.totalFalhou != null ? "O total da linha " + (ctx.totalFalhou + 1) + " não fechou, então esta conta também não fecha." : "Ainda não há um total acima para usar nesta conta.");
+        lista.push({k: "val", a: ctx.ultimoTotal, nome: "total"});
+      } else if (tk.k === "porcab") {
+        if (!ctx.pessoas) throw new Erro("Diga antes quantas pessoas: escreva \"pessoas = 4\" numa linha acima.");
+        lista.push({k: "op", o: "/"}); lista.push({k: "val", a: ctx.pessoas.a, nome: ctx.pessoas.nome});
+      } else lista.push(tk);
+    });
+    lista.forEach(function (tk) { (tk.k === "teto" || tk.k === "arred" || tk.k === "em" ? fim : corpo).push(tk); });
+    if (!corpo.length) {
+      if (!ctx.anterior) throw new Erro("Falta o número: não há conta acima para arredondar ou converter.");
+      corpo.push({k: "val", a: ctx.anterior, nome: "linha de cima"});
+    }
+    if (corpo[0].k === "pct") corpo[0] = {k: "val", a: V(corpo[0].p / 100), rot: fmtPct(corpo[0].p)};
+    if (corpo[0].k === "op") {
+      if (!ctx.anterior) throw new Erro("A linha começa com um sinal, mas não há conta acima para continuar.");
+      corpo.unshift({k: "val", a: ctx.anterior, nome: "linha de cima"});
+    }
+    // dois valores seguidos: o nome vira rótulo ("aluguel 2.400"); dois números seguidos não fecham
+    for (i = 1; i < corpo.length; i++) {
+      if (corpo[i].k === "val" && corpo[i - 1].k === "val") {
+        if (corpo[i - 1].nome && corpo[i - 1].nome !== "linha de cima") { corpo.splice(i - 1, 1); i--; }
+        else if (corpo[i].nome) { corpo.splice(i, 1); i--; }
+        else throw new Erro("Faltou a conta entre " + texto(corpo[i - 1].a) + " e " + texto(corpo[i].a) + ": mais, menos, vezes ou dividido por?");
+      }
+    }
+    var pos = 0, traco = [];
+    function olhar(d) { return corpo[pos + (d || 0)]; }
+    function fator() {
+      var tk = corpo[pos];
+      if (!tk) throw new Erro("A conta termina num sinal: falta o número depois dele.");
+      if (tk.k === "val") { pos++; traco.push(tk.rot || (tk.nome ? tk.nome + " (" + texto(tk.a) + ")" : texto(tk.a))); return tk.a; }
+      if (tk.k === "pct") { pos++; traco.push(fmtPct(tk.p)); return V(tk.p / 100); }
+      throw new Erro("Dois sinais seguidos: falta um número entre eles.");
+    }
+    function termo() {
+      var a = fator();
+      while (olhar() && olhar().k === "op" && (olhar().o === "*" || olhar().o === "/")) {
+        var o = corpo[pos++].o; traco.push(o === "*" ? "×" : "÷");
+        var b = fator(); a = o === "*" ? multiplicar(a, b) : dividir(a, b);
+      }
+      return a;
+    }
+    var a = termo();
+    while (olhar() && olhar().k === "op") {
+      var o = corpo[pos++].o, s = o === "+" ? 1 : -1, nx = olhar(), dep = olhar(1);
+      traco.push(s > 0 ? "+" : "−");
+      if (nx && nx.k === "pct" && (!dep || (dep.k === "op" && (dep.o === "+" || dep.o === "-")))) {
+        pos++; traco.push(fmtPct(nx.p)); a = {v: a.v * (1 + s * nx.p / 100), d: a.d, u: a.u};
+      } else a = somar(a, termo(), s);
+    }
+    if (pos < corpo.length) throw new Erro("Não entendi o fim da linha: falta um sinal antes de " + (corpo[pos].a ? texto(corpo[pos].a) : "o último número") + ".");
+    var conta = traco.join(" ");
+    fim.forEach(function (tk) {
+      if (tk.k === "em") {
+        if (!a.d || UN[tk.u].d !== a.d) throw new Erro("Não dá para passar " + (a.u || "um número sem unidade") + " para " + tk.u + ": são grandezas diferentes.");
+        conta += (conta === texto(a) ? "" : " = " + textoFino(a)) + " → em " + tk.u; a = {v: a.v, d: a.d, u: tk.u};
+      } else {
+        var f = a.u ? UN[a.u].f : 1, x = naUnidade(a), y = tk.k === "teto" ? Math.ceil(x - 1e-9) : Math.round(x);
+        conta += (conta === texto(a) ? "" : " = " + textoFino(a)) + (tk.k === "teto" ? " → arredonda pra cima" : " → arredonda"); a = {v: y * f, d: a.d, u: a.u};
+      }
+    });
+    var final = texto(a);
+    return {a: a, traco: conta === final ? final : conta + " = " + final};
+  }
+
+  // ── a folha inteira, da primeira à última linha: nomes, blocos, total ──
+  var RE_NOME = /^\s*([a-zà-öø-ÿç][a-zà-öø-ÿç ]{0,30}?)\s*(=|:)\s*(.*)$/i;
+  // aberta: a linha vazia que a pessoa acabou de abrir ("+" ou Enter) e ainda está escrevendo; ela não fecha o bloco
+  function avaliarLinhas(linhas, aberta) {
+    var ctx = {nomes: {}, anterior: null, bloco: [], blocoErro: null, ultimoTotal: null, totalFalhou: null, pessoas: null, unidades: {}}, saida = [];
+    linhas.forEach(function (txt, i) {
+      var r = {i: i, tipo: "nota", marcas: [], valor: null, traco: "", erro: "", nome: ""};
+      if (!txt.trim() && i === aberta) { r.tipo = "vazia"; saida.push(r); return; }
+      if (!txt.trim()) { r.tipo = "vazia"; ctx.bloco = []; ctx.blocoErro = null; ctx.anterior = null; saida.push(r); return; }
+      if (/^\s*#/.test(txt)) { r.tipo = "titulo"; ctx.bloco = []; ctx.blocoErro = null; saida.push(r); return; }
+      var expr = txt, off = 0, m = txt.match(RE_NOME), defin = null;
+      if (m && m[3].trim()) { off = txt.length - m[3].length; expr = m[3]; var ini = txt.indexOf(m[1]); defin = [ini, ini + m[1].length, "def"]; r.nome = m[1].toLowerCase(); }
+      var tk = tokenizar(expr, ctx.nomes);
+      var temValor = tk.toks.some(function (t) { return t.k === "val" || t.k === "pct" || t.k === "total" || t.k === "teto" || t.k === "arred"; });
+      if (!temValor) { r.nome = ""; saida.push(r); return; }
+      if (defin) r.marcas.push(defin);
+      tk.marcas.forEach(function (mc) { r.marcas.push([mc[0] + off, mc[1] + off, mc[2]]); });
+      tk.toks.forEach(function (t) { if (t.k === "val" && t.a.u && !t.nome) ctx.unidades[t.a.u] = 1; if (t.k === "em") ctx.unidades[t.u] = 1; });
+      r.ehTotal = tk.toks.length === 1 && tk.toks[0].k === "total";
+      try {
+        if (r.ehTotal) {
+          if (ctx.blocoErro != null) { r.erroLinha = ctx.blocoErro; throw new Erro("A linha " + (ctx.blocoErro + 1) + " não fechou, então o total também não fecha: confira o “?” dela."); }
+          if (!ctx.bloco.length) throw new Erro("Nada para somar: o total soma as linhas de cima até a linha em branco.");
+          var d = ctx.bloco[0].d, soma = {v: 0, d: d, u: ctx.bloco[0].u}, partes = [], fora = 0;
+          ctx.bloco.forEach(function (b) { if (b.d === d) { soma.v += b.v; partes.push(texto(b)); } else fora++; });
+          r.valor = soma; r.tipo = "total";
+          r.traco = (partes.length > 1 ? partes.join(" + ") + " = " + texto(soma) : "total de uma linha só: " + texto(soma)) + (fora ? " (só " + GRANDEZA[d] + "; " + fora + (fora > 1 ? " linhas de outra grandeza ficaram fora)" : " linha de outra grandeza ficou fora)") : "");
+          ctx.ultimoTotal = soma; ctx.bloco = []; ctx.anterior = soma;
+        } else {
+          var ev = avaliarExpr(tk.toks, ctx);
+          r.valor = ev.a; r.traco = ev.traco; r.tipo = "valor";
+          ctx.anterior = ev.a; ctx.bloco.push(ev.a);
+        }
+        if (r.nome) {
+          ctx.nomes[r.nome] = r.valor;
+          if (/^(pessoas|cabeças|gente)$/.test(r.nome)) ctx.pessoas = {a: r.valor, nome: r.nome};
+          r.traco = r.nome + " = " + r.traco;
+        }
+      } catch (e) {
+        if (!(e instanceof Erro)) throw e;
+        r.tipo = "erro"; r.erro = e.msg; r.valor = null;
+        // a linha que não fechou contamina o bloco: o total dele vira "?" em vez de somar só o que sobrou
+        if (r.ehTotal) { ctx.bloco = []; ctx.blocoErro = null; ctx.ultimoTotal = null; ctx.totalFalhou = i; }
+        else if (ctx.blocoErro == null) ctx.blocoErro = i;
+      }
+      saida.push(r);
+    });
+    return {res: saida, ctx: ctx};
+  }
+
+  // ── dados fictícios: cinco folhas, preços digitados pela pessoa ──
+  var FOLHAS = [
+    {id: "reforma", nome: "Reforma do banheiro", sub: "piso, caixas e mão de obra", editada: "hoje, 9:42", entendi: false, linhas: [
+      "área = 6,2 m² × 1,1 de perda",
+      "caixa = 2,5 m²",
+      "caixas: área ÷ caixa, arredonda pra cima",
+      "",
+      "Piso: caixas × R$ 129,90",
+      "Pedreiro: R$ 1.800",
+      "Rejunte: R$ 186,40",
+      "total"]},
+    {id: "blackfriday", tipo: "comparar", nome: "Black Friday", sub: "geladeira de duas portas", editada: "hoje, 8:15", entendi: false, lados: [
+      {nome: "Parcelado", linhas: ["12x de R$ 249", "sem juros, frete grátis", "total"]},
+      {nome: "À vista", linhas: ["R$ 2.699 à vista com 5% de desconto", "pagamento na hora, retirada na loja", "total"]}]},
+    {id: "viagem", nome: "Viagem a Pirenópolis", sub: "ida de carro, quatro amigos", editada: "ontem", entendi: true, linhas: [
+      "litros = 260 km a 12 km/l",
+      "gasolina = litros vezes R$ 6,29",
+      "pessoas = 4",
+      "cada um: gasolina por cabeça",
+      "",
+      "estrada = 1h40 mais 55 min",
+      "TV da pousada: 65 pol em cm",
+      "3 kg de carne para 8 pessoas em g por pessoa"]},
+    {id: "churrasco", nome: "Churrasco dos amigos", sub: "sábado na casa do Renato", editada: "20 de nov.", entendi: false, linhas: [
+      "carne = 4,5 kg vezes R$ 54,90",
+      "carvão e gelo: R$ 68",
+      "bebida = 6 vezes R$ 22,50",
+      "total",
+      "pessoas = 9",
+      "cada um: total por cabeça"]},
+    {id: "aluguel", nome: "Aluguel dividido por três", sub: "apartamento da Rua das Acácias", editada: "5 de nov.", entendi: false, linhas: [
+      "aluguel = R$ 2.400",
+      "condomínio: R$ 610",
+      "internet: R$ 119,90",
+      "total",
+      "cada um: total dividido por 3"]}
+  ];
+  var DIAS_TESTE = 5, seqFolha = 0;
+  var ui = {folha: "reforma", escolhida: null, trocou: true, desfazer: null, relogioAviso: 0, ultimaGaveta: null, plano: "unica", segurou: false, balaoAlvo: null};
+  var RES = new WeakMap();
+  function porId(id) { for (var i = 0; i < FOLHAS.length; i++) if (FOLHAS[i].id === id) return FOLHAS[i]; return null; }
+  function folhaAtual() { return porId(ui.folha) || FOLHAS[0]; }
+  function linhasDe(f, lado) { return f.tipo === "comparar" ? f.lados[lado < 0 ? 0 : lado].linhas : f.linhas; }
+  function maiuscula(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  // f.aberta: a linha que a pessoa abriu com "+" ou Enter; enquanto vazia, não fecha o bloco. Linha em branco de
+  // propósito (Enter numa linha vazia) fecha, como diz a gramática.
+  function abertaEm(f, lado) { var a = f.aberta; return a && a.l === lado ? a.i : -1; }
+  function copiaAberta(f) { return f.aberta ? {l: f.aberta.l, i: f.aberta.i} : null; }
+  // tirar ou pôr uma linha em i desloca a marca da linha aberta que vem depois
+  function deslocarAberta(f, lado, i, passo) {
+    var a = f.aberta; if (!a || a.l !== lado) return;
+    if (passo < 0 && a.i === i) f.aberta = null; else if (a.i >= i) a.i += passo;
+  }
+  function calcular(f) {
+    if (f.tipo === "comparar") {
+      var ls = f.lados.map(function (l, li) { return avaliarLinhas(l.linhas, abertaEm(f, li)); });
+      var vals = ls.map(function (x) { return ultimoValor(x.res); }), dif = null;
+      var erros = ls.map(function (x) { for (var i = x.res.length - 1; i >= 0; i--) { if (x.res[i].valor) return -1; if (x.res[i].tipo === "erro") return x.res[i].erroLinha != null ? x.res[i].erroLinha : i; } return -1; });
+      if (vals[0] && vals[1] && vals[0].d === vals[1].d) dif = {v: vals[0].v - vals[1].v, d: vals[0].d, u: vals[0].u || vals[1].u};
+      return {lados: ls, vals: vals, dif: dif, erros: erros};
+    }
+    return {um: avaliarLinhas(f.linhas, abertaEm(f, -1))};
+  }
+  // o valor de uma oferta é o da sua última conta; se a última conta não fechou, a oferta não tem valor
+  function ultimoValor(res) { for (var i = res.length - 1; i >= 0; i--) { if (res[i].valor) return res[i].valor; if (res[i].tipo === "erro") return null; } return null; }
+  // o número que a folha "diz": o mesmo na fita, no painel da direita e na lista de folhas
+  function manchete(f, calc) {
+    if (f.tipo === "comparar") {
+      if (!calc.dif) {
+        var ruim = calc.erros[0] >= 0 ? 0 : calc.erros[1] >= 0 ? 1 : -1;
+        if (ruim >= 0) return {rot: "Diferença", valor: null, pe: "a oferta " + "AB"[ruim] + " não fechou", erroLado: ruim, erroLinha: calc.erros[ruim]};
+        return {rot: "Diferença", valor: null, pe: "escreva as duas ofertas"};
+      }
+      if (Math.abs(calc.dif.v) < 0.005) return {rot: "Diferença", valor: {v: 0, d: calc.dif.d, u: calc.dif.u}, pe: "as duas dão no mesmo"};
+      var barato = calc.dif.v > 0 ? 1 : 0;
+      return {rot: "Diferença", valor: {v: Math.abs(calc.dif.v), d: calc.dif.d, u: calc.dif.u}, pe: f.lados[barato].nome + " sai mais em conta", barato: barato};
+    }
+    var res = calc.um.res, achado = null, i;
+    // a última linha de conta é um total que não fechou: a manchete diz "—", nunca o número de uma linha qualquer de cima
+    for (i = res.length - 1; i >= 0; i--) {
+      if (res[i].valor) break;
+      if (res[i].tipo === "erro" && res[i].ehTotal) return {rot: "Total", valor: null, pe: "a linha " + ((res[i].erroLinha != null ? res[i].erroLinha : i) + 1) + " não fechou", linha: i};
+    }
+    for (i = res.length - 1; i >= 0 && !achado; i--) if (res[i].valor && res[i].valor.d === "$") achado = res[i];
+    for (i = res.length - 1; i >= 0 && !achado; i--) if (res[i].valor) achado = res[i];
+    if (!achado) return {rot: "Total da folha", valor: null, pe: "escreva a primeira conta"};
+    return {rot: achado.tipo === "total" ? "Total" : (achado.nome ? maiuscula(achado.nome) : "Última conta"), valor: achado.valor, pe: "linha " + (achado.i + 1) + " · copiar", linha: achado.i};
+  }
+
+  // ── desenho da folha ──
+  function linhaDom(lado, i, t) {
+    var ta = h("textarea", {class: "rs-campo", rows: "1", spellcheck: "false", autocomplete: "off", autocapitalize: "sentences", enterkeyhint: "next",
+      "aria-label": "Linha " + (i + 1) + (lado >= 0 ? " da oferta " + "AB"[lado] : ""), "data-lado": lado, "data-i": i});
+    ta.value = t;
+    return h("li", {class: "rs-linha", "data-lado": lado, "data-i": i}, [
+      h("div", {class: "rs-escrita"}, [h("div", {class: "rs-espelho", "aria-hidden": "true"}), ta]),
+      h("div", {class: "rs-cel"}),
+      h("div", {class: "rs-pensa"}, [h("span", {class: "rs-pensa-in"})])
+    ]);
+  }
+  function folhaDom(linhas, lado) {
+    var ol = h("ol", {class: "rs-linhas"});
+    linhas.forEach(function (t, i) { ol.appendChild(linhaDom(lado, i, t)); });
+    return h("div", {class: "rs-folha"}, [ol]);
+  }
+  function estadoVazio() {
+    var ex = ["Aluguel 2.400 dividido por 3", "12x de 249", "65 pol em cm", "1h40 mais 55 min"];
+    var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", "0 0 74 60"); s.setAttribute("aria-hidden", "true");
+    [["rect", {x: 6, y: 4, width: 60, height: 52, rx: 4, style: "fill:var(--rs-papel);stroke:var(--rs-fio2);stroke-width:1.5"}],
+     ["path", {d: "M12 20h34M12 32h28M12 44h20", style: "stroke:var(--rs-pauta);stroke-width:2;stroke-linecap:round"}],
+     ["path", {d: "M50 4v52M53 4v52", style: "stroke:var(--rs-margem);stroke-width:1.5"}],
+     ["path", {d: "M57 44h5", style: "stroke:var(--rs-tinta);stroke-width:2.2;stroke-linecap:round"}]].forEach(function (p) {
+      var n = document.createElementNS(ns, p[0]); for (var k in p[1]) n.setAttribute(k, p[1][k]); s.appendChild(n);
+    });
+    return h("div", {class: "rs-vazio"}, [s, h("strong", {text: "Escreva a conta como você fala"}),
+      h("p", {text: "Uma conta por linha. O resultado aparece na margem vermelha, e as linhas de baixo podem usar o nome das de cima. Toque no título para dar nome à folha."}),
+      h("div", {class: "rs-exemplos"}, ex.map(function (t) { return h("button", {type: "button", class: "rs-exemplo", "data-acao": "exemplo", text: t}); }))]);
+  }
+  function desenhar() {
+    var f = folhaAtual(), corpo = $(".rs-corpo");
+    limpar(corpo);
+    app.toggleAttribute("data-entendi", !!f.entendi);
+    $('.rs-barra [data-acao="entendi"]').setAttribute("aria-pressed", f.entendi ? "true" : "false");
+    $(".rs-titulo").textContent = f.nome; $(".rs-barra-titulo").textContent = f.nome;
+    if (f.tipo !== "comparar" && f.linhas.every(function (l) { return !l.trim(); })) corpo.appendChild(estadoVazio());
+    if (f.tipo === "comparar") {
+      var lados = h("div", {class: "rs-lados"});
+      f.lados.forEach(function (l, li) {
+        lados.appendChild(h("section", {class: "rs-lado", "aria-label": "Oferta " + "AB"[li] + ": " + l.nome}, [
+          h("header", {class: "rs-lado-cab"}, [h("span", {class: "rs-lado-letra", "aria-hidden": "true", text: "AB"[li]}), h("h3", {text: l.nome}),
+            h("span", {class: "rs-selo", "data-selo": li, hidden: true}, [ic("ok"), "mais em conta"])]),
+          folhaDom(l.linhas, li)]));
+      });
+      corpo.appendChild(h("section", {class: "rs-dif", "aria-live": "polite"}, [h("small", {text: "Diferença"}), h("span", {class: "rs-dif-frase"}), h("b", {class: "rs-dif-valor"}), h("span", {class: "rs-dif-pe"})]));
+      corpo.appendChild(lados);
+    } else corpo.appendChild(folhaDom(f.linhas, -1));
+    if (ui.trocou && !calmo) { corpo.classList.remove("rs-vista"); void corpo.offsetWidth; corpo.classList.add("rs-vista"); }
+    ui.trocou = false;
+    atualizar(true);
+  }
+
+  function atualizar(primeira) {
+    var f = folhaAtual(), calc = calcular(f);
+    if (f.tipo === "comparar") { calc.lados.forEach(function (ev, li) { pintarLinhas(li, ev.res, primeira); }); pintarDif(f, calc, primeira); }
+    else pintarLinhas(-1, calc.um.res, primeira);
+    var man = manchete(f, calc);
+    pintarManchete(man, primeira);
+    pintarMeta(f, calc);
+    pintarDetalhe(f, calc, man);
+    pintarListas();
+    if (f.entendi) requestAnimationFrame(ajustarPensas);
+  }
+  function pintarLinhas(lado, res, primeira) {
+    todos('.rs-linha[data-lado="' + lado + '"]').forEach(function (li) {
+      var i = +li.getAttribute("data-i"), r = res[i];
+      if (r) pintarLinha(li, li.querySelector(".rs-campo").value, r, primeira);
+    });
+  }
+  function pintarLinha(li, txt, r, primeira) {
+    RES.set(li, r);
+    li.setAttribute("data-tipo", r.tipo);
+    var esp = li.querySelector(".rs-espelho"), pos = 0;
+    limpar(esp);
+    r.marcas.slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (mc) {
+      if (mc[0] < pos) return;
+      if (mc[0] > pos) esp.appendChild(document.createTextNode(txt.slice(pos, mc[0])));
+      esp.appendChild(h("span", {class: "rs-esp-" + mc[2], text: txt.slice(mc[0], mc[1])}));
+      pos = mc[1];
+    });
+    esp.appendChild(document.createTextNode(txt.slice(pos) + "\u200b"));
+    var cel = li.querySelector(".rs-cel"), chave = r.valor ? texto(r.valor) : (r.tipo === "erro" ? "?" : ""), antes = li.getAttribute("data-valor");
+    if (primeira || antes !== chave) {
+      limpar(cel);
+      if (r.valor) {
+        var mo = mostrar(r.valor);
+        var b = h("button", {type: "button", class: "rs-res", "data-acao": "copiar", "data-dinheiro": r.valor.d === "$", "aria-label": "Resultado da linha " + (r.i + 1) + ": " + chave + ". Toque para copiar; segure para ver como entendi."},
+          [h("span", {class: "rs-res-int", text: mo.int}), h("span", {class: "rs-res-dec", text: mo.dec}), h("span", {class: "rs-res-un", text: mo.un})]);
+        cel.appendChild(b);
+        caber(b);
+        if (!primeira && antes && !calmo) { b.setAttribute("data-mudou", ""); setTimeout(function () { b.removeAttribute("data-mudou"); }, 520); }
+      } else if (r.tipo === "erro") {
+        cel.appendChild(h("button", {type: "button", class: "rs-duvida", "data-acao": "duvida", "aria-label": "A linha " + (r.i + 1) + " não fechou: ver a dica", text: "?"}));
+      }
+      li.setAttribute("data-valor", chave);
+    }
+    var pin = li.querySelector(".rs-pensa-in");
+    pin.textContent = r.erro ? "não fechou: " + r.erro : (r.nome && r.traco.indexOf(r.nome + " = ") === 0 ? r.traco.slice(r.nome.length + 3) : r.traco);
+    var conta = r.nome ? r.traco.slice(r.nome.length + 3) : r.traco;
+    li.toggleAttribute("data-pensa", !!(r.erro || (r.traco && r.tipo !== "total" ? /[×÷+−→]/.test(conta) : r.tipo === "total" && / \+ /.test(r.traco))));
+  }
+  // número na margem nunca perde dígito: se a parte inteira não cabe, a célula inteira desce de corpo (até 10 px)
+  function caber(b) {
+    var int = b.querySelector(".rs-res-int"); if (!int) return;
+    b.style.fontSize = "";
+    if (int.scrollWidth <= int.clientWidth) return;
+    var tam = parseFloat(getComputedStyle(b).fontSize);
+    while (int.scrollWidth > int.clientWidth && tam > 10) { tam -= 0.5; b.style.fontSize = tam + "px"; }
+  }
+  function ajustarPensas() {
+    todos(".rs-linha[data-pensa] .rs-pensa").forEach(function (p) {
+      p.style.minHeight = "";
+      var alt = p.offsetHeight;
+      if (alt) p.style.minHeight = Math.ceil(alt / 44 - 0.01) * 44 + "px";
+    });
+  }
+  function pintarDif(f, calc, primeira) {
+    var d = $(".rs-dif"); if (!d) return;
+    var man = manchete(f, calc), frase = $(".rs-dif-frase", d), valor = $(".rs-dif-valor", d), pe = $(".rs-dif-pe", d), antes = valor.textContent;
+    todos(".rs-selo").forEach(function (s) { s.hidden = true; });
+    if (!man.valor && man.erroLado != null) { frase.textContent = "A oferta " + "AB"[man.erroLado] + " tem uma linha que não fechou"; valor.textContent = "?"; pe.textContent = "Confira o “?” na linha " + (man.erroLinha + 1) + " da oferta " + "AB"[man.erroLado] + ": sem ela, não há diferença para mostrar."; return; }
+    if (!man.valor) { frase.textContent = "Escreva as duas ofertas"; valor.textContent = "—"; pe.textContent = "Cada lado precisa terminar num valor da mesma grandeza (R$ com R$)."; return; }
+    if (man.barato == null) { frase.textContent = "Dá no mesmo:"; valor.textContent = texto(man.valor); pe.textContent = "As duas ofertas somam igual."; }
+    else {
+      var caro = 1 - man.barato, vb = calc.vals[man.barato], vc = calc.vals[caro];
+      frase.textContent = f.lados[man.barato].nome + ":";
+      valor.textContent = texto(man.valor);
+      pe.textContent = "a menos que " + f.lados[caro].nome.toLowerCase() + " (" + texto(vb) + " contra " + texto(vc) + "), ou " + fmtPct(Math.abs(man.valor.v / vc.v) * 100) + " a menos. Só a conta do que foi escrito.";
+      var selo = $('.rs-selo[data-selo="' + man.barato + '"]'); if (selo) selo.hidden = false;
+    }
+    if (!primeira && antes !== valor.textContent && !calmo) { d.removeAttribute("data-mudou"); void d.offsetWidth; d.setAttribute("data-mudou", ""); }
+  }
+  function pintarManchete(man, primeira) {
+    var v = man.valor ? texto(man.valor) : "—";
+    var fita = $(".rs-fita"), antes = $(".rs-fita-valor").textContent;
+    $(".rs-fita-rot").textContent = man.rot; $(".rs-fita-valor").textContent = v; $(".rs-fita-pe").textContent = man.pe;
+    fita.setAttribute("aria-label", man.rot + ": " + v + ". Toque para copiar.");
+    $(".rs-total-rot").textContent = man.rot; $(".rs-total-valor").textContent = v; $(".rs-total-pe").textContent = man.pe;
+    if (!primeira && antes !== v && !calmo) { fita.removeAttribute("data-mudou"); void fita.offsetWidth; fita.setAttribute("data-mudou", ""); }
+  }
+  function pintarMeta(f, calc) {
+    var meta = limpar($(".rs-meta"));
+    if (f.tipo === "comparar") { meta.appendChild(h("b", {text: "2 ofertas"})); meta.appendChild(document.createTextNode(" · " + f.sub + " · editada " + f.editada)); return; }
+    var n = f.linhas.filter(function (l) { return l.trim(); }).length, nomes = Object.keys(calc.um.ctx.nomes).length;
+    meta.appendChild(h("b", {text: n + (n === 1 ? " linha" : " linhas")}));
+    meta.appendChild(document.createTextNode(" · " + nomes + (nomes === 1 ? " nome" : " nomes") + " · editada " + f.editada));
+  }
+  var EQUIV = {"km": "1.000 m", "m": "100 cm", "cm": "10 mm", "mm": "0,1 cm", "pol": "2,54 cm", "m²": "área", "l": "1.000 ml", "ml": "0,001 l",
+    "kg": "1.000 g", "g": "0,001 kg", "h": "60 min", "min": "tempo", "km/l": "consumo", "R$": "dinheiro"};
+  function escolhidaPadrao(f, calc) {
+    if (ui.escolhida && ui.escolhida.f === f.id) return ui.escolhida;
+    var lado = f.tipo === "comparar" ? 0 : -1, res = f.tipo === "comparar" ? calc.lados[0].res : calc.um.res, i;
+    for (i = 0; i < res.length; i++) if (res[i].tipo === "erro") return {f: f.id, l: lado, i: i};
+    for (i = 0; i < res.length; i++) if (res[i].nome && res[i].traco.indexOf("(") > 0) return {f: f.id, l: lado, i: i};
+    for (i = res.length - 1; i >= 0; i--) if (res[i].valor) return {f: f.id, l: lado, i: i};
+    return {f: f.id, l: lado, i: 0};
+  }
+  function pintarDetalhe(f, calc) {
+    var esc = escolhidaPadrao(f, calc), res = f.tipo === "comparar" ? calc.lados[Math.max(0, esc.l)].res : calc.um.res, r = res[esc.i];
+    todos(".rs-linha[data-escolhida]").forEach(function (n) { n.removeAttribute("data-escolhida"); });
+    var li = $('.rs-linha[data-lado="' + esc.l + '"][data-i="' + esc.i + '"]'); if (li) li.setAttribute("data-escolhida", "");
+    var cart = limpar($(".rs-entendi-cartao"));
+    $(".rs-entendi-qual").textContent = r ? "linha " + (esc.i + 1) + (esc.l >= 0 ? " · " + "AB"[esc.l] : "") : "";
+    if (!r || r.tipo === "vazia") cart.appendChild(h("p", {text: "Toque numa linha para ver como o Rascunho a leu."}));
+    else if (r.tipo === "nota" || r.tipo === "titulo") { cart.appendChild(h("p", {text: "Esta linha é anotação: não tem número nem nome, então fica sem resultado."})); }
+    else {
+      cart.appendChild(h("p", {text: "“" + linhasDe(f, esc.l)[esc.i] + "”"}));
+      cart.appendChild(h("code", {text: r.erro ? "não fechou: " + r.erro : r.traco}));
+      if (r.valor) cart.appendChild(h("strong", {text: texto(r.valor)}));
+    }
+    // nomes em uso
+    var ul = limpar($(".rs-nomes")), pares = [];
+    if (f.tipo === "comparar") calc.lados.forEach(function (ev, li2) { Object.keys(ev.ctx.nomes).forEach(function (k) { pares.push(["AB"[li2] + " · " + k, ev.ctx.nomes[k]]); }); });
+    else Object.keys(calc.um.ctx.nomes).forEach(function (k) { pares.push([k, calc.um.ctx.nomes[k]]); });
+    $(".rs-nomes-n").textContent = pares.length ? String(pares.length) : "";
+    if (!pares.length) ul.appendChild(h("li", {class: "rs-nada", text: "Nenhum nome ainda. Escreva “piso = 6,2 m²” e use “piso” nas linhas de baixo."}));
+    pares.forEach(function (p) { ul.appendChild(h("li", null, [h("span", {text: p[0]}), h("b", {text: texto(p[1])})])); });
+    // unidades
+    var un = limpar($(".rs-unidades")), usadas = {};
+    (f.tipo === "comparar" ? calc.lados.map(function (e) { return e.ctx; }) : [calc.um.ctx]).forEach(function (c) { Object.keys(c.unidades).forEach(function (k) { usadas[k] = 1; }); });
+    var chaves = Object.keys(usadas);
+    if (!chaves.length) un.appendChild(h("span", {class: "rs-unidade", text: "Só números, sem unidade"}));
+    chaves.forEach(function (k) { un.appendChild(h("span", {class: "rs-unidade"}, [h("b", {text: k}), EQUIV[k] || UN[k].nome])); });
+  }
+  function pintarListas() {
+    var ativo = document.activeElement, focoLista = ativo && ativo.closest && ativo.closest(".rs-lista-folhas") ? [ativo.closest(".rs-lista-folhas").getAttribute("data-lista"), ativo.getAttribute("data-folha")] : null;
+    todos(".rs-lista-folhas").forEach(function (ul) {
+      limpar(ul);
+      FOLHAS.forEach(function (f) {
+        var man = manchete(f, calcular(f));
+        var sub = f.tipo === "comparar" ? "Comparar · duas ofertas" : maiuscula(f.sub || "folha em branco");
+        ul.appendChild(h("li", null, [h("button", {type: "button", class: "rs-item-folha", "data-acao": "ir-folha", "data-folha": f.id, "aria-current": f.id === ui.folha ? "page" : null},
+          [h("strong", {text: f.nome}), h("small", {text: sub}), h("em", {text: man.valor ? (f.tipo === "comparar" ? "dif. " : "") + texto(man.valor) : "—"})])]));
+      });
+    });
+    if (focoLista) { var nb = $('.rs-lista-folhas[data-lista="' + focoLista[0] + '"] [data-folha="' + focoLista[1] + '"]'); if (nb) nb.focus({preventScroll: true}); }
+    var cont = $(".rs-contagem");
+    if (cont) cont.textContent = FOLHAS.length + " folhas · teste grátis: faltam " + DIAS_TESTE + " dias. Depois, três continuam editáveis e as outras ficam só de leitura.";
+  }
+
+  // ── avisos com desfazer ──
+  function avisar(txt, desfazer) {
+    var a = $(".rs-aviso");
+    $(".rs-aviso-texto", a).textContent = txt;
+    $("button", a).hidden = !desfazer;
+    ui.desfazer = desfazer || null;
+    a.setAttribute("data-visivel", "");
+    clearTimeout(ui.relogioAviso);
+    ui.relogioAviso = setTimeout(function () { a.removeAttribute("data-visivel"); ui.desfazer = null; }, 5200);
+  }
+  function copiar(valor, rotulo) {
+    var ok = function () { avisar("Copiado: " + valor); }, falhou = function () { avisar(valor + ": a cópia fica desligada na maquete"); };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(valor).then(ok, falhou); else falhou(); } catch (e) { falhou(); }
+  }
+
+  // ── o balão: "como entendi" e a dica da linha que não fechou ──
+  function mostrarBalao(alvo, titulo, codigo, nota) {
+    var bl = $(".rs-balao"); limpar(bl);
+    bl.appendChild(h("small", {text: titulo}));
+    if (codigo) bl.appendChild(h("code", {text: codigo}));
+    if (nota) bl.appendChild(h("p", {text: nota}));
+    var c = $(".rs-casca").getBoundingClientRect(), r = alvo.getBoundingClientRect(), bw = bl.offsetWidth, bh = bl.offsetHeight;
+    var left = Math.min(Math.max(12, r.right - c.left - bw), c.width - bw - 12), top = r.top - c.top - bh - 8;
+    if (top < 8) top = r.bottom - c.top + 8;
+    bl.style.left = left + "px"; bl.style.top = top + "px";
+    bl.style.setProperty("--rs-ox", Math.round(r.left + r.width / 2 - c.left - left) + "px");
+    bl.setAttribute("data-visivel", "");
+    if (ui.balaoAlvo && ui.balaoAlvo !== alvo) ui.balaoAlvo.removeAttribute("aria-describedby");
+    alvo.setAttribute("aria-describedby", "rs-balao"); ui.balaoAlvo = alvo;
+  }
+  function esconderBalao() {
+    var bl = $(".rs-balao"); if (!bl.hasAttribute("data-visivel")) return;
+    bl.removeAttribute("data-visivel");
+    if (ui.balaoAlvo) { ui.balaoAlvo.removeAttribute("aria-describedby"); ui.balaoAlvo = null; }
+  }
+  function resDe(n) { var li = n.closest(".rs-linha"); return li ? {li: li, r: RES.get(li)} : null; }
+  function mostrarEntendi(botao) {
+    var x = resDe(botao); if (!x || !x.r) return;
+    escolher(+x.li.getAttribute("data-lado"), +x.li.getAttribute("data-i"));
+    mostrarBalao(botao, "Como entendi · linha " + (x.r.i + 1), x.r.traco, "Toque no resultado para copiar.");
+  }
+
+  // ── linhas: escolher, inserir, apagar, andar ──
+  function escolher(lado, i) { var f = folhaAtual(); ui.escolhida = {f: f.id, l: lado, i: i}; pintarDetalhe(f, calcular(f)); }
+  function campo(lado, i) { return $('.rs-campo[data-lado="' + lado + '"][data-i="' + i + '"]'); }
+  function focar(lado, i, onde) {
+    var c = campo(lado, i); if (!c) return;
+    c.focus({preventScroll: true});
+    var p = onde === "fim" ? c.value.length : (onde || 0); try { c.setSelectionRange(p, p); } catch (e) { /* nada */ }
+    c.closest(".rs-linha").scrollIntoView({block: "nearest", behavior: calmo ? "auto" : "smooth"});
+  }
+  function inserirLinha(lado, depois, txt) {
+    var f = folhaAtual(), arr = linhasDe(f, lado);
+    arr.splice(depois + 1, 0, txt || ""); f.editada = "agora";
+    if ((txt || "").trim()) deslocarAberta(f, lado, depois + 1, 1); else f.aberta = {l: lado, i: depois + 1};
+    desenhar(); focar(lado, depois + 1, 0);
+  }
+  function apagarLinha(lado, i, semFoco) {
+    var f = folhaAtual(), arr = linhasDe(f, lado), txt = arr[i];
+    if (arr.length < 2) return;
+    var antes = copiaAberta(f);
+    arr.splice(i, 1); f.editada = "agora"; deslocarAberta(f, lado, i, -1);
+    desenhar(); if (!semFoco) focar(lado, Math.max(0, i - 1), "fim");
+    avisar("Linha " + (i + 1) + " apagada", function () {
+      // devolve a linha como estava: com o texto, ou em branco e aberta se estava aberta (sem partir o bloco)
+      arr.splice(i, 0, txt); f.aberta = antes;
+      if (folhaAtual() !== f) irFolha(f.id); else desenhar();
+      focar(lado, i, "fim");
+    });
+  }
+  // Backspace no começo de uma linha cheia junta com a de cima, como em qualquer editor; o desfazer separa de novo
+  function juntarLinha(lado, i) {
+    var f = folhaAtual(), arr = linhasDe(f, lado), cima = arr[i - 1], txt = arr[i];
+    var antes = copiaAberta(f);
+    arr.splice(i - 1, 2, cima + txt); f.editada = "agora"; deslocarAberta(f, lado, i, -1);
+    desenhar(); focar(lado, i - 1, cima.length);
+    avisar("Linha " + (i + 1) + " juntada à de cima", function () {
+      arr.splice(i - 1, 1, cima, txt); f.aberta = antes;
+      if (folhaAtual() !== f) irFolha(f.id); else desenhar();
+      focar(lado, i, 0);
+    });
+  }
+
+  // ── folhas e gavetas ──
+  function irFolha(id) {
+    if (!porId(id)) return;
+    if (id !== ui.folha) { ui.folha = id; ui.escolhida = null; ui.trocou = true; }
+    esconderBalao();
+    desenhar();
+    $(".rs-miolo").scrollTop = 0; $(".rs-principal").removeAttribute("data-rolado");
+    sincronizarEstado();
+  }
+  function novaFolha() {
+    var anterior = ui.folha, f = {id: "nova-" + (++seqFolha), nome: seqFolha > 1 ? "Folha nova " + seqFolha : "Folha nova", sub: "", editada: "agora", entendi: false, linhas: [""]};
+    FOLHAS.unshift(f);
+    fecharGaveta(true);
+    irFolha(f.id);
+    setTimeout(function () { focar(-1, 0, 0); }, calmo ? 0 : 60);
+    avisar("Folha nova criada", function () { var k = FOLHAS.indexOf(f); if (k >= 0) FOLHAS.splice(k, 1); irFolha(porId(anterior) ? anterior : "reforma"); });
+  }
+  var VIZINHOS = ".rs-lateral,.rs-principal,.rs-detalhe";
+  function abrirGaveta(qual) {
+    esconderBalao();
+    ui.ultimaGaveta = document.activeElement;
+    app.setAttribute("data-gaveta", qual);
+    todos(VIZINHOS).forEach(function (n) { n.inert = true; });
+    setTimeout(function () { var b = $('.rs-gaveta[data-gaveta="' + qual + '"] .rs-fechar'); if (b) b.focus({preventScroll: true}); }, calmo ? 0 : 120);
+  }
+  function fecharGaveta(semFoco) {
+    if (!app.hasAttribute("data-gaveta")) return;
+    app.removeAttribute("data-gaveta");
+    todos(VIZINHOS).forEach(function (n) { n.inert = false; });
+    if (!semFoco && ui.ultimaGaveta && ui.ultimaGaveta.focus && app.contains(ui.ultimaGaveta)) ui.ultimaGaveta.focus({preventScroll: true});
+  }
+  function escolherPlano(p) {
+    ui.plano = p;
+    todos(".rs-opcao").forEach(function (o) { var sim = o.getAttribute("data-plano") === p; o.setAttribute("aria-checked", sim ? "true" : "false"); o.tabIndex = sim ? 0 : -1; });
+    $(".rs-comprar").textContent = p === "unica" ? "Comprar por R$ 24,90" : "Assinar por R$ 3,90/mês";
+  }
+  // o teste que já está correndo: um número só, o mesmo na folha de planos, no cartão da lateral e na gaveta de folhas
+  function pintarTeste() {
+    var t = limpar($(".rs-planos-teste"));
+    t.appendChild(h("b", {text: "Seu teste grátis: faltam " + DIAS_TESTE + " dias"}));
+    $(".rs-plano-cartao b").textContent = "Teste grátis: faltam " + DIAS_TESTE + " dias";
+  }
+
+  // ── os três estados do stand: 1 Folha · 2 Comparar · 3 Unidades ──
+  function estadoDaTela() { var f = folhaAtual(); return f.tipo === "comparar" ? 2 : f.id === "viagem" ? 3 : 1; }
+  function sincronizarEstado() { var n = String(estadoDaTela()); if (app.getAttribute("data-estado") !== n) app.setAttribute("data-estado", n); }
+  // doStand: o pedido veio do botão do stand; aí vale a folha do estado (Reforma, Black Friday, Viagem), não só o número
+  function aplicarEstado(n, doStand) {
+    n = parseInt(n, 10) || 1;
+    var alvo = n === 2 ? "blackfriday" : n === 3 ? "viagem" : "reforma";
+    if (doStand ? ui.folha === alvo : n === estadoDaTela()) return;
+    fecharGaveta(true); esconderBalao();
+    if (n === 3) porId("viagem").entendi = true;
+    irFolha(alvo);
+  }
+  app.addEventListener("maquete:estado", function (e) { aplicarEstado(e.detail && e.detail.estado, !!(e.detail && e.detail.origem === "stand")); });
+  new MutationObserver(function () { aplicarEstado(app.getAttribute("data-estado")); }).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+
+  // ── eventos ──
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-acao]");
+    if (!b || !app.contains(b)) return;
+    var acao = b.getAttribute("data-acao"), f = folhaAtual();
+    if (acao === "copiar") {
+      if (ui.segurou) { ui.segurou = false; return; }
+      var x = resDe(b); if (x && x.r && x.r.valor) { esconderBalao(); copiar(texto(x.r.valor), "Linha " + (x.r.i + 1)); }
+    }
+    else if (acao === "duvida") { var y = resDe(b); if (y && y.r) { escolher(+y.li.getAttribute("data-lado"), +y.li.getAttribute("data-i")); mostrarBalao(b, "Não fechou · linha " + (y.r.i + 1), "", y.r.erro); } }
+    else if (acao === "copiar-total") { var man = manchete(f, calcular(f)); if (man.valor) copiar(texto(man.valor), man.rot); else avisar("Nada para copiar ainda"); }
+    else if (acao === "ir-folha") { var naGaveta = !!b.closest(".rs-gaveta"); irFolha(b.getAttribute("data-folha")); if (naGaveta) fecharGaveta(); }
+    else if (acao === "abrir-folhas") abrirGaveta("folhas");
+    else if (acao === "nova-folha") novaFolha();
+    else if (acao === "nova-linha") {
+      var esc = ui.escolhida && ui.escolhida.f === f.id ? ui.escolhida : null;
+      if (esc) inserirLinha(esc.l, esc.i, "");
+      else { var lado = f.tipo === "comparar" ? 0 : -1; inserirLinha(lado, linhasDe(f, lado).length - 1, ""); }
+    }
+    else if (acao === "entendi") {
+      f.entendi = !f.entendi; app.toggleAttribute("data-entendi", f.entendi); b.setAttribute("aria-pressed", f.entendi ? "true" : "false");
+      if (f.entendi) requestAnimationFrame(ajustarPensas);
+      avisar(f.entendi ? "Como entendi: a conta aparece sob cada linha" : "Como entendi desligado");
+    }
+    else if (acao === "exemplo") {
+      var arr = linhasDe(f, -1), k = arr.indexOf("");
+      if (k < 0) { arr.push(""); k = arr.length - 1; }
+      arr[k] = b.textContent; f.editada = "agora";
+      desenhar(); focar(-1, k, "fim");
+    }
+    else if (acao === "exportar") { if (b.closest(".rs-gaveta")) fecharGaveta(); avisar("Maquete: a folha iria como texto, com os resultados"); }
+    else if (acao === "planos") abrirGaveta("planos");
+    else if (acao === "plano") escolherPlano(b.getAttribute("data-plano"));
+    else if (acao === "fechar-gaveta") fecharGaveta();
+    else if (acao === "comprar" || acao === "restaurar") { fecharGaveta(); avisar(acao === "comprar" ? "Maquete: nada foi cobrado" : "Maquete: não há compra para restaurar"); }
+    else if (acao === "desfazer") {
+      var d = ui.desfazer, av = $(".rs-aviso"); av.removeAttribute("data-visivel"); ui.desfazer = null; if (d) d();
+      // o aviso some; o foco não fica num botão invisível: vai para "Folhas" (celular) ou para a folha na lista (tela larga)
+      var at = document.activeElement;
+      if (!at || at === document.body || av.contains(at)) {
+        var alvo = [$(".rs-barra .rs-voltar"), $('.rs-lista-folhas[data-lista="lateral"] [aria-current=page]'), $(".rs-campo")].filter(function (n) { return n && n.offsetParent !== null; })[0];
+        if (alvo) alvo.focus({preventScroll: true});
+      }
+    }
+  });
+
+  // escrever: cada tecla refaz a folha inteira
+  // o título da folha se escreve no lugar: tocar nele e digitar dá nome à folha (na barra e nas listas também)
+  function nomearFolha(final) {
+    var t = $(".rs-titulo"), f = folhaAtual(), nome = t.textContent.replace(/\s+/g, " ").trim().slice(0, 60);
+    if (nome) f.nome = nome; else if (final) t.textContent = f.nome;
+    if (final && nome && t.textContent !== nome) t.textContent = nome;
+    $(".rs-barra-titulo").textContent = f.nome; f.editada = "agora";
+    pintarListas();
+  }
+  app.addEventListener("focusout", function (e) { if (e.target.classList && e.target.classList.contains("rs-titulo")) nomearFolha(true); });
+  app.addEventListener("input", function (e) {
+    var c = e.target;
+    if (c.classList && c.classList.contains("rs-titulo")) { nomearFolha(false); return; }
+    if (!c.classList || !c.classList.contains("rs-campo")) return;
+    if (/[\r\n]/.test(c.value)) { var p = c.selectionStart; c.value = c.value.replace(/[\r\n]+/g, " "); try { c.setSelectionRange(p, p); } catch (er) { /* nada */ } }
+    var f = folhaAtual(), lado = +c.getAttribute("data-lado"), i = +c.getAttribute("data-i");
+    linhasDe(f, lado)[i] = c.value; f.editada = "agora";
+    var vz = $(".rs-vazio"); if (vz && c.value.trim()) vz.remove();
+    ui.escolhida = {f: f.id, l: lado, i: i};
+    esconderBalao();
+    atualizar(false);
+  });
+  app.addEventListener("focusin", function (e) {
+    var c = e.target; if (!c.classList || !c.classList.contains("rs-campo")) return;
+    c.placeholder = "Escreva uma conta";
+    escolher(+c.getAttribute("data-lado"), +c.getAttribute("data-i"));
+    setTimeout(function () { if (document.activeElement === c) c.closest(".rs-linha").scrollIntoView({block: "nearest"}); }, 320);
+  });
+  app.addEventListener("focusout", function (e) { var c = e.target; if (c.classList && c.classList.contains("rs-campo")) c.removeAttribute("placeholder"); });
+
+  app.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if ($(".rs-balao").hasAttribute("data-visivel")) { e.stopPropagation(); esconderBalao(); return; }
+      if (app.hasAttribute("data-gaveta")) { e.stopPropagation(); fecharGaveta(); return; }
+    }
+    if (e.key === "Tab" && app.hasAttribute("data-gaveta")) {
+      var g = $('.rs-gaveta[data-gaveta="' + app.getAttribute("data-gaveta") + '"]');
+      var fs = todos("button:not([hidden]),textarea,[tabindex]:not([tabindex='-1'])", g).filter(function (n) { return n.offsetParent !== null && n.tabIndex >= 0; });
+      if (fs.length) {
+        var pri = fs[0], ult = fs[fs.length - 1];
+        if (e.shiftKey && document.activeElement === pri) { e.preventDefault(); ult.focus(); }
+        else if (!e.shiftKey && document.activeElement === ult) { e.preventDefault(); pri.focus(); }
+        else if (!g.contains(document.activeElement)) { e.preventDefault(); pri.focus(); }
+      }
+      return;
+    }
+    if (e.target.classList && e.target.classList.contains("rs-titulo") && (e.key === "Enter" || e.key === "Escape")) {
+      e.preventDefault();
+      if (e.key === "Escape") e.target.textContent = folhaAtual().nome;
+      e.target.blur(); return;
+    }
+    // grupo de planos: uma parada de Tab só; as setas trocam e marcam o plano
+    if (/^Arrow(Up|Down|Left|Right)$/.test(e.key) && e.target.classList && e.target.classList.contains("rs-opcao")) {
+      e.preventDefault();
+      var ops = todos(".rs-opcao"), k = ops.indexOf(e.target), passo = /Up|Left/.test(e.key) ? -1 : 1, nova = ops[(k + passo + ops.length) % ops.length];
+      escolherPlano(nova.getAttribute("data-plano")); nova.focus();
+      return;
+    }
+    var c = e.target; if (!c.classList || !c.classList.contains("rs-campo")) return;
+    var lado = +c.getAttribute("data-lado"), i = +c.getAttribute("data-i"), arr = linhasDe(folhaAtual(), lado);
+    var noInicio = c.selectionStart === 0 && c.selectionEnd === 0, noFim = c.selectionStart === c.value.length;
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      var p = c.selectionStart, resto = c.value.slice(p);
+      arr[i] = c.value.slice(0, p);
+      inserirLinha(lado, i, resto);
+    } else if (e.key === "Backspace" && noInicio && !c.value && arr.length > 1) { e.preventDefault(); apagarLinha(lado, i); }
+    else if (e.key === "Backspace" && noInicio && c.value && i > 0) { e.preventDefault(); juntarLinha(lado, i); }
+    else if (e.key === "ArrowUp" && noInicio && i > 0) { e.preventDefault(); focar(lado, i - 1, "fim"); }
+    else if (e.key === "ArrowDown" && noFim && i < arr.length - 1) { e.preventDefault(); focar(lado, i + 1, "fim"); }
+  });
+
+  // tocar e segurar o resultado mostra como foi entendido
+  var segura = null, x0 = 0, y0 = 0;
+  app.addEventListener("pointerdown", function (e) {
+    if (!e.target.closest(".rs-balao") && !e.target.closest(".rs-duvida")) esconderBalao();
+    var b = e.target.closest(".rs-res"); if (!b) return;
+    ui.segurou = false; x0 = e.clientX; y0 = e.clientY; clearTimeout(segura);
+    segura = setTimeout(function () { ui.segurou = true; mostrarEntendi(b); }, 450);
+  });
+  app.addEventListener("pointermove", function (e) { if (segura && (Math.abs(e.clientX - x0) > 8 || Math.abs(e.clientY - y0) > 8)) { clearTimeout(segura); segura = null; } });
+  app.addEventListener("pointerup", function () { clearTimeout(segura); segura = null; });
+  app.addEventListener("pointercancel", function () { clearTimeout(segura); segura = null; });
+  app.addEventListener("contextmenu", function (e) { var b = e.target.closest(".rs-res"); if (!b) return; e.preventDefault(); clearTimeout(segura); mostrarEntendi(b); });
+
+  // deslizar a linha para a esquerda com o dedo apaga a linha inteira; o aviso devolve o texto com o desfazer
+  var arrasto = null;
+  app.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse") return;
+    var li = e.target.closest(".rs-linha"); if (!li || e.target.closest(".rs-res,.rs-duvida")) return;
+    arrasto = {li: li, x: e.clientX, y: e.clientY, dx: 0, vivo: false};
+  });
+  app.addEventListener("pointermove", function (e) {
+    if (!arrasto) return;
+    var dx = e.clientX - arrasto.x, dy = e.clientY - arrasto.y;
+    if (!arrasto.vivo) { if (Math.abs(dy) > 10) { arrasto = null; return; } if (dx < -12) arrasto.vivo = true; else return; }
+    arrasto.dx = Math.min(0, dx);
+    arrasto.li.style.transform = "translateX(" + arrasto.dx + "px)"; arrasto.li.style.opacity = String(Math.max(0.35, 1 + arrasto.dx / 260));
+  });
+  function soltarLinha() {
+    if (!arrasto) return;
+    var a = arrasto; arrasto = null;
+    a.li.style.transform = ""; a.li.style.opacity = "";
+    if (a.vivo && a.dx < -90) apagarLinha(+a.li.getAttribute("data-lado"), +a.li.getAttribute("data-i"), true);
+  }
+  app.addEventListener("pointerup", soltarLinha); app.addEventListener("pointercancel", soltarLinha);
+
+  $(".rs-miolo").addEventListener("scroll", function () {
+    esconderBalao();
+    var rolado = this.scrollTop > 4, p = $(".rs-principal");
+    if (rolado !== p.hasAttribute("data-rolado")) p.toggleAttribute("data-rolado", rolado);
+  }, {passive: true});
+  $(".rs-veu").addEventListener("wheel", function (e) { e.preventDefault(); }, {passive: false});
+  $(".rs-veu").addEventListener("touchmove", function (e) { e.preventDefault(); }, {passive: false});
+
+  // arrastar a gaveta para baixo pelo puxador ou pelo topo fecha
+  todos(".rs-gaveta").forEach(function (g) {
+    var gy = null, dy = 0;
+    g.addEventListener("pointerdown", function (e) {
+      if (app.clientWidth >= 720 || !e.target.closest(".rs-puxador,.rs-gaveta-topo") || e.target.closest("button")) return;
+      gy = e.clientY; dy = 0; g.setPointerCapture(e.pointerId); g.style.transition = "none";
+    });
+    g.addEventListener("pointermove", function (e) { if (gy === null) return; dy = Math.max(0, e.clientY - gy); g.style.transform = "translateY(" + dy + "px)"; });
+    function soltar() { if (gy === null) return; gy = null; g.style.transition = ""; g.style.transform = ""; if (dy > 90) fecharGaveta(); }
+    g.addEventListener("pointerup", soltar); g.addEventListener("pointercancel", soltar);
+  });
+
+  // o teclado do celular cobre meia tela: a doca e a linha em edição sobem junto
+  if (window.visualViewport) {
+    var vv = window.visualViewport, teclado = function () {
+      var k = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      app.style.setProperty("--rs-teclado", (k > 80 ? k : 0) + "px");
+    };
+    vv.addEventListener("resize", teclado); vv.addEventListener("scroll", teclado);
+  }
+  if (window.ResizeObserver) { var largura = 0; new ResizeObserver(function (en) { var w = Math.round(en[0].contentRect.width); if (w !== largura) { largura = w; esconderBalao(); todos(".rs-res").forEach(caber); if (folhaAtual().entendi) ajustarPensas(); } }).observe(app); }
+
+  escolherPlano("unica");
+  pintarTeste();
+  desenhar();
+  aplicarEstado(app.getAttribute("data-estado"));
+  sincronizarEstado();
+})();
+</script>
+</body>
+</html>

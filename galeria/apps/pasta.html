@@ -1,0 +1,1930 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasta · Maquete</title>
+<script type="application/json" id="maquete-ficha">
+{
+  "id": "pasta",
+  "nome": "Pasta",
+  "colecao": "referencia",
+  "tipo": "App celular",
+  "tela": "celular",
+  "ordem": 33,
+  "resumo": "A gaveta dos documentos da empresa, cada um com a data de validade. Quando alguém pede \"manda os documentos\", você escolhe o tipo de pedido e a Pasta monta a lista (o que está em dia, o que venceu, o que falta), com os arquivos já nomeados no mesmo padrão e a resposta pronta para copiar. Diferente das pastas na nuvem, ela parte do pedido, não da pasta.",
+  "proposta": "Pago",
+  "modelo_negocio": "R$ 19,90 por mês por empresa ou R$ 159 por ano, com 14 dias com tudo liberado. Paga a sócia que já perdeu um cadastro por mandar documento vencido: o que se vende é a resposta em cinco minutos em vez de uma tarde cavando o correio. Valores de hipótese.",
+  "referencias": [
+    {"nome": "Paperless-ngx", "modelo": "open source"},
+    {"nome": "Dropbox", "modelo": "freemium"},
+    {"nome": "Notion", "modelo": "freemium"}
+  ],
+  "direcao": "O arquivo de escritório de quem é caprichosa: fundo de papel de arquivo, uma pasta sanfonada de kraft com abas de cartolina colorida e etiquetas datilografadas em monoespaçada. A cor diz o estado do documento (verde-folha em dia, âmbar perto de vencer, tijolo vencido), sempre com a palavra escrita ao lado; o kraft escuro é o único acento de ação. A assinatura é a pasta abrindo em leque no alto da Gaveta, com a contagem em cada aba e uma aba tijolo saltando para fora onde mora o documento vencido. No celular é uma coluna com doca de vidro; na tela ampla vira três colunas (abas e alertas, a lista da aba ou do pedido, o documento ou o pacote ao vivo), e no escuro o kraft vira o arquivo de aço à noite, com as abas acesas.",
+  "estados": [
+    {"nome": "Gaveta", "descricao": "A pasta sanfonada aberta em leque, com as cinco abas (Empresa, Sócias, Certidões, Contratos, Comprovantes) e a contagem de cada uma, o aviso do que vence nos próximos 30 dias e as fichas da aba escolhida com o selo de validade. Dá para trocar de aba, buscar em tudo, tocar na aba tijolo para ir direto ao vencido e começar um pedido."},
+    {"nome": "Pedido", "descricao": "Cadastro de fornecedor para a Rede Mercado Bom: sete itens conferidos contra a gaveta (cinco prontos, um vencido, um faltando) e a pasta enchendo conforme você marca. Troque o modelo (fornecedor, conta, feira), edite quem pediu, tire e inclua itens; \"Montar pacote\" mostra os nomes padronizados e a mensagem de resposta, que diz o que segue e o que fica para depois, e copiar registra o envio no histórico de cada documento."},
+    {"nome": "Documento", "descricao": "Um documento aberto: a prévia desenhada (sem texto legível), o nome do arquivo no padrão, emitido em, válido até (editável, com o selo se recalculando), o lembrete de renovação e o histórico de envios. \"Renovar\" troca a validade e limpa o alerta, com desfazer."}
+  ],
+  "paleta": [
+    {"nome": "Papel de arquivo (fundo)", "hex": "#f4eee3"},
+    {"nome": "Tinta sépia", "hex": "#2a2017"},
+    {"nome": "Kraft (marca)", "hex": "#b98546"},
+    {"nome": "Kraft escuro (ação)", "hex": "#6e4219"},
+    {"nome": "Verde-folha (em dia)", "hex": "#2d7a38"},
+    {"nome": "Âmbar (vence logo)", "hex": "#93560a"},
+    {"nome": "Tijolo (vencido)", "hex": "#b0391f"},
+    {"nome": "Cartolina mostarda (aba)", "hex": "#ecc761"},
+    {"nome": "Chumbo do arquivo de aço (escuro)", "hex": "#16181b"}
+  ],
+  "tipografia": "Fonte do sistema (San Francisco no iPhone e no Mac) para tudo o que se lê; títulos em 800 com tracking apertado, corpo de 17 px no celular e 15 px na tela ampla. Datas, nomes de arquivo e etiquetas em monoespaçada do sistema (ui-monospace), como etiqueta datilografada; números sempre tabulares.",
+  "componentes": [
+    "Pasta sanfonada em leque com abas de cartolina e contagem",
+    "Aba tijolo que salta onde está o vencido",
+    "Bolso de kraft com aviso do que vence",
+    "Ficha de documento com selo de validade",
+    "Busca em todas as abas",
+    "Controle segmentado de modelo de pedido",
+    "Lista de conferência do pedido com selo e caixa de marcar",
+    "Pasta que enche conforme os itens entram",
+    "Folha do pacote com nomes padronizados e mensagem",
+    "Prévia desenhada do documento",
+    "Campo de validade que recalcula o selo",
+    "Interruptor de lembrete e histórico de envios",
+    "Aviso com desfazer",
+    "Folha de planos"
+  ],
+  "replicar": [
+    "Modelo de dados: Empresa (nome, prefixo do arquivo), Aba (nome, cor), Documento (aba, nome, apelido de arquivo, emitido em, válido até ou nulo, número mascarado, lembrete em dias, arquivo), Envio (documento, para quem, data, pedido), Modelo de pedido (nome, itens) e Pedido (modelo, para quem, itens marcados, itens próprios). O selo nunca é guardado: sai da comparação entre válido até e o dia de hoje.",
+    "Regras que pegam: vencido é qualquer validade antes de hoje e entra no pacote só se a pessoa marcar de propósito; perto de vencer é até 30 dias; o nome do arquivo segue Empresa_Apelido_AAAA-MM pelo mês de emissão; a mensagem lista o que segue e o que fica para depois; copiar registra um envio por documento, com desfazer. A Pasta não diz qual documento é exigido nem se ele vale: os modelos são exemplos que a pessoa edita.",
+    "Pilha sugerida: SwiftUI com SwiftData no aparelho e CloudKit compartilhado entre as sócias; arquivos no contêiner do iCloud; digitalização pelo VisionKit; lembretes por notificação local; o pacote sai pela folha de compartilhar do sistema como uma pasta compactada. O Mac e o iPad usam a navegação em três colunas.",
+    "Integrações: importar de Arquivos e do correio pela extensão de compartilhar; exportar o pacote em ZIP ou PDF único; calendário opcional com as datas de vencimento; nada de envio pela Pasta (quem manda é o correio de quem usa).",
+    "Corte do primeiro lançamento: gaveta com cinco abas, validade e selo, três modelos de pedido editáveis, pacote com nome padronizado e mensagem, histórico de envios, lembrete e assinatura. Ficam para depois: leitura automática da validade no documento digitalizado, várias empresas por conta, link de envio com prazo e assinatura de documentos."
+  ]
+}
+</script>
+<!-- stand:tema:inicio -->
+<script>
+// Stand · tema. Roda no <head>, antes da primeira pintura: o portal manda o tema no fragmento (#tema=claro|escuro);
+// aberto sozinho, segue o sistema. Nada de storage: dentro da moldura do portal (sandbox sem mesma origem) ele lança.
+(function () {
+  var m = /(?:^#|&)tema=(claro|escuro)/.exec(location.hash);
+  var escuro = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-tema", m ? m[1] : (escuro ? "escuro" : "claro"));
+  if (m) document.documentElement.setAttribute("data-portal", "");
+})();
+</script>
+<!-- stand:tema:fim -->
+<!-- stand:estilo:inicio -->
+<style>
+/* Stand · estilo. A moldura de cada maquete: barra de estados, palco (tela ampla ou celular), ficha e código.
+   Tudo com prefixo stand- e variáveis --st-*: o app de dentro tem as próprias e não deve sentir o stand. */
+:root{--st-fundo:#f4f3ee;--st-papel:#fff;--st-tinta:#15211a;--st-suave:#5a655e;--st-fio:rgba(21,33,26,.10);--st-fio-forte:rgba(21,33,26,.18);
+  --st-ouro:#8d6d26;--st-ouro-forma:#cfac69;--st-tingido:rgba(21,33,26,.05);--st-tingido-forte:rgba(21,33,26,.09);
+  --st-vidro:rgba(247,246,241,.82);--st-sombra:0 1px 2px rgba(21,33,26,.05),0 18px 48px rgba(21,33,26,.12);
+  --st-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --st-sans:"Avenir Next",Avenir,"Helvetica Neue","Segoe UI",system-ui,sans-serif;
+  --st-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+:root[data-tema=escuro]{--st-fundo:#10110f;--st-papel:#191a17;--st-tinta:#f0ebdf;--st-suave:#aaa69d;--st-fio:rgba(240,235,223,.10);--st-fio-forte:rgba(240,235,223,.2);
+  --st-ouro:#ead3a3;--st-ouro-forma:#cfac69;--st-tingido:rgba(240,235,223,.06);--st-tingido-forte:rgba(240,235,223,.11);
+  --st-vidro:rgba(22,23,20,.84);--st-sombra:0 1px 2px rgba(0,0,0,.3),0 24px 60px rgba(0,0,0,.45)}
+html,body{margin:0}
+body.stand-corpo{background:var(--st-fundo);min-height:100vh}
+.stand-barra,.stand-barra *,.stand-gaveta,.stand-gaveta *,.stand-pilula{box-sizing:border-box}
+.stand-barra{position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:9px 16px;
+  background:var(--st-vidro);border-bottom:1px solid var(--st-fio);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  font:500 13px/1.3 var(--st-sans);color:var(--st-tinta);-webkit-font-smoothing:antialiased}
+.stand-barra button,.stand-gaveta button,.stand-pilula{font:inherit;color:inherit;cursor:pointer;border:0;background:none;margin:0}
+.stand-barra :focus-visible,.stand-gaveta :focus-visible,.stand-pilula:focus-visible{outline:2px solid var(--st-ouro-forma);outline-offset:2px}
+.stand-voltar{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:10px;background:var(--st-tingido);font-weight:600;white-space:nowrap}
+.stand-voltar:hover,.stand-acao:hover,.stand-seg button:hover{background:var(--st-tingido-forte)}
+.stand-id{display:flex;flex-direction:column;min-width:0;margin-right:auto}
+.stand-olho{font:700 9.5px/1.2 var(--st-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--st-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stand-nome{font:500 19px/1.15 var(--st-serif);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stand-estados{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--st-tingido);overflow-x:auto;scrollbar-width:none;max-width:100%}
+.stand-estados::-webkit-scrollbar{display:none}
+.stand-estado{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 6px;border-radius:9px;white-space:nowrap;color:var(--st-suave)}
+.stand-estado b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--st-tingido-forte);font:700 11px/1 var(--st-mono);color:var(--st-tinta)}
+.stand-estado[aria-pressed=true]{background:var(--st-papel);color:var(--st-tinta);box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.06)}
+.stand-estado[aria-pressed=true] b{background:var(--st-ouro-forma);color:#1b160a}
+.stand-acoes{display:flex;align-items:center;gap:6px}
+.stand-seg{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--st-tingido)}
+.stand-seg button{display:inline-grid;place-items:center;width:32px;height:28px;border-radius:8px;color:var(--st-suave)}
+.stand-seg button[aria-pressed=true]{background:var(--st-papel);color:var(--st-tinta);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.stand-acao{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:10px;background:var(--st-tingido);font-weight:600;white-space:nowrap}
+.stand-acao svg,.stand-seg svg,.stand-voltar svg{flex:none}
+.stand-acao.stand-icone{width:34px;padding:0;justify-content:center}
+html:not([data-tema=escuro]) .stand-tema .stand-sol,html[data-tema=escuro] .stand-tema .stand-lua{display:none}
+.stand-pilula{position:fixed;top:10px;right:10px;z-index:2147483000;display:none;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;
+  background:var(--st-vidro);border:1px solid var(--st-fio);box-shadow:var(--st-sombra);font:600 12px/1 var(--st-sans);color:var(--st-tinta);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.stand-recolhida .stand-barra{display:none}
+body.stand-recolhida .stand-pilula{display:inline-flex}
+
+/* palco: ampla = o app ocupa a largura; celular = moldura de 390 px, centrada, rolando por dentro */
+.stand-palco{position:relative}
+.stand-palco[data-tela=ampla]>#app{min-height:calc(100vh - var(--stand-barra, 54px))}
+.stand-palco[data-tela=celular]{display:flex;justify-content:center;align-items:flex-start;padding:28px 16px 48px;min-height:calc(100vh - var(--stand-barra, 54px));
+  background-image:radial-gradient(circle,var(--st-fio-forte) .8px,transparent 1px);background-size:18px 18px}
+.stand-palco[data-tela=celular]>#app{width:390px;max-width:100%;height:min(844px,calc(100vh - 110px));min-height:560px;overflow:auto;overscroll-behavior:contain;
+  border-radius:38px;box-shadow:0 0 0 10px #0d0e0c,0 0 0 11px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.35);transform:translateZ(0)}
+
+/* gavetas: ficha e código */
+.stand-gaveta{position:fixed;inset:0 0 0 auto;margin:0;width:min(560px,100vw);max-width:100vw;height:100%;max-height:100%;padding:0;border:0;
+  background:var(--st-papel);color:var(--st-tinta);box-shadow:var(--st-sombra);font:400 14px/1.6 var(--st-sans);overflow:hidden}
+.stand-gaveta::backdrop{background:rgba(10,12,10,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.stand-gaveta[open]{display:flex;flex-direction:column}
+.stand-g-topo{display:flex;align-items:flex-start;gap:12px;padding:22px 24px 16px;border-bottom:1px solid var(--st-fio)}
+.stand-g-topo h2{margin:2px 0 0;font:500 26px/1.1 var(--st-serif);letter-spacing:-.015em}
+.stand-g-topo .stand-acao{margin-left:auto}
+.stand-g-corpo{flex:1;overflow:auto;padding:20px 24px 32px}
+.stand-g-corpo h3{margin:26px 0 10px;font:700 10px/1.2 var(--st-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--st-suave)}
+.stand-g-corpo h3:first-child{margin-top:0}
+.stand-g-corpo p{margin:0 0 10px}
+.stand-resumo{font:400 18px/1.45 var(--st-serif);margin:0 0 6px}
+.stand-chips{display:flex;flex-wrap:wrap;gap:6px}
+.stand-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--st-tingido);font-size:12.5px;font-weight:600}
+.stand-chip small{font-weight:500;color:var(--st-suave)}
+.stand-lista-estados{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stand-lista-estados li{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;padding:12px;border-radius:12px;background:var(--st-tingido)}
+.stand-lista-estados b{grid-row:span 2;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--st-ouro-forma);color:#1b160a;font:700 12px/1 var(--st-mono)}
+.stand-lista-estados strong{font-weight:650}
+.stand-lista-estados span{color:var(--st-suave);font-size:13.5px}
+.stand-paleta{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.stand-cor{border-radius:12px;overflow:hidden;border:1px solid var(--st-fio);background:var(--st-papel)}
+.stand-cor i{display:block;height:46px}
+.stand-cor span{display:block;padding:7px 9px 8px;font-size:12px;line-height:1.3}
+.stand-cor code{font:500 11px/1 var(--st-mono);color:var(--st-suave)}
+.stand-passos{margin:0;padding-left:20px}
+.stand-passos li{margin:0 0 6px}
+.stand-nota{font-size:12.5px;color:var(--st-suave)}
+.stand-codigo-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.stand-codigo-barra .stand-nota{margin:0 0 0 auto}
+.stand-codigo{display:block;width:100%;height:calc(100vh - 230px);min-height:280px;resize:none;margin:0;padding:14px 16px;border-radius:12px;border:1px solid var(--st-fio-forte);
+  background:var(--st-fundo);color:var(--st-tinta);font:400 12px/1.55 var(--st-mono);tab-size:2;white-space:pre;overflow:auto}
+.stand-primario{background:var(--st-ouro-forma)!important;color:#1b160a!important}
+
+@media (max-width:760px){
+  .stand-barra{padding:8px 12px;gap:8px 10px}
+  .stand-id{flex:1 1 0}
+  .stand-acoes{gap:4px}
+  .stand-estados{order:5;width:100%}
+  .stand-estado{flex:1 0 auto;justify-content:center}
+  .stand-seg{display:none}
+  .stand-barra .stand-acao .stand-rotulo{display:none}
+  .stand-barra .stand-acao{width:34px;padding:0;justify-content:center}
+  .stand-voltar .stand-rotulo{display:none}
+  .stand-voltar{width:34px;padding:0;justify-content:center}
+  .stand-nome{font-size:17px}
+  .stand-g-topo{padding:18px 18px 14px}
+  .stand-g-corpo{padding:16px 18px 28px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .stand-estado,.stand-seg button{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease}
+}
+</style>
+<!-- stand:estilo:fim -->
+<style id="app-estilo">
+/* ===== Pasta =====
+   TESE VISUAL: papel de arquivo quente, uma pasta sanfonada de kraft com abas de cartolina colorida e etiquetas em
+   monoespaçada; a cor só diz o estado do documento (verde-folha, âmbar, tijolo) e vem sempre com a palavra escrita,
+   o kraft escuro é o único acento de ação, cartões de canto 20 px sem borda e fios finíssimos; no escuro, aço à noite.
+   TESE DE INTERAÇÃO: o toque responde em 120 ms, folhas e trocas de tela em 320 ms com mola sem quique e saída em
+   200 ms; o leque da pasta abre uma vez ao entrar na Gaveta e nunca em redesenho; toda ação que tira ou troca algo
+   tem desfazer; nada é enviado de verdade e nada depende de passar o mouse. A única exceção aos 500 ms é o realce
+   do envio novo no histórico (--pa-realce, 1,6 s), que não move nada: é só a cor do fundo apagando. */
+:root{
+  --pa-fonte:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,"Segoe UI",Roboto,sans-serif;
+  --pa-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --pa-fundo:#f4eee3;--pa-papel:#fffdf8;--pa-papel2:#f9f4ea;--pa-tinta:#2a2017;--pa-suave:#65553f;--pa-leve:#9a8a76;
+  --pa-fio:rgba(70,45,20,.11);--pa-fio2:rgba(70,45,20,.22);
+  --pa-kraft:#cfa067;--pa-kraft2:#b98546;--pa-kraft3:#a87437;--pa-kraft-tinta:#2b1a09;--pa-etiqueta:#fffaf0;
+  --pa-acao:#6e4219;--pa-acao2:#56320f;--pa-sobre-acao:#fff8ee;--pa-acao-bg:#efe0cb;
+  --pa-ok:#2a7234;--pa-ok-bg:#e2efdc;--pa-perto:#7f4804;--pa-perto-bg:#faebcf;--pa-venc:#a3331b;--pa-venc-bg:#f8e0d7;
+  --pa-neutro:#5b5043;--pa-neutro-bg:#ebe3d6;
+  --pa-c-empresa:#ecc761;--pa-c-socias:#efae96;--pa-c-certidoes:#a6cbe0;--pa-c-contratos:#b2d6a6;--pa-c-comprovantes:#cbb8e3;
+  --pa-aba-tinta:#2a2017;--pa-tijolo:#ad381e;--pa-sobre-tijolo:#fff6f0;
+  --pa-vidro:rgba(250,246,238,.95);--pa-vidro-fio:rgba(70,45,20,.12);--pa-veu:rgba(36,24,12,.4);
+  --pa-sombra:0 1px 1px rgba(60,40,15,.05),0 10px 26px -14px rgba(60,40,15,.28);
+  --pa-sombra2:0 2px 6px rgba(60,40,15,.09),0 26px 60px -22px rgba(60,40,15,.45);
+  --pa-mola:cubic-bezier(.2,.8,.2,1);--pa-sai:cubic-bezier(.4,0,1,1);
+  --pa-t1:.12s;--pa-t2:.2s;--pa-t3:.32s;--pa-realce:1.6s;
+  color-scheme:light;
+}
+:root[data-tema=escuro]{
+  --pa-fundo:#15171a;--pa-papel:#1f2226;--pa-papel2:#1a1d21;--pa-tinta:#ece6dc;--pa-suave:#aaa294;--pa-leve:#7a7468;
+  --pa-fio:rgba(236,230,220,.085);--pa-fio2:rgba(236,230,220,.17);
+  --pa-kraft:#2b2f35;--pa-kraft2:#3a4048;--pa-kraft3:#4a515b;--pa-kraft-tinta:#ece6dc;--pa-etiqueta:#33373e;
+  --pa-acao:#e4ae6b;--pa-acao2:#f0c38c;--pa-sobre-acao:#22160a;--pa-acao-bg:rgba(228,174,107,.15);
+  --pa-ok:#82d08b;--pa-ok-bg:rgba(130,208,139,.13);--pa-perto:#f1b955;--pa-perto-bg:rgba(241,185,85,.14);--pa-venc:#ffa592;--pa-venc-bg:rgba(255,145,121,.15);
+  --pa-neutro:#bdb5a8;--pa-neutro-bg:rgba(236,230,220,.08);
+  --pa-c-empresa:#f3cf5f;--pa-c-socias:#f5a98d;--pa-c-certidoes:#8ec5ea;--pa-c-contratos:#9fd991;--pa-c-comprovantes:#c6abf1;
+  --pa-aba-tinta:#1b150e;--pa-tijolo:#f0714f;--pa-sobre-tijolo:#200b04;
+  --pa-vidro:rgba(28,31,35,.95);--pa-vidro-fio:rgba(255,255,255,.1);--pa-veu:rgba(3,4,6,.62);
+  --pa-sombra:0 1px 1px rgba(0,0,0,.35),0 12px 28px -14px rgba(0,0,0,.75);
+  --pa-sombra2:0 2px 6px rgba(0,0,0,.45),0 26px 60px -20px rgba(0,0,0,.9);
+  color-scheme:dark;
+}
+html,body{margin:0}
+body{background:var(--pa-fundo)}
+
+/* ===== base: a casca tem a altura da tela; quem rola é o miolo ===== */
+#app{container:app / inline-size;position:relative;height:100vh;height:calc(100dvh - var(--stand-barra,0px));overflow:hidden;
+  background:var(--pa-fundo);color:var(--pa-tinta);font:400 17px/1.35 var(--pa-fonte);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#app *,#app *::before,#app *::after{box-sizing:border-box}
+#app h1,#app h2,#app h3,#app h4,#app p,#app ul,#app ol,#app dl,#app dd,#app figure{margin:0;padding:0}
+#app ul,#app ol{list-style:none}
+#app button,#app input{font:inherit;color:inherit;letter-spacing:inherit}
+#app button{cursor:pointer;border:0;background:none;padding:0;margin:0;text-align:inherit;-webkit-tap-highlight-color:transparent}
+#app svg{display:block;flex:none}
+#app :focus-visible{outline:2.5px solid var(--pa-acao);outline-offset:2px}
+#app .pa-mono{font-family:var(--pa-mono);font-variant-numeric:tabular-nums}
+#app .pa-num{font-variant-numeric:tabular-nums}
+#app .pa-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .pa-ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .pa-casca{position:relative;height:100%;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr)}
+
+/* ===== coluna principal, barra e miolo ===== */
+#app .pa-principal{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+#app .pa-barra{position:absolute;top:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;height:52px;padding:0 10px 0 8px;
+  border-bottom:1px solid transparent;transition:background-color var(--pa-t2),border-color var(--pa-t2)}
+#app .pa-barra h2{grid-column:2;grid-row:1;min-width:0;font-size:17px;font-weight:700;letter-spacing:-.02em;text-align:center;opacity:0;transform:translateY(6px);
+  transition:opacity var(--pa-t2),transform var(--pa-t2) var(--pa-mola);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#app .pa-principal[data-rolado] .pa-barra{background:var(--pa-vidro);border-bottom-color:var(--pa-fio);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5)}
+#app .pa-principal[data-rolado] .pa-barra h2{opacity:1;transform:none}
+#app .pa-voltar{grid-column:1;grid-row:1;display:none;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 4px;border-radius:12px;color:var(--pa-acao);font-size:17px;font-weight:600;white-space:nowrap}
+#app .pa-voltar .pa-ic{width:22px;height:22px;stroke-width:2.2}
+#app[data-vista=documento] .pa-voltar{display:inline-flex}
+#app .pa-teste{grid-column:3;grid-row:1;justify-self:end;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px}
+#app .pa-teste span{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border-radius:999px;background:var(--pa-acao-bg);color:var(--pa-acao);font-size:14px;font-weight:700;white-space:nowrap}
+#app .pa-teste .pa-ic{width:16px;height:16px;stroke-width:2.1}
+#app .pa-teste-rot{font-style:normal}
+/* no celular, ao rolar, a pílula encolhe ao ícone para o título recolhido caber entre ela e o "voltar" */
+@container app (max-width:719px){
+  #app .pa-principal[data-rolado] .pa-teste-rot{display:none}
+  #app .pa-principal[data-rolado] .pa-teste span{padding:0 8px}
+}
+#app .pa-rolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:50px 16px 120px}
+#app .pa-vista{display:none;max-width:760px;margin:0 auto}
+#app[data-vista=gaveta] .pa-vista[data-vista=gaveta],#app[data-vista=pedido] .pa-vista[data-vista=pedido],#app[data-vista=documento] .pa-vista[data-vista=documento]{display:block}
+#app .pa-vista[data-entra]{animation:pa-entra var(--pa-t3) var(--pa-mola)}
+@keyframes pa-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* título grande */
+#app .pa-titulo{display:flex;align-items:flex-end;gap:12px;padding:4px 4px 14px}
+#app .pa-titulo-texto{flex:1;min-width:0}
+#app .pa-rotulo{display:block;font:600 11.5px/1.2 var(--pa-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pa-suave);margin-bottom:5px}
+#app .pa-titulo h1{font-size:34px;font-weight:800;letter-spacing:-.035em;line-height:1.06}
+#app .pa-titulo p{margin-top:4px;font-size:15px;color:var(--pa-suave)}
+
+/* ===== a assinatura: a pasta sanfonada em leque ===== */
+#app .pa-pasta{position:relative;height:208px;margin:38px 8px 16px;isolation:isolate}
+#app .pa-fundo-pasta{position:absolute;left:3%;right:3%;top:30px;bottom:24px;border-radius:14px 14px 10px 10px;background:var(--pa-kraft3);z-index:0}
+#app .pa-div{position:absolute;bottom:44px;height:104px;width:27%;left:var(--x);z-index:var(--z);border-radius:10px 10px 4px 4px;background:var(--c);
+  box-shadow:0 -1px 0 rgba(255,255,255,.35) inset,0 -6px 14px -8px rgba(40,25,10,.35);transform-origin:50% 160%;
+  transform:translateY(var(--sobe,0px)) rotate(var(--ang));transition:transform var(--pa-t3) var(--pa-mola)}
+#app .pa-pasta[data-fechada] .pa-div{transform:translateY(26px) rotate(0deg);transition:none}
+#app .pa-div::after{content:"";position:absolute;left:10px;right:10px;top:40px;height:1px;background:rgba(40,25,10,.13)}
+#app .pa-aba{position:absolute;top:-44px;left:var(--ax);width:var(--aw);height:46px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;padding:4px 7px 6px;
+  border-radius:11px 11px 0 0;background:var(--c);color:var(--pa-aba-tinta);transition:transform var(--pa-t1)}
+#app .pa-aba b{font:700 17px/1 var(--pa-mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#app .pa-aba span{font-size:12px;font-weight:650;line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
+#app .pa-aba:active{transform:translateY(1px)}
+#app .pa-div[data-ativa]{--sobe:-14px}
+#app .pa-div[data-ativa] .pa-aba{box-shadow:0 0 0 2px var(--pa-tinta) inset}
+/* a aba tijolo sobe 48 px acima da aba da divisória: é essa parte, à vista, que se toca */
+#app .pa-salta{position:absolute;top:-92px;right:14%;z-index:-1;display:flex;align-items:flex-start;justify-content:center;width:66px;height:70px;padding-top:9px;border-radius:9px 9px 0 0;
+  background:var(--pa-tijolo);color:var(--pa-sobre-tijolo);font:700 10.5px/1.05 var(--pa-mono);letter-spacing:.04em;text-transform:uppercase;text-align:center;
+  box-shadow:0 -4px 12px -6px rgba(120,30,10,.6);animation:pa-salta var(--pa-t3) var(--pa-mola) both}
+@keyframes pa-salta{from{transform:translateY(22px)}to{transform:none}}
+#app .pa-bolso{position:absolute;left:-6px;right:-6px;bottom:0;height:112px;z-index:20;border-radius:6px 6px 16px 16px;padding:22px 18px 12px;
+  background:linear-gradient(180deg,var(--pa-kraft2) 0,var(--pa-kraft2) 5px,var(--pa-kraft) 5px,var(--pa-kraft) 100%);color:var(--pa-kraft-tinta);
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset,var(--pa-sombra2);
+  -webkit-mask:radial-gradient(circle 24px at 50% -6px,transparent 23px,#000 24px);mask:radial-gradient(circle 24px at 50% -6px,transparent 23px,#000 24px)}
+#app .pa-bolso::before,#app .pa-bolso::after{content:"";position:absolute;top:8px;bottom:8px;width:9px;opacity:.5;
+  background:repeating-linear-gradient(180deg,rgba(40,25,10,.38) 0 1px,transparent 1px 7px)}
+#app .pa-bolso::before{left:5px}
+#app .pa-bolso::after{right:5px}
+#app .pa-elastico{position:absolute;top:0;bottom:0;right:58px;width:7px;background:linear-gradient(90deg,#3a2a1c,#5b4330 45%,#2c1f14);box-shadow:1px 0 3px rgba(0,0,0,.3)}
+:root[data-tema=escuro] #app .pa-elastico{background:linear-gradient(90deg,#0c0d0f,#40454e 45%,#0a0b0d)}
+#app .pa-bolso-linha{display:flex;align-items:center;gap:8px;max-width:calc(100% - 64px)}
+#app .pa-etiqueta{display:inline-block;white-space:nowrap;padding:3px 8px;border-radius:3px;background:var(--pa-etiqueta);color:var(--pa-tinta);font:600 10.5px/1.3 var(--pa-mono);letter-spacing:.07em;text-transform:uppercase;
+  box-shadow:0 1px 1px rgba(40,25,10,.18);transform:rotate(-1deg)}
+#app .pa-alerta{display:flex;align-items:center;gap:10px;width:calc(100% - 40px);min-height:44px;margin:8px 0 0 -8px;padding:0 8px;text-align:left;border-radius:10px}
+/* escolhido, o bolso ganha o mesmo aro das abas e a dica diz onde está a lista */
+#app .pa-alerta[aria-pressed=true]{box-shadow:0 0 0 2px var(--pa-kraft-tinta) inset}
+#app .pa-alerta .pa-dica-aqui,#app .pa-alerta[aria-pressed=true] .pa-dica-ver{display:none}
+#app .pa-alerta[aria-pressed=true] .pa-dica-aqui{display:inline}
+#app .pa-alerta .pa-ic{width:20px;height:20px;stroke-width:2;flex:none}
+#app .pa-alerta strong{display:block;font-size:16.5px;font-weight:750;letter-spacing:-.015em;line-height:1.2}
+#app .pa-alerta small{display:block;font-size:13px;font-weight:550;opacity:.92;margin-top:1px}
+
+/* convite do pedido, busca e seletor da aba */
+#app .pa-convite{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;margin-bottom:14px;border-radius:18px;background:var(--pa-papel);box-shadow:var(--pa-sombra);transition:transform var(--pa-t1)}
+#app .pa-convite:active{transform:scale(.985)}
+#app .pa-convite i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--pa-acao);color:var(--pa-sobre-acao);flex:none}
+#app .pa-convite-texto{flex:1;min-width:0}
+#app .pa-convite strong{display:block;font-size:16.5px;font-weight:700;letter-spacing:-.015em}
+#app .pa-convite small{display:block;font-size:13.5px;color:var(--pa-suave);margin-top:1px}
+#app .pa-seta{width:16px;height:16px;color:var(--pa-suave);stroke-width:2.2}
+#app .pa-busca{position:relative;display:block;margin-bottom:16px}
+#app .pa-busca .pa-ic{position:absolute;left:12px;top:50%;margin-top:-9px;width:18px;height:18px;color:var(--pa-suave);pointer-events:none}
+#app .pa-busca input{width:100%;height:44px;padding:0 12px 0 38px;border:0;border-radius:13px;background:var(--pa-fio);color:var(--pa-tinta);font-size:16px}
+#app .pa-busca input::placeholder{color:var(--pa-suave)}
+#app .pa-busca input:focus{outline:2px solid var(--pa-acao);outline-offset:0}
+#app .pa-secao{margin-bottom:22px}
+#app .pa-secao-cab{display:flex;align-items:baseline;gap:8px;padding:0 6px 8px}
+#app .pa-secao-cab h3{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--pa-suave)}
+#app .pa-secao-cab small{margin-left:auto;font:600 12.5px/1 var(--pa-mono);color:var(--pa-suave)}
+#app .pa-ponto{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c,var(--pa-leve));flex:none;box-shadow:0 0 0 1px rgba(40,25,10,.15) inset}
+
+/* ===== fichas de documento e selos ===== */
+#app .pa-cartao{background:var(--pa-papel);border-radius:20px;box-shadow:var(--pa-sombra);overflow:hidden}
+#app .pa-ficha+.pa-ficha{border-top:1px solid var(--pa-fio)}
+#app .pa-ficha-bt{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:11px 14px 11px 12px;text-align:left;transition:background-color var(--pa-t1)}
+#app .pa-ficha-bt:active{background:var(--pa-fio)}
+#app .pa-ficha[data-escolhida] .pa-ficha-bt{background:var(--pa-acao-bg)}
+#app .pa-folhinha{position:relative;width:34px;height:42px;flex:none;border-radius:4px 10px 4px 4px;background:var(--pa-papel2);box-shadow:0 0 0 1px var(--pa-fio2) inset}
+#app .pa-folhinha::before{content:"";position:absolute;left:7px;right:9px;top:12px;height:14px;background:repeating-linear-gradient(180deg,var(--pa-fio2) 0 2px,transparent 2px 5px)}
+#app .pa-folhinha::after{content:"";position:absolute;left:0;top:0;width:100%;height:5px;border-radius:4px 10px 0 0;background:var(--c,var(--pa-leve))}
+#app .pa-ficha-texto{flex:1;min-width:0}
+#app .pa-ficha-texto strong{display:block;font-size:16.5px;font-weight:650;letter-spacing:-.012em;line-height:1.25}
+#app .pa-ficha-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin-top:5px}
+#app .pa-ficha-texto small{display:block;font:500 12.5px/1.3 var(--pa-mono);color:var(--pa-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .pa-selo{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 9px 0 7px;border-radius:7px;font-size:12.5px;font-weight:700;white-space:nowrap;letter-spacing:.005em;
+  background:var(--pa-neutro-bg);color:var(--pa-neutro);flex:none}
+#app .pa-selo::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#app .pa-selo[data-nivel=ok]{background:var(--pa-ok-bg);color:var(--pa-ok)}
+#app .pa-selo[data-nivel=perto]{background:var(--pa-perto-bg);color:var(--pa-perto)}
+#app .pa-selo[data-nivel=venc]{background:var(--pa-venc-bg);color:var(--pa-venc)}
+#app .pa-selo[data-nivel=falta]{background:transparent;color:var(--pa-venc);box-shadow:0 0 0 1.5px var(--pa-venc) inset}
+#app .pa-selo[data-nivel=falta]::before{background:transparent;box-shadow:0 0 0 1.5px currentColor inset}
+#app .pa-vazio{display:grid;justify-items:center;gap:6px;padding:30px 22px 28px;text-align:center}
+#app .pa-vazio svg{width:72px;height:60px;margin-bottom:6px}
+#app .pa-vazio strong{font-size:19px;font-weight:750;letter-spacing:-.02em}
+#app .pa-vazio span{font-size:15px;color:var(--pa-suave);max-width:30ch}
+
+/* ===== pedido ===== */
+#app .pa-campo-para{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px;color:var(--pa-suave)}
+#app .pa-campo-para input{flex:1;min-width:0;height:44px;padding:0 10px;border:0;border-radius:10px;background:var(--pa-fio);color:var(--pa-tinta);font-size:16px;font-weight:600}
+#app .pa-campo-para input:focus{outline:2px solid var(--pa-acao);outline-offset:0}
+#app .pa-seg{display:flex;gap:3px;padding:3px;margin:0 0 16px;border-radius:13px;background:var(--pa-fio)}
+#app .pa-seg button{flex:1;min-height:44px;border-radius:10px;font-size:14.5px;font-weight:650;color:var(--pa-suave);text-align:center;transition:color var(--pa-t1),background-color var(--pa-t1)}
+#app .pa-seg button[aria-pressed=true]{background:var(--pa-papel);color:var(--pa-tinta);box-shadow:0 1px 2px rgba(40,25,10,.14),0 3px 8px -3px rgba(40,25,10,.2)}
+#app .pa-enchendo{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:14px 16px;margin-bottom:18px;border-radius:20px;background:var(--pa-papel);box-shadow:var(--pa-sombra)}
+#app .pa-mini{width:96px;height:78px;flex:none;overflow:visible}
+#app .pa-mini .pa-mini-folha{transition:transform var(--pa-t3) var(--pa-mola),opacity var(--pa-t2)}
+#app .pa-mini .pa-mini-folha[data-fora]{transform:translateY(-16px);opacity:0}
+#app .pa-mini .pa-mini-elas{transition:opacity var(--pa-t2)}
+#app .pa-enchendo-texto{flex:1;min-width:0}
+#app .pa-enchendo-texto strong{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+#app .pa-enchendo-texto p{font-size:14px;color:var(--pa-suave);margin-top:3px}
+#app .pa-contas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#app .pa-item{display:flex;align-items:center;gap:4px;min-height:62px;padding:6px 6px 6px 4px}
+#app .pa-item+.pa-item{border-top:1px solid var(--pa-fio)}
+#app .pa-marca{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px}
+#app .pa-marca i{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;border:2px solid var(--pa-leve);transition:background-color var(--pa-t1),border-color var(--pa-t1)}
+#app .pa-marca .pa-ic{width:15px;height:15px;stroke-width:3;color:var(--pa-sobre-acao);opacity:0}
+#app .pa-marca[aria-pressed=true] i{background:var(--pa-acao);border-color:var(--pa-acao)}
+#app .pa-marca[aria-pressed=true] .pa-ic{opacity:1}
+#app .pa-marca:disabled{cursor:default}
+#app .pa-marca:disabled i{border-style:dashed;opacity:.55}
+#app .pa-item-texto{flex:1;min-width:0;padding:2px 0}
+#app .pa-item-texto strong{display:block;font-size:16px;font-weight:620;line-height:1.25;letter-spacing:-.01em}
+#app .pa-item-texto .pa-item-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}
+#app .pa-item-texto .pa-item-meta small{font:500 11.5px/1.3 var(--pa-mono);letter-spacing:-.02em;color:var(--pa-suave)}
+#app .pa-item-acao{min-height:44px;padding:0 10px;border-radius:12px;font-size:14.5px;font-weight:700;color:var(--pa-acao);white-space:nowrap}
+#app .pa-tirar{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;color:var(--pa-suave)}
+#app .pa-tirar .pa-ic{width:17px;height:17px;stroke-width:2.2}
+#app .pa-incluir{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--pa-fio);background:var(--pa-papel2)}
+#app .pa-incluir input{flex:1;min-width:0;height:44px;padding:0 12px;border:0;border-radius:12px;background:var(--pa-papel);box-shadow:0 0 0 1px var(--pa-fio2) inset;color:var(--pa-tinta);font-size:16px}
+#app .pa-incluir input::placeholder{color:var(--pa-suave)}
+#app .pa-incluir input:focus{outline:2px solid var(--pa-acao);outline-offset:0}
+#app .pa-nota{font-size:13px;line-height:1.4;color:var(--pa-suave);padding:10px 6px 0}
+#app .pa-montar-topo{flex:1 1 100%}
+#app .pa-montar-pe{margin-top:18px}
+
+/* botões */
+#app .pa-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:14px;font-size:16px;font-weight:650;white-space:nowrap;transition:transform var(--pa-t1),background-color var(--pa-t1)}
+#app .pa-btn:active{transform:scale(.97)}
+#app .pa-btn .pa-ic{width:19px;height:19px;stroke-width:2.1}
+#app .pa-btn-pri{background:var(--pa-acao);color:var(--pa-sobre-acao);box-shadow:0 10px 22px -12px var(--pa-acao)}
+#app .pa-btn-sec{background:var(--pa-fio);color:var(--pa-tinta)}
+#app .pa-btn-largo{width:100%;min-height:54px;border-radius:16px;font-size:17px}
+#app .pa-btn-pri:disabled{opacity:.45;cursor:default;box-shadow:none}
+
+/* ===== documento ===== */
+#app .pa-doc-cab{display:flex;align-items:flex-start;gap:12px;padding:4px 4px 16px}
+#app .pa-doc-cab h1{font-size:30px;font-weight:800;letter-spacing:-.033em;line-height:1.08}
+#app .pa-doc-cab .pa-selo{margin-top:10px;min-height:30px;font-size:13.5px;padding:0 11px 0 9px}
+#app .pa-mesa{position:relative;display:grid;place-items:center;padding:22px 16px 16px;margin-bottom:16px;border-radius:22px;
+  background:radial-gradient(120% 90% at 50% 0,var(--pa-kraft) 0,var(--pa-kraft3) 100%);overflow:hidden}
+#app .pa-previa{width:128px;height:168px;filter:drop-shadow(0 14px 18px rgba(40,25,10,.35));transform:rotate(-2deg)}
+#app .pa-arquivo{margin-top:14px;padding:4px 10px;border-radius:4px;background:var(--pa-etiqueta);color:var(--pa-tinta);font:600 12.5px/1.3 var(--pa-mono);box-shadow:0 1px 1px rgba(40,25,10,.2);max-width:100%;overflow-wrap:anywhere;text-align:center}
+#app .pa-dados{display:grid;grid-template-columns:1fr 1fr}
+#app .pa-dado{padding:12px 16px 13px;min-width:0}
+#app .pa-dado:nth-child(n+3){border-top:1px solid var(--pa-fio)}
+#app .pa-dado:nth-child(2n){border-left:1px solid var(--pa-fio)}
+#app .pa-dado dt{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pa-suave);margin-bottom:5px}
+#app .pa-dado dd{font:600 15.5px/1.3 var(--pa-mono);overflow-wrap:anywhere}
+#app .pa-data{width:100%;height:44px;margin:-6px 0 -6px -8px;padding:0 8px;border:0;border-radius:10px;background:var(--pa-fio);color:var(--pa-tinta);font:600 15px/1 var(--pa-mono);min-width:0}
+#app .pa-data:focus{outline:2px solid var(--pa-acao);outline-offset:0}
+#app .pa-linha-cfg{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px 8px 16px}
+#app .pa-linha-cfg+.pa-linha-cfg{border-top:1px solid var(--pa-fio)}
+#app .pa-linha-cfg span{flex:1;min-width:0}
+#app .pa-linha-cfg b{display:block;font-size:16px;font-weight:620}
+#app .pa-linha-cfg small{display:block;font-size:13.5px;color:var(--pa-suave);margin-top:2px}
+#app .pa-chave{position:relative;width:52px;height:32px;flex:none;border-radius:99px;background:var(--pa-fio2);transition:background-color var(--pa-t2)}
+#app .pa-chave::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform var(--pa-t2) var(--pa-mola)}
+#app .pa-chave[aria-checked=true]{background:var(--pa-ok)}
+#app .pa-chave[aria-checked=true]::after{transform:translateX(20px)}
+#app .pa-chave::before{content:"";position:absolute;inset:-6px -2px}
+#app .pa-doc-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+#app .pa-doc-grade+.pa-secao{margin-top:22px}
+#app .pa-doc-acoes .pa-btn{white-space:normal;line-height:1.15;text-align:center;padding:0 12px}
+#app .pa-hist li{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px}
+#app .pa-hist li+li{border-top:1px solid var(--pa-fio)}
+#app .pa-hist li b{flex:1;min-width:0;font-size:15.5px;font-weight:600}
+#app .pa-hist li small{display:block;font-size:13px;font-weight:500;color:var(--pa-suave);margin-top:1px}
+#app .pa-hist li time{font:600 13px/1 var(--pa-mono);color:var(--pa-suave);white-space:nowrap}
+#app .pa-hist li[data-novo]{animation:pa-novo var(--pa-realce) ease-out}
+@keyframes pa-novo{0%,35%{background:var(--pa-acao-bg)}100%{background:transparent}}
+
+/* ===== coluna lateral (tablet e tela ampla) ===== */
+#app .pa-lateral{display:none;flex-direction:column;gap:16px;min-height:0;padding:16px 12px 14px;background:var(--pa-papel2);border-right:1px solid var(--pa-fio);overflow-y:auto}
+#app .pa-marca-app{display:flex;align-items:center;gap:10px;padding:2px 8px 0;font-size:21px;font-weight:800;letter-spacing:-.035em}
+#app .pa-marca-app i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--pa-kraft2);color:var(--pa-kraft-tinta)}
+#app .pa-marca-app small{display:block;font:600 11px/1.2 var(--pa-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--pa-suave)}
+#app .pa-nav{display:grid;gap:2px}
+#app .pa-nav button{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:0 10px;border-radius:11px;font-size:15px;font-weight:600;transition:background-color var(--pa-t1)}
+#app .pa-nav button .pa-ic{width:19px;height:19px;color:var(--pa-acao)}
+#app .pa-nav button small{margin-left:auto;font:600 12.5px/1 var(--pa-mono);color:var(--pa-suave)}
+#app .pa-nav button[aria-current=page]{background:var(--pa-acao-bg);color:var(--pa-acao)}
+#app .pa-novo-lat{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;margin-top:-10px;padding:0 10px;border-radius:11px;font-size:15px;font-weight:650;color:var(--pa-acao);box-shadow:0 0 0 1.5px var(--pa-fio2) inset;transition:background-color var(--pa-t1)}
+#app .pa-novo-lat .pa-ic{width:19px;height:19px;stroke-width:2.2}
+#app .pa-rot{padding:0 10px 6px;font:600 11px/1.2 var(--pa-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pa-suave)}
+#app .pa-nav-abas button .pa-ponto{width:11px;height:11px}
+#app .pa-nav-abas button em{font-style:normal;margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+#app .pa-nav-abas button em i{font:700 10.5px/1 var(--pa-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--pa-venc)}
+#app .pa-plano-atalho{margin-top:auto;display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:14px;background:var(--pa-papel);box-shadow:var(--pa-sombra);font-size:13.5px;line-height:1.3;color:var(--pa-suave);text-align:left}
+#app .pa-plano-atalho b{display:block;font-size:14.5px;color:var(--pa-tinta)}
+#app .pa-plano-atalho .pa-ic{color:var(--pa-acao)}
+
+/* ===== terceira coluna (tela ampla) ===== */
+#app .pa-inspetor{display:none;min-height:0;overflow-y:auto;padding:22px 20px 28px;background:var(--pa-papel);border-left:1px solid var(--pa-fio)}
+#app .pa-insp-cab{margin-bottom:14px}
+#app .pa-insp-cab h2{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:2px}
+#app .pa-insp-cab p{font-size:14px;color:var(--pa-suave);margin-top:4px}
+#app .pa-linha-tempo{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding-left:16px}
+#app .pa-linha-tempo::before{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--pa-fio2)}
+#app .pa-tempo-bt{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 10px;border-radius:12px;text-align:left;transition:background-color var(--pa-t1)}
+#app .pa-tempo-bt::before{content:"";position:absolute;left:-15px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--pa-papel);box-shadow:0 0 0 2px var(--cor-n,var(--pa-leve)) inset}
+#app .pa-tempo-bt time{width:52px;flex:none;font:700 13px/1.2 var(--pa-mono);color:var(--pa-suave)}
+#app .pa-tempo-bt>span{flex:1;min-width:0;display:grid;justify-items:start;gap:4px;font-size:14.5px;font-weight:600;line-height:1.25}
+#app .pa-tempo-bt[data-nivel=venc]{--cor-n:var(--pa-venc)}
+#app .pa-tempo-bt[data-nivel=perto]{--cor-n:var(--pa-perto)}
+#app .pa-tempo-bt[data-nivel=ok]{--cor-n:var(--pa-ok)}
+#app .pa-hoje-marca{display:flex;align-items:center;gap:8px;margin:2px 0 2px -16px;font:700 11px/1 var(--pa-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--pa-acao)}
+#app .pa-hoje-marca::before{content:"";width:12px;height:2px;background:var(--pa-acao)}
+#app .pa-hoje-marca::after{content:"";flex:1;height:1px;background:var(--pa-acao);opacity:.4}
+
+/* ===== pacote (folha no celular, terceira coluna na tela ampla) ===== */
+#app .pa-arquivos{display:grid;gap:0}
+#app .pa-arquivos li{display:flex;align-items:center;gap:10px;min-height:42px;padding:7px 14px;font:600 13px/1.3 var(--pa-mono);overflow-wrap:anywhere}
+#app .pa-arquivos li+li{border-top:1px solid var(--pa-fio)}
+#app .pa-arquivos li .pa-ic{width:17px;height:17px;stroke-width:2.2;color:var(--pa-ok)}
+#app .pa-depois li .pa-ic{color:var(--pa-venc)}
+#app .pa-depois li{font-family:var(--pa-fonte);font-size:14.5px}
+#app .pa-mensagem{padding:14px 16px;border-radius:16px;background:var(--pa-papel2);box-shadow:0 0 0 1px var(--pa-fio) inset;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#app .pa-subtit{display:flex;align-items:baseline;gap:8px;margin:16px 4px 8px;font-size:13px;font-weight:700;color:var(--pa-suave)}
+#app .pa-subtit small{margin-left:auto;font:600 12px/1 var(--pa-mono)}
+#app .pa-btn-duas{display:grid;text-align:left;line-height:1.15}
+#app .pa-btn-duas small{font-size:11px;font-weight:600;opacity:.85;letter-spacing:.01em}
+#app .pa-item-acao .pa-btn-duas{text-align:center}
+
+/* ===== doca de vidro ===== */
+#app .pa-doca{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;align-items:center;gap:10px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+#app .pa-doca>*{pointer-events:auto}
+#app .pa-abas-doca{display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--pa-vidro);border:1px solid var(--pa-vidro-fio);box-shadow:var(--pa-sombra2);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6)}
+#app .pa-abas-doca button{display:grid;justify-items:center;gap:2px;min-width:84px;min-height:50px;padding:6px 12px 5px;border-radius:999px;font-size:11.5px;font-weight:650;color:var(--pa-suave);transition:color var(--pa-t1),background-color var(--pa-t2),transform var(--pa-t1)}
+#app .pa-abas-doca button:active{transform:scale(.95)}
+#app .pa-abas-doca button[aria-current=page]{background:var(--pa-acao-bg);color:var(--pa-acao)}
+#app .pa-mais{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--pa-acao);color:var(--pa-sobre-acao);
+  box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 14px 28px -10px var(--pa-acao),var(--pa-sombra2);transition:transform var(--pa-t1) var(--pa-mola)}
+#app .pa-mais .pa-ic{width:26px;height:26px;stroke-width:2.3}
+#app .pa-mais:active{transform:scale(.92)}
+
+/* ===== véu, folhas e aviso ===== */
+#app .pa-veu{position:absolute;inset:0;z-index:20;background:var(--pa-veu);opacity:0;pointer-events:none;transition:opacity var(--pa-t2)}
+#app[data-folha] .pa-veu{opacity:1;pointer-events:auto}
+#app .pa-folha{position:absolute;left:0;right:0;bottom:0;z-index:21;display:flex;flex-direction:column;max-height:92%;
+  background:var(--pa-papel);border-radius:28px 28px 0 0;box-shadow:var(--pa-sombra2);transform:translateY(105%);visibility:hidden;transition:transform var(--pa-t2) var(--pa-sai),visibility 0s var(--pa-t2)}
+#app[data-folha=planos] .pa-folha[data-folha=planos],#app[data-folha=novo] .pa-folha[data-folha=novo],#app[data-folha=pacote] .pa-folha[data-folha=pacote]{transform:none;visibility:visible;transition:transform var(--pa-t3) var(--pa-mola),visibility 0s}
+#app .pa-folha:focus{outline:none}
+#app .pa-folha-cab{flex:none;padding:8px 18px 4px;touch-action:none}
+#app .pa-puxador{width:38px;height:5px;margin:0 auto 12px;border-radius:99px;background:var(--pa-fio2)}
+#app .pa-folha-topo{display:flex;align-items:center;gap:10px}
+#app .pa-folha-topo h2{flex:1;font-size:21px;font-weight:800;letter-spacing:-.028em}
+#app .pa-fechar{display:grid;place-items:center;width:44px;height:44px;margin-right:-6px;border-radius:50%;color:var(--pa-suave)}
+#app .pa-fechar i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--pa-fio)}
+#app .pa-fechar .pa-ic{width:15px;height:15px;stroke-width:2.6}
+#app .pa-folha-miolo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 8px}
+#app .pa-folha-pe{flex:none;padding:10px 18px calc(16px + env(safe-area-inset-bottom));background:var(--pa-papel);border-top:1px solid var(--pa-fio)}
+#app .pa-folha-pe .pa-btn+.pa-btn{margin-top:6px}
+#app .pa-miudo{margin-top:8px;font-size:12.5px;line-height:1.4;color:var(--pa-suave);text-align:center}
+#app .pa-preco-lead{font-size:15px;color:var(--pa-suave);margin:2px 0 14px}
+#app .pa-opcoes-plano{display:grid;gap:10px;margin-bottom:16px}
+#app .pa-opcao{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:12px 14px;border-radius:16px;box-shadow:0 0 0 1.5px var(--pa-fio2) inset;text-align:left;transition:box-shadow var(--pa-t1),background-color var(--pa-t1)}
+#app .pa-opcao[aria-checked=true]{box-shadow:0 0 0 2.5px var(--pa-acao) inset;background:var(--pa-acao-bg)}
+#app .pa-opcao i{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;box-shadow:0 0 0 2px var(--pa-leve) inset}
+#app .pa-opcao[aria-checked=true] i{box-shadow:0 0 0 7px var(--pa-acao) inset}
+#app .pa-opcao span{flex:1;min-width:0}
+#app .pa-opcao b{display:block;font-size:16px;font-weight:700}
+#app .pa-opcao small{display:block;font-size:13.5px;color:var(--pa-suave);margin-top:1px}
+#app .pa-opcao em{font-style:normal;font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#app .pa-opcao mark{position:absolute;top:-9px;right:14px;padding:2px 8px;border-radius:6px;background:var(--pa-ok);color:var(--pa-papel);font:700 11px/1.4 var(--pa-mono);letter-spacing:.04em;text-transform:uppercase}
+#app .pa-vantagens{display:grid;gap:12px;margin:4px 0 8px}
+#app .pa-vantagens li{display:flex;gap:12px;font-size:15.5px;line-height:1.35}
+#app .pa-vantagens li .pa-ic{color:var(--pa-acao);margin-top:1px}
+#app .pa-vantagens li small{display:block;font-size:13.5px;color:var(--pa-suave)}
+#app .pa-modelos{display:grid;gap:10px;margin:4px 0 16px}
+#app .pa-rotulo-campo{display:block;font-size:13px;font-weight:700;color:var(--pa-suave);margin:0 2px 6px}
+#app .pa-entrada{display:block;width:100%;height:50px;padding:0 14px;border:0;border-radius:14px;background:var(--pa-fio);color:var(--pa-tinta);font-size:17px}
+#app .pa-entrada::placeholder{color:var(--pa-suave)}
+#app .pa-entrada:focus{outline:2.5px solid var(--pa-acao);outline-offset:0}
+#app .pa-aviso{position:absolute;left:50%;bottom:98px;z-index:30;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 28px);min-height:48px;padding:4px 6px 4px 18px;border-radius:18px;
+  background:var(--pa-tinta);color:var(--pa-fundo);font-size:15px;font-weight:550;line-height:1.3;box-shadow:var(--pa-sombra2);opacity:0;transform:translate(-50%,14px);pointer-events:none;
+  transition:opacity var(--pa-t2),transform var(--pa-t2) var(--pa-sai)}
+#app .pa-aviso[data-visivel]{opacity:1;transform:translate(-50%,0);pointer-events:auto;transition:opacity var(--pa-t2),transform var(--pa-t3) var(--pa-mola)}
+#app .pa-aviso span{min-width:0;padding:6px 0;overflow-wrap:anywhere}
+#app .pa-aviso button{flex:none;min-height:44px;padding:0 14px;border-radius:14px;font-weight:750;color:var(--pa-fundo);white-space:nowrap}
+#app .pa-aviso button[hidden]{display:none}
+#app .pa-aviso:not(:has(button:not([hidden]))){padding-right:18px}
+
+@media (hover:hover) and (pointer:fine){
+  #app .pa-nav button:hover,#app .pa-novo-lat:hover,#app .pa-ficha-bt:hover,#app .pa-tempo-bt:hover,#app .pa-voltar:hover,#app .pa-tirar:hover,#app .pa-item-acao:hover{background:var(--pa-fio)}
+  #app .pa-btn-pri:hover,#app .pa-mais:hover{background:var(--pa-acao2)}
+  #app .pa-btn-sec:hover{background:var(--pa-fio2)}
+  #app .pa-aba:hover{transform:translateY(-2px)}
+  #app .pa-convite:hover{box-shadow:var(--pa-sombra2)}
+  #app .pa-abas-doca button:hover{color:var(--pa-tinta)}
+}
+
+/* ===== tela estreita ===== */
+#app .pa-curto,#app .pa-rot-mini{display:none}
+@container app (max-width:1099px){
+  #app .pa-aba .pa-longo{display:none}
+  #app .pa-aba .pa-curto{display:inline}
+}
+@container app (max-width:359px){
+  #app .pa-aba .pa-curto{display:none}
+  #app .pa-aba .pa-rot-mini{display:inline}
+  #app .pa-dica{display:none}
+  #app .pa-etiqueta{font-size:9.5px;letter-spacing:.05em}
+  #app .pa-bolso{padding:20px 14px 10px}
+  #app .pa-rolo{padding-left:12px;padding-right:12px}
+  #app .pa-aba{padding:4px 6px 6px}
+  #app .pa-aba span{font-size:11px}
+  #app .pa-aba b{font-size:15px}
+  #app .pa-titulo h1{font-size:30px}
+  #app .pa-abas-doca button{min-width:70px;padding:6px 8px 5px}
+  #app .pa-alerta strong{font-size:15px}
+  #app .pa-doc-acoes{grid-template-columns:1fr}
+  /* no telefone baixo, "Montar pacote" tem de caber acima da doca: a frase sai e a pasta e os selos encolhem */
+  #app .pa-enchendo{gap:12px;padding:12px 14px}
+  #app .pa-enchendo .pa-mini{width:72px;height:59px}
+  #app .pa-enchendo-texto p{display:none}
+  #app .pa-contas{gap:4px}
+  #app .pa-contas .pa-selo{min-height:24px;font-size:12px;padding:0 7px 0 6px}
+}
+
+/* ===== tablet e tela ampla: duas e três colunas ===== */
+@container app (min-width:720px){
+  #app{font-size:15px}
+  #app .pa-casca{grid-template-columns:252px minmax(0,1fr)}
+  #app .pa-lateral{display:flex}
+  #app .pa-doca{display:none}
+  #app .pa-barra{position:relative;height:60px;padding:0 20px;background:none!important;border-bottom-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  #app .pa-barra h2{display:none}
+  #app .pa-rolo{padding:0 28px 40px}
+  #app .pa-titulo h1{font-size:38px}
+  #app .pa-pasta{height:232px;margin-top:30px}
+  #app .pa-bolso{height:124px;padding:26px 24px 14px}
+  #app .pa-alerta strong{font-size:18px}
+  #app .pa-aba{height:50px;top:-48px;padding:5px 12px 7px}
+  #app .pa-salta{top:-98px;height:76px}
+  #app .pa-aba b{font-size:19px}
+  #app .pa-aba span{font-size:13px}
+  #app .pa-ficha-texto strong{font-size:15.5px}
+  #app .pa-folha{left:50%;right:auto;bottom:auto;top:9%;width:min(560px,calc(100% - 48px));max-height:82%;border-radius:24px;transform:translate(-50%,-10px) scale(.98);opacity:0;
+    transition:transform var(--pa-t2) var(--pa-sai),opacity var(--pa-t2),visibility 0s var(--pa-t2)}
+  #app[data-folha=planos] .pa-folha[data-folha=planos],#app[data-folha=novo] .pa-folha[data-folha=novo],#app[data-folha=pacote] .pa-folha[data-folha=pacote]{transform:translate(-50%,0);opacity:1;transition:transform var(--pa-t3) var(--pa-mola),opacity var(--pa-t2),visibility 0s}
+  #app .pa-folha-cab{padding-top:18px}
+  #app .pa-puxador{display:none}
+  #app .pa-folha-pe{border-radius:0 0 24px 24px}
+  #app .pa-aviso{bottom:24px}
+  #app .pa-voltar{display:inline-flex}
+  #app[data-vista=gaveta] .pa-voltar,#app[data-vista=pedido] .pa-voltar{visibility:hidden}
+  #app .pa-doc-grade{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:18px;align-items:start}
+  #app .pa-doc-grade .pa-dados{grid-template-columns:minmax(0,1fr)}
+  #app .pa-doc-grade .pa-dado{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:8px 14px;border-left:0;border-top:0}
+  #app .pa-doc-grade .pa-dado+.pa-dado{border-top:1px solid var(--pa-fio)}
+  #app .pa-doc-grade .pa-dado dt{margin:0}
+  #app .pa-doc-grade .pa-dado dd{font-size:14.5px;text-align:right}
+  #app .pa-doc-grade .pa-data{width:auto;margin:-6px -8px -6px 0;font-size:14.5px}
+  #app .pa-doc-grade .pa-mesa{margin:0;padding:26px 14px 18px}
+  #app .pa-previa{width:150px;height:196px}
+  #app .pa-doc-acoes{grid-template-columns:1fr 1fr}
+}
+@container app (min-width:1100px){
+  #app .pa-casca{grid-template-columns:260px minmax(0,1fr) 372px}
+  #app .pa-inspetor{display:block}
+  #app .pa-rolo{padding:0 32px 40px}
+  #app[data-vista=pedido] .pa-montar-pe,#app[data-vista=pedido] .pa-montar-topo{display:none}
+  #app[data-detalhe][data-vista=pedido] .pa-montar-pe{display:block}
+  /* o documento aberto na terceira coluna: uma coluna só, como no celular */
+  #app .pa-insp-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-10px -8px 2px 0}
+  #app .pa-insp-topo .pa-rotulo{margin:0}
+  #app .pa-insp-doc .pa-doc-cab{padding:0 0 14px}
+  #app .pa-insp-doc .pa-doc-cab h1{font-size:25px}
+  #app .pa-insp-doc .pa-doc-grade{display:block}
+  #app .pa-insp-doc .pa-doc-grade .pa-mesa{margin:0 0 14px;padding:20px 14px 16px}
+  #app .pa-insp-doc .pa-previa{width:120px;height:157px}
+}
+@media (prefers-reduced-motion:reduce){
+  #app *,#app *::before,#app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
+</head>
+<body>
+<main id="app" data-estado="1" data-vista="gaveta">
+  <svg class="pa-so-leitor" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="pa-i-pasta" viewBox="0 0 24 24"><path d="M3.5 8.5V18a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2h-6.2L10.6 5.2a1.6 1.6 0 0 0-1.2-.7H5.5a2 2 0 0 0-2 2z"/><path d="M3.5 11h17"/></symbol>
+      <symbol id="pa-i-pedido" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 3.5h6v2.5H9zM8.5 11l1.6 1.6 2.8-3M8.5 16.5l1.6 1.6 2.8-3M15 11.5h1.5M15 17h1.5"/></symbol>
+      <symbol id="pa-i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="pa-i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></symbol>
+      <symbol id="pa-i-seta" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="pa-i-voltar" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="pa-i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="pa-i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+      <symbol id="pa-i-alerta" viewBox="0 0 24 24"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4.2M12 17.2v.1"/></symbol>
+      <symbol id="pa-i-selo" viewBox="0 0 24 24"><path d="M12 3l2.4 1.8 3-.2.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3-.2L12 21l-2.4-1.8-3 .2-.9-2.9-2.4-1.8 1-2.8-1-2.8 2.4-1.8.9-2.9 3 .2z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.6"/></symbol>
+      <symbol id="pa-i-copiar" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11.5" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2"/></symbol>
+      <symbol id="pa-i-renovar" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13.3 4.7M4.5 12a7.5 7.5 0 0 1 13.3-4.7"/><path d="M18.3 3.5v4h-4M5.7 20.5v-4h4"/></symbol>
+      <symbol id="pa-i-clipe" viewBox="0 0 24 24"><path d="M19 11.5l-7.2 7.2a4.6 4.6 0 0 1-6.5-6.5l7.6-7.6a3 3 0 0 1 4.3 4.3l-7.4 7.4a1.5 1.5 0 0 1-2.2-2.2l6.8-6.8"/></symbol>
+      <symbol id="pa-i-envio" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7l8 6 8-6"/></symbol>
+      <symbol id="pa-i-loja" viewBox="0 0 24 24"><path d="M4 9.5L5.5 4.5h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12v7.5h13V12M10 19.5v-4.5h4v4.5"/></symbol>
+      <symbol id="pa-i-conta" viewBox="0 0 24 24"><path d="M3.5 9.5L12 4.5l8.5 5M5 9.5v8M9.7 9.5v8M14.3 9.5v8M19 9.5v8M3.5 19.5h17"/></symbol>
+      <symbol id="pa-i-feira" viewBox="0 0 24 24"><path d="M12 4L3.5 19.5h17z"/><path d="M12 4v4M9 19.5l3-7 3 7M2.5 19.5h19"/></symbol>
+      <symbol id="pa-i-sino" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+      <symbol id="pa-i-tirar" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+      <symbol id="pa-i-pacote" viewBox="0 0 24 24"><path d="M4 8.5l8-4 8 4v7l-8 4-8-4z"/><path d="M4 8.5l8 4 8-4M12 12.5v7M8 6.5l8 4"/></symbol>
+      <symbol id="pa-i-sanfona" viewBox="0 0 24 24"><path d="M5 4.5h5.5l1.5 2H19v13H5z"/><path d="M8 9.5h8M8 13h8M8 16.5h5"/></symbol>
+    </defs>
+  </svg>
+  <div class="pa-casca">
+    <aside class="pa-lateral" aria-label="Abas e alertas">
+      <div class="pa-marca-app"><i><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-sanfona"/></svg></i><span>Pasta<small>Cozinha Quintal</small></span></div>
+      <nav class="pa-nav pa-nav-vistas" aria-label="Seções"></nav>
+      <button type="button" class="pa-novo-lat" data-acao="novo"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-mais"/></svg>Novo pedido</button>
+      <div>
+        <p class="pa-rot">Abas da pasta</p>
+        <nav class="pa-nav pa-nav-abas" aria-label="Abas da pasta"></nav>
+      </div>
+      <button type="button" class="pa-plano-atalho" data-acao="planos">
+        <svg class="pa-ic" aria-hidden="true"><use href="#pa-i-selo"/></svg>
+        <span><b>Pasta para empresas</b>14 dias com tudo liberado</span>
+      </button>
+    </aside>
+    <section class="pa-principal">
+      <header class="pa-barra">
+        <button type="button" class="pa-voltar" data-acao="voltar"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-voltar"/></svg><span class="pa-voltar-rot">Gaveta</span></button>
+        <h2 aria-hidden="true">Gaveta</h2>
+        <button type="button" class="pa-teste" data-acao="planos" aria-label="Pasta para empresas: 14 dias grátis, ver os planos"><span><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-selo"/></svg><em class="pa-teste-rot">14 dias grátis</em></span></button>
+      </header>
+      <div class="pa-rolo">
+        <div class="pa-vista" data-vista="gaveta"></div>
+        <div class="pa-vista" data-vista="pedido"></div>
+        <div class="pa-vista" data-vista="documento"></div>
+      </div>
+      <div class="pa-doca">
+        <nav class="pa-abas-doca" aria-label="Seções"></nav>
+        <button type="button" class="pa-mais" data-acao="novo" aria-label="Novo pedido de documentos"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-mais"/></svg></button>
+      </div>
+    </section>
+    <aside class="pa-inspetor" aria-label="Detalhe"></aside>
+    <div class="pa-veu" data-acao="fechar-folha"></div>
+    <section class="pa-folha" data-folha="planos" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="pa-t-planos">
+      <div class="pa-folha-cab"><div class="pa-puxador" aria-hidden="true"></div>
+        <div class="pa-folha-topo"><h2 id="pa-t-planos">Pasta para empresas</h2>
+          <button type="button" class="pa-fechar" data-acao="fechar-folha" aria-label="Fechar"><i><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-fechar"/></svg></i></button></div>
+      </div>
+      <div class="pa-folha-miolo">
+        <p class="pa-preco-lead">14 dias com tudo liberado. Depois, escolha como pagar; cancele quando quiser.</p>
+        <div class="pa-opcoes-plano" role="radiogroup" aria-label="Escolha o plano"></div>
+        <ul class="pa-vantagens">
+          <li><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-pedido"/></svg><span>Pedidos sem limite, a partir de modelos<small>Fornecedor, conta e feira; cada lista você ajusta ao pedido.</small></span></li>
+          <li><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-sino"/></svg><span>Lembrete antes de vencer, para as duas sócias<small>Cada documento avisa no prazo que você escolher.</small></span></li>
+          <li><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-pacote"/></svg><span>Pacote com nome padronizado e resposta pronta<small>E o histórico de quem recebeu cada arquivo.</small></span></li>
+        </ul>
+      </div>
+      <div class="pa-folha-pe">
+        <button type="button" class="pa-btn pa-btn-pri pa-btn-largo" data-acao="comprar">Assinar</button>
+        <button type="button" class="pa-btn pa-btn-largo" data-acao="restaurar">Restaurar compra</button>
+        <p class="pa-miudo">Maquete: os valores são hipótese e nada é cobrado aqui.</p>
+      </div>
+    </section>
+    <section class="pa-folha" data-folha="novo" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="pa-t-novo">
+      <div class="pa-folha-cab"><div class="pa-puxador" aria-hidden="true"></div>
+        <div class="pa-folha-topo"><h2 id="pa-t-novo">Pediram os documentos?</h2>
+          <button type="button" class="pa-fechar" data-acao="fechar-folha" aria-label="Fechar"><i><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-fechar"/></svg></i></button></div>
+      </div>
+      <div class="pa-folha-miolo">
+        <p class="pa-preco-lead">Escolha o tipo de pedido. A lista é só um ponto de partida: você tira e inclui o que quiser.</p>
+        <div class="pa-modelos" role="radiogroup" aria-label="Tipo de pedido"></div>
+        <label class="pa-rotulo-campo" for="pa-quem">Quem pediu</label>
+        <input id="pa-quem" class="pa-entrada" type="text" autocomplete="off" enterkeyhint="done" placeholder="Ex.: Rede Mercado Bom">
+      </div>
+      <div class="pa-folha-pe">
+        <button type="button" class="pa-btn pa-btn-pri pa-btn-largo" data-acao="criar">Conferir com a gaveta</button>
+      </div>
+    </section>
+    <section class="pa-folha" data-folha="pacote" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="pa-t-pacote">
+      <div class="pa-folha-cab"><div class="pa-puxador" aria-hidden="true"></div>
+        <div class="pa-folha-topo"><h2 id="pa-t-pacote">Pacote montado</h2>
+          <button type="button" class="pa-fechar" data-acao="fechar-folha" aria-label="Fechar"><i><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-fechar"/></svg></i></button></div>
+      </div>
+      <div class="pa-folha-miolo pa-pacote-miolo"></div>
+      <div class="pa-folha-pe">
+        <button type="button" class="pa-btn pa-btn-pri pa-btn-largo" data-acao="copiar"><svg class="pa-ic" aria-hidden="true"><use href="#pa-i-copiar"/></svg>Copiar mensagem e registrar</button>
+      </div>
+    </section>
+    <div class="pa-aviso" role="status" aria-live="polite"><span></span><button type="button" data-acao="desfazer">Desfazer</button></div>
+  </div>
+</main>
+<template id="maquete-miniatura">
+<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Miniatura da Pasta: a pasta sanfonada de kraft aberta em leque, com abas coloridas e uma aba tijolo saltando">
+  <rect width="320" height="180" fill="#f4eee3"/>
+  <text x="24" y="30" font-family="Menlo,monospace" font-size="8" font-weight="600" fill="#65553f" letter-spacing="1">COZINHA QUINTAL</text>
+  <text x="24" y="52" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="22" font-weight="800" fill="#2a2017" letter-spacing="-.7">Gaveta</text>
+  <rect x="226" y="34" width="72" height="18" rx="9" fill="#efe0cb"/><text x="262" y="46.5" text-anchor="middle" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="8.5" font-weight="700" fill="#6e4219">14 dias grátis</text>
+  <rect x="30" y="76" width="260" height="80" rx="8" fill="#a87437"/>
+  <g transform="rotate(-5 60 190)"><rect x="24" y="80" width="78" height="60" rx="6" fill="#ecc761"/><text x="32" y="94" font-family="Menlo,monospace" font-size="10" font-weight="700" fill="#2a2017">5</text></g>
+  <g transform="rotate(-2.5 110 190)"><rect x="74" y="78" width="78" height="60" rx="6" fill="#efae96"/><text x="84" y="92" font-family="Menlo,monospace" font-size="10" font-weight="700" fill="#2a2017">4</text></g>
+  <rect x="160" y="62" width="26" height="30" rx="4" fill="#ad381e"/>
+  <rect x="124" y="70" width="78" height="66" rx="6" fill="#a6cbe0"/><text x="134" y="84" font-family="Menlo,monospace" font-size="10" font-weight="700" fill="#2a2017">5</text>
+  <g transform="rotate(2.5 210 190)"><rect x="174" y="78" width="78" height="60" rx="6" fill="#b2d6a6"/><text x="184" y="92" font-family="Menlo,monospace" font-size="10" font-weight="700" fill="#2a2017">3</text></g>
+  <g transform="rotate(5 260 190)"><rect x="220" y="80" width="78" height="60" rx="6" fill="#cbb8e3"/><text x="230" y="94" font-family="Menlo,monospace" font-size="10" font-weight="700" fill="#2a2017">2</text></g>
+  <path d="M18 112h126a16 16 0 0 0 32 0h126v52a10 10 0 0 1-10 10H28a10 10 0 0 1-10-10z" fill="#cfa067"/>
+  <path d="M18 112h126a16 16 0 0 0 32 0h126v4H18z" fill="#b98546"/>
+  <rect x="262" y="112" width="6" height="62" fill="#3a2a1c"/>
+  <rect x="34" y="128" width="96" height="12" rx="2" fill="#fffaf0"/>
+  <rect x="34" y="148" width="150" height="9" rx="4.5" fill="#2b1a09"/>
+</svg>
+</template>
+<!-- stand:captura:inicio -->
+<script>
+// Stand · captura. Fica logo antes do script do app: neste instante o DOM ainda é exatamente a marcação escrita no
+// arquivo (o app não rodou). É daqui que sai o código do botão "Código", sem guardar uma segunda cópia no arquivo.
+window.__standFonte = "<!doctype html>\n" + document.documentElement.outerHTML;
+</script>
+<!-- stand:captura:fim -->
+<script id="app-script">
+// Pasta: o app sozinho. Tudo é local: os documentos vivem na memória, o "hoje" é fixo e nada sai da página.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var calmo = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // a única duração usada no script vem da variável do CSS (--pa-t1, o tempo do toque)
+  var T1 = Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pa-t1")) * 1000) || 120;
+
+  // ── ajudantes de DOM: nada de HTML em texto; o que vem de dado ou de digitação entra como texto ──
+  function h(tag, attrs, filhos) {
+    var n = document.createElement(tag), k;
+    for (k in attrs || {}) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    [].concat(filhos || []).forEach(function (f) { if (f != null && f !== false) n.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+    return n;
+  }
+  function svg(tag, attrs) { var n = document.createElementNS(SVGNS, tag), k; for (k in attrs) n.setAttribute(k, attrs[k]); return n; }
+  function ic(nome, classe) {
+    var s = svg("svg", {"class": "pa-ic" + (classe ? " " + classe : ""), "aria-hidden": "true"}), u = svg("use", {href: "#pa-i-" + nome});
+    s.appendChild(u); return s;
+  }
+  function $(sel, raiz) { return (raiz || app).querySelector(sel); }
+  function todos(sel, raiz) { return Array.prototype.slice.call((raiz || app).querySelectorAll(sel)); }
+  function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function semAcento(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+
+  // ── datas: o "hoje" da maquete é fixo em 27/11/2026 ──
+  var HOJE = new Date(2026, 10, 27);
+  function dataDe(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function isoDe(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function br(iso) { var p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+  function brCurto(iso) { var p = iso.split("-"); return p[2] + "/" + p[1]; }
+  function diasAte(iso) { return Math.round((dataDe(iso) - HOJE) / 864e5); }
+  function somarDias(n) { var d = new Date(HOJE); d.setDate(d.getDate() + n); return isoDe(d); }
+  var HOJE_ISO = isoDe(HOJE);
+
+  // ── dados fictícios: Cozinha Quintal, marmitaria de duas sócias em Belo Horizonte ──
+  var EMPRESA = {nome: "Cozinha Quintal", prefixo: "Quintal", quem: "Patrícia Nunes"};
+  var ABAS = [
+    {id: "empresa", nome: "Empresa", curto: "Empresa", mini: "Empr.", cor: "var(--pa-c-empresa)"},
+    {id: "socias", nome: "Sócias", curto: "Sócias", mini: "Sócias", cor: "var(--pa-c-socias)"},
+    {id: "certidoes", nome: "Certidões", curto: "Certidões", mini: "Certid.", cor: "var(--pa-c-certidoes)"},
+    {id: "contratos", nome: "Contratos", curto: "Contratos", mini: "Contr.", cor: "var(--pa-c-contratos)"},
+    {id: "comprovantes", nome: "Comprovantes", curto: "Comprov.", mini: "Compr.", cor: "var(--pa-c-comprovantes)"}
+  ];
+  function abaDe(id) { for (var i = 0; i < ABAS.length; i++) if (ABAS[i].id === id) return ABAS[i]; return null; }
+  // D(id, aba, nome, apelido do arquivo, emitido, válido até (ou null), número mascarado, páginas, prazo de renovação em dias, envios)
+  function D(id, aba, nome, apelido, emit, valido, numero, pags, prazo, envios) {
+    return {id: id, aba: aba, nome: nome, apelido: apelido, emit: emit, valido: valido, numero: numero, pags: pags, prazo: prazo,
+      lembrete: valido !== null, envios: (envios || []).map(function (e) { return {para: e[0], motivo: e[1], quando: e[2]}; })};
+  }
+  var docs = [
+    D("cnpj", "empresa", "Cartão de inscrição", "CartaoInscricao", "2026-11-03", "2027-02-01", "XX.XXX.XXX/0001-XX", 1, 90,
+      [["Cooperativa Horizonte", "Abertura de conta", "2026-11-05"], ["Feira Mineira de Sabores", "Inscrição em feira", "2026-11-12"], ["Escola Aquarela", "Cadastro de fornecedor", "2026-11-19"]]),
+    D("contrato_social", "empresa", "Contrato social", "ContratoSocial", "2024-03-18", null, "Registro XXXX.XXX-X", 6, 0,
+      [["Cooperativa Horizonte", "Abertura de conta", "2026-11-05"], ["Escola Aquarela", "Cadastro de fornecedor", "2026-11-19"]]),
+    D("alvara", "empresa", "Alvará de funcionamento", "Alvara", "2025-12-15", "2026-12-15", "Nº XXXXX/2025", 1, 365,
+      [["Feira Mineira de Sabores", "Inscrição em feira", "2026-11-12"]]),
+    D("sanitaria", "empresa", "Licença sanitária", "LicencaSanitaria", "2026-06-30", "2027-06-30", "Nº XXXX-XX/2026", 2, 365,
+      [["Feira Mineira de Sabores", "Inscrição em feira", "2026-11-12"]]),
+    D("ie", "empresa", "Inscrição estadual", "InscricaoEstadual", "2024-04-02", null, "XXX.XXX.XXX/XXXX", 1, 0, []),
+    D("rg_patricia", "socias", "Identidade de Patrícia", "RG_Patricia", "2019-07-10", null, "MG-XX.XXX.XXX", 2, 0,
+      [["Cooperativa Horizonte", "Abertura de conta", "2026-11-05"]]),
+    D("rg_sofia", "socias", "Identidade de Sofia", "RG_Sofia", "2021-02-23", null, "MG-XX.XXX.XXX", 2, 0,
+      [["Cooperativa Horizonte", "Abertura de conta", "2026-11-05"]]),
+    D("end_patricia", "socias", "Residência de Patrícia", "Residencia_Patricia", "2026-10-10", "2027-01-08", "Conta de luz · XXXXXX", 1, 90, []),
+    D("end_sofia", "socias", "Residência de Sofia", "Residencia_Sofia", "2026-10-04", "2027-01-02", "Conta de água · XXXXXX", 1, 90, []),
+    D("cert_federal", "certidoes", "Certidão negativa federal", "CertidaoFederal", "2026-05-26", "2026-11-22", "XXXX.XXXX.XXXX", 1, 180,
+      [["Escola Aquarela", "Cadastro de fornecedor", "2026-08-03"], ["Feira Mineira de Sabores", "Inscrição em feira", "2026-10-02"], ["Cooperativa Horizonte", "Abertura de conta", "2026-11-05"]]),
+    D("cert_estadual", "certidoes", "Certidão negativa estadual", "CertidaoEstadual", "2026-09-10", "2026-12-09", "Nº XXXXXXXX", 1, 90,
+      [["Escola Aquarela", "Cadastro de fornecedor", "2026-11-19"]]),
+    D("cert_municipal", "certidoes", "Certidão negativa municipal", "CertidaoMunicipal", "2026-08-17", "2027-02-14", "Nº XXXXX/2026", 1, 180,
+      [["Feira Mineira de Sabores", "Inscrição em feira", "2026-11-12"]]),
+    D("cert_trabalhista", "certidoes", "Certidão trabalhista", "CertidaoTrabalhista", "2026-09-19", "2027-03-18", "Nº XXXXXXXX/2026", 1, 180, []),
+    D("fgts", "certidoes", "Regularidade do FGTS", "RegularidadeFGTS", "2026-11-20", "2027-01-08", "Nº XXXXXXXXXXXX", 1, 30, []),
+    D("ct_aquarela", "contratos", "Fornecimento à Escola Aquarela", "Contrato_EscolaAquarela", "2026-02-01", "2027-01-31", "Contrato XX/2026", 4, 365, []),
+    D("ct_locacao", "contratos", "Locação da cozinha", "Contrato_Locacao", "2025-08-01", "2027-07-31", "Contrato XX/2025", 7, 730,
+      [["Cooperativa Horizonte", "Abertura de conta", "2026-11-05"]]),
+    D("ct_contab", "contratos", "Serviços de contabilidade", "Contrato_Contabilidade", "2025-01-15", null, "Contrato XX/2025", 3, 0, []),
+    D("end_empresa", "comprovantes", "Endereço da empresa", "EnderecoEmpresa", "2026-10-22", "2027-01-20", "Conta de luz · XXXXXX", 1, 90,
+      [["Escola Aquarela", "Cadastro de fornecedor", "2026-11-19"]]),
+    D("conta", "comprovantes", "Conta bancária", "ContaBancaria", "2026-06-05", null, "Ag. XXXX · C/C XXXXX-X", 1, 0, [])
+  ];
+  function docDe(id) { for (var i = 0; i < docs.length; i++) if (docs[i].id === id) return docs[i]; return null; }
+  function arquivo(d) { return EMPRESA.prefixo + "_" + d.apelido + "_" + d.emit.slice(0, 7) + ".pdf"; }
+  function quebravel(tag, attrs, nome) { var n = h(tag, attrs); nome.split("_").forEach(function (p, i, t) { n.appendChild(i < t.length - 1 ? document.createTextNode(p + "_") : h("span", {style: "white-space:nowrap", text: p})); if (i < t.length - 1) n.appendChild(document.createElement("wbr")); }); return n; }
+
+  // ── o selo nunca é guardado: sai da validade contra o "hoje" ──
+  function nivel(d) { if (!d.valido) return "sem"; var n = diasAte(d.valido); return n < 0 ? "venc" : n <= 30 ? "perto" : "ok"; }
+  function rotuloSelo(d) {
+    var nv = nivel(d), n = d.valido ? diasAte(d.valido) : 0;
+    if (nv === "sem") return "não vence";
+    if (nv === "venc") return n === -1 ? "venceu ontem" : "vencido há " + (-n) + " dias";
+    if (nv === "perto") return n === 0 ? "vence hoje" : n === 1 ? "vence amanhã" : "vence em " + n + " dias";
+    return "em dia";
+  }
+  function selo(d, extra) { return h("span", {"class": "pa-selo" + (extra ? " " + extra : ""), "data-nivel": nivel(d), text: rotuloSelo(d)}); }
+  var PESO = {venc: 0, perto: 1, ok: 2, sem: 3};
+  function porUrgencia(a, b) { return (PESO[nivel(a)] - PESO[nivel(b)]) || ((a.valido || "9999") < (b.valido || "9999") ? -1 : (a.valido || "9999") > (b.valido || "9999") ? 1 : 0); }
+  function daAba(id) { return docs.filter(function (d) { return id === "alerta" ? (nivel(d) === "venc" || nivel(d) === "perto") : d.aba === id; }).sort(porUrgencia); }
+  function contagem() {
+    var c = {venc: 0, perto: 0, ok: 0, sem: 0};
+    docs.forEach(function (d) { c[nivel(d)]++; });
+    return c;
+  }
+  function plural(n, um, varios) { return n + " " + (n === 1 ? um : varios); }
+
+  // ── modelos de pedido (exemplos que a pessoa edita; a Pasta não diz o que é exigido) ──
+  var MODELOS = {
+    fornecedor: {nome: "Cadastro de fornecedor", curto: "Fornecedor", frase: "o cadastro de fornecedor", icone: "loja", para: "Rede Mercado Bom",
+      itens: [["Cartão de inscrição", "cnpj"], ["Contrato social", "contrato_social"], ["Alvará de funcionamento", "alvara"], ["Certidão negativa federal", "cert_federal"],
+        ["Certidão negativa estadual", "cert_estadual"], ["Comprovante de endereço da empresa", "end_empresa"], ["Carta de referência comercial", null]]},
+    conta: {nome: "Abertura de conta", curto: "Conta", frase: "a abertura de conta", icone: "conta", para: "Cooperativa Horizonte",
+      itens: [["Cartão de inscrição", "cnpj"], ["Contrato social", "contrato_social"], ["Identidade de Patrícia", "rg_patricia"], ["Identidade de Sofia", "rg_sofia"],
+        ["Residência de Patrícia", "end_patricia"], ["Residência de Sofia", "end_sofia"], ["Comprovante de endereço da empresa", "end_empresa"], ["Faturamento dos últimos 12 meses", null]]},
+    feira: {nome: "Inscrição em feira", curto: "Feira", frase: "a inscrição na feira", icone: "feira", para: "Feira Mineira de Sabores",
+      itens: [["Cartão de inscrição", "cnpj"], ["Alvará de funcionamento", "alvara"], ["Licença sanitária", "sanitaria"], ["Certidão negativa municipal", "cert_municipal"], ["Foto da banca montada", null]]}
+  };
+  var ORDEM_MODELOS = ["fornecedor", "conta", "feira"];
+  function itemNovo(rot, docId) { var d = docId && docDe(docId); return {rot: rot, doc: docId || null, inc: !!d && nivel(d) !== "venc"}; }
+  function pedidoNovo(modelo, para) {
+    return {modelo: modelo, para: para || MODELOS[modelo].para, itens: MODELOS[modelo].itens.map(function (x) { return itemNovo(x[0], x[1]); }), enviado: null};
+  }
+  function estadoItem(it) { var d = it.doc && docDe(it.doc); return !d ? "falta" : nivel(d) === "venc" ? "venc" : "pronto"; }
+  function contaPedido(p) {
+    var c = {total: p.itens.length, pronto: 0, venc: 0, falta: 0, inc: 0};
+    p.itens.forEach(function (it) { c[estadoItem(it)]++; if (it.inc && it.doc) c.inc++; });
+    return c;
+  }
+  var pedido = pedidoNovo("fornecedor");
+
+  // ── estado da interface ──
+  var ui = {vista: "gaveta", aba: "certidoes", busca: "", doc: "cert_federal", plano: "anual", novoModelo: "fornecedor", ultimaFolha: null, desfazer: null, relogioAviso: 0};
+  function largo() { return app.clientWidth >= 1100; }
+  function largo2() { return app.clientWidth >= 720; }
+
+  // ── peças ──
+  function titulo(rot, nome, sub) {
+    return h("header", {"class": "pa-titulo"}, h("div", {"class": "pa-titulo-texto"}, [h("span", {"class": "pa-rotulo", text: rot}), h("h1", {text: nome}), sub ? h("p", {text: sub}) : null]));
+  }
+  function secaoCab(nome, conta, cor) {
+    return h("div", {"class": "pa-secao-cab"}, [cor ? h("i", {"class": "pa-ponto", style: "--c:" + cor}) : null, h("h3", {text: nome}), conta != null ? h("small", {text: conta}) : null]);
+  }
+  function ficha(d) {
+    var aba = abaDe(d.aba);
+    return h("li", {"class": "pa-ficha", "data-id": d.id, "data-escolhida": ui.vista === "documento" && ui.doc === d.id},
+      h("button", {type: "button", "class": "pa-ficha-bt", "data-acao": "abrir-doc", "data-doc": d.id}, [
+        h("span", {"class": "pa-folhinha", style: "--c:" + aba.cor, "aria-hidden": "true"}),
+        h("span", {"class": "pa-ficha-texto"}, [h("strong", {text: d.nome}), h("span", {"class": "pa-ficha-meta"}, [selo(d), h("small", {text: d.valido ? "até " + br(d.valido) : "emitido " + br(d.emit)})])]),
+        ic("seta", "pa-seta")
+      ]));
+  }
+  function vazio(cabeca, texto) {
+    var s = svg("svg", {viewBox: "0 0 72 60", "aria-hidden": "true"});
+    s.appendChild(svg("path", {d: "M6 16h22l5 6h33v32H6z", fill: "none", style: "stroke:var(--pa-kraft2)", "stroke-width": "3", "stroke-linejoin": "round"}));
+    s.appendChild(svg("path", {d: "M6 28h60", style: "stroke:var(--pa-kraft2)", "stroke-width": "3"}));
+    s.appendChild(svg("circle", {cx: "36", cy: "41", r: "3", style: "fill:var(--pa-kraft2)"}));
+    return h("div", {"class": "pa-cartao pa-vazio"}, [s, h("strong", {text: cabeca}), h("span", {text: texto})]);
+  }
+
+  // a assinatura: a pasta sanfonada aberta em leque
+  var ANGULOS = [-4, -2, 0, 2, 4];
+  function pasta() {
+    var c = contagem();
+    var p = h("div", {"class": "pa-pasta", role: "group", "aria-label": "Pasta da empresa, aberta em leque"});
+    p.appendChild(h("div", {"class": "pa-fundo-pasta", "aria-hidden": "true"}));
+    ABAS.forEach(function (a, i) {
+      var lista = daAba(a.id), vencido = lista.filter(function (d) { return nivel(d) === "venc"; })[0];
+      var div = h("div", {"class": "pa-div", "data-aba": a.id, "data-ativa": ui.aba === a.id,
+        style: "--c:" + a.cor + ";--x:" + (2 + i * 17.5) + "%;--ax:" + (i * 5.93).toFixed(2) + "%;--aw:72.6%;--z:" + (i + 1) + ";--ang:" + ANGULOS[i] + "deg"});
+      div.appendChild(h("button", {type: "button", "class": "pa-aba", "data-acao": "aba", "data-aba": a.id, "aria-pressed": String(ui.aba === a.id),
+        "aria-label": a.nome + ": " + plural(lista.length, "documento", "documentos") + (vencido ? ", um vencido" : "")},
+        [h("b", {text: String(lista.length)}), h("span", null, [h("span", {"class": "pa-longo", text: a.nome}), h("span", {"class": "pa-curto", text: a.curto}), h("span", {"class": "pa-rot-mini", text: a.mini})])]));
+      if (vencido) div.appendChild(h("button", {type: "button", "class": "pa-salta", "data-acao": "abrir-doc", "data-doc": vencido.id, "aria-label": "Vencido: " + vencido.nome + ", abrir", text: "vencido"}));
+      p.appendChild(div);
+    });
+    var forte = c.perto ? c.perto + (c.perto === 1 ? " vence" : " vencem") + " em 30 dias" : "Nada vence em 30 dias";
+    var fraco = c.venc ? (c.venc === 1 ? "e 1 já venceu" : "e " + c.venc + " já venceram") : "Nenhum documento vencido";
+    p.appendChild(h("div", {"class": "pa-bolso"}, [
+      h("div", {"class": "pa-bolso-linha"}, h("span", {"class": "pa-etiqueta", text: EMPRESA.nome + " · " + docs.length + " docs"})),
+      h("button", {type: "button", "class": "pa-alerta", "data-acao": "aba", "data-aba": "alerta", "aria-pressed": String(ui.aba === "alerta")},
+        [ic(c.venc || c.perto ? "alerta" : "check"), h("span", null, [h("strong", {text: forte}), h("small", null, [fraco, c.venc ? h("span", {"class": "pa-dica"}, [h("span", {"class": "pa-dica-ver", text: " · toque para ver"}), h("span", {"class": "pa-dica-aqui", text: " · na lista abaixo"})]) : null])])]),
+      h("span", {"class": "pa-elastico", "aria-hidden": "true"})
+    ]));
+    return p;
+  }
+
+  function vistaGaveta() {
+    var v = limpar($('.pa-vista[data-vista="gaveta"]')), c = contagem();
+    v.appendChild(titulo("Pasta · " + EMPRESA.nome, "Gaveta", plural(docs.length, "documento", "documentos") + " em " + ABAS.length + " abas" + (c.venc ? " · " + plural(c.venc, "vencido", "vencidos") : "")));
+    v.appendChild(pasta());
+    v.appendChild(h("button", {type: "button", "class": "pa-convite", "data-acao": "novo"}, [
+      h("i", null, ic("pacote")), h("span", {"class": "pa-convite-texto"}, [h("strong", {text: "Pediram os documentos?"}), h("small", {text: "Escolha o pedido; a Pasta monta o pacote."})]), ic("seta", "pa-seta")]));
+    var busca = h("label", {"class": "pa-busca"}, [h("span", {"class": "pa-so-leitor", text: "Buscar em todas as abas"}), ic("busca"),
+      h("input", {type: "text", "class": "pa-campo-busca", placeholder: "Buscar em todas as abas", autocomplete: "off", enterkeyhint: "search"})]);
+    busca.querySelector("input").value = ui.busca;
+    v.appendChild(busca);
+    v.appendChild(h("section", {"class": "pa-secao pa-lista-gaveta"}));
+    desenharLista();
+  }
+  function desenharLista() {
+    var alvo = $(".pa-lista-gaveta");
+    if (!alvo) return;
+    limpar(alvo);
+    var lista, nome, cor = null;
+    if (ui.busca) {
+      var q = semAcento(ui.busca);
+      lista = docs.filter(function (d) { return semAcento(d.nome + " " + abaDe(d.aba).nome + " " + arquivo(d)).indexOf(q) >= 0; }).sort(porUrgencia);
+      nome = "Busca em todas as abas";
+    } else if (ui.aba === "alerta") { lista = daAba("alerta"); nome = "Pede atenção"; }
+    else { var a = abaDe(ui.aba); lista = daAba(a.id); nome = a.nome; cor = a.cor; }
+    alvo.appendChild(secaoCab(nome, plural(lista.length, "documento", "documentos"), cor));
+    if (lista.length) alvo.appendChild(h("ul", {"class": "pa-cartao"}, lista.map(ficha)));
+    else if (ui.busca) alvo.appendChild(vazio("Nada com “" + ui.busca + "”", "Tente outro nome, ou procure pela aba."));
+    else alvo.appendChild(vazio("Tudo em dia", "Nenhum documento vence nos próximos 30 dias."));
+  }
+
+  // ── pedido ──
+  function miniPasta(cp) {
+    var s = svg("svg", {"class": "pa-mini", viewBox: "0 0 96 78", "aria-hidden": "true"});
+    s.appendChild(svg("rect", {x: "6", y: "12", width: "84", height: "62", rx: "6", style: "fill:var(--pa-kraft3)"}));
+    var n = pedido.itens.length, inc = 0;
+    pedido.itens.forEach(function (it, i) {
+      var dentro = it.inc && it.doc;
+      var g = svg("g", {"class": "pa-mini-folha"});
+      if (!dentro) g.setAttribute("data-fora", "");
+      g.appendChild(svg("rect", {x: String(12 + i * (52 / Math.max(n - 1, 1))), y: String(8 + (i % 2) * 4), width: "30", height: "44", rx: "2", style: "fill:var(--pa-papel);stroke:var(--pa-fio2)", "stroke-width": "1"}));
+      s.appendChild(g);
+      if (dentro) inc++;
+    });
+    s.appendChild(svg("path", {d: "M2 34h36a10 10 0 0 0 20 0h36v36a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6z", style: "fill:var(--pa-kraft)"}));
+    s.appendChild(svg("path", {d: "M2 34h36a10 10 0 0 0 20 0h36v3H2z", style: "fill:var(--pa-kraft2)"}));
+    var el = svg("rect", {"class": "pa-mini-elas", x: "72", y: "34", width: "5", height: "42", style: "fill:#3a2a1c", opacity: pedido.enviado ? "1" : "0"});
+    s.appendChild(el);
+    var t = svg("text", {x: "48", y: "62", "text-anchor": "middle", "font-size": "15", "font-weight": "700", style: "fill:var(--pa-kraft-tinta);font-family:var(--pa-mono)"});
+    t.textContent = inc + "/" + n;
+    s.appendChild(t);
+    return s;
+  }
+  function vistaPedido() {
+    var v = limpar($('.pa-vista[data-vista="pedido"]')), m = MODELOS[pedido.modelo], cp = contaPedido(pedido);
+    var cab = titulo("Pedido · " + br(HOJE_ISO), m.nome, null);
+    var para = h("label", {"class": "pa-campo-para"}, [h("span", {text: "para"}), h("input", {type: "text", "class": "pa-campo-quem", "aria-label": "Quem pediu", autocomplete: "off", enterkeyhint: "done"})]);
+    para.querySelector("input").value = pedido.para;
+    cab.firstChild.appendChild(para);
+    v.appendChild(cab);
+    v.appendChild(h("div", {"class": "pa-seg", role: "group", "aria-label": "Modelo do pedido"}, ORDEM_MODELOS.map(function (k) {
+      return h("button", {type: "button", "data-acao": "modelo", "data-modelo": k, "aria-pressed": String(pedido.modelo === k), text: MODELOS[k].curto});
+    })));
+    var contas = h("div", {"class": "pa-contas"}, [
+      h("span", {"class": "pa-selo", "data-nivel": "ok", text: plural(cp.pronto, "pronto", "prontos")}),
+      cp.venc ? h("span", {"class": "pa-selo", "data-nivel": "venc", text: plural(cp.venc, "vencido", "vencidos")}) : null,
+      cp.falta ? h("span", {"class": "pa-selo", "data-nivel": "falta", text: cp.falta + " faltando"}) : null]);
+    v.appendChild(h("div", {"class": "pa-enchendo"}, [miniPasta(cp), h("div", {"class": "pa-enchendo-texto"}, [
+      h("strong", {"class": "pa-num", text: cp.inc + " de " + cp.total + " na pasta"}),
+      h("p", {text: pedido.enviado ? "Envio registrado em " + br(pedido.enviado) + "." : cp.inc === cp.total ? "Tudo pronto para mandar." : "O que falta fica para depois, dito na mensagem."}), contas]),
+      h("div", {"class": "pa-montar-topo"}, h("button", {type: "button", "class": "pa-btn pa-btn-pri pa-btn-largo", "data-acao": "montar", disabled: !cp.inc},
+        [ic("pacote"), "Montar pacote · " + plural(cp.inc, "arquivo", "arquivos")]))]));
+    var lista = h("ul", {"class": "pa-lista-pedido"}, pedido.itens.map(function (it, i) {
+      var d = it.doc && docDe(it.doc), est = estadoItem(it);
+      var meta = h("span", {"class": "pa-item-meta"}, d ? [selo(d), quebravel("small", null, arquivo(d))] : [h("span", {"class": "pa-selo", "data-nivel": "falta", text: "falta"}), h("small", {text: "não está na gaveta"})]);
+      return h("li", {"class": "pa-item", "data-i": i}, [
+        h("button", {type: "button", "class": "pa-marca", "data-acao": "marcar", "data-i": i, "aria-pressed": String(!!(it.inc && d)), disabled: !d,
+          "aria-label": (d ? (it.inc ? "Tirar do pacote: " : "Pôr no pacote: ") : "Ainda não está na gaveta: ") + it.rot}, h("i", null, ic("check"))),
+        h("div", {"class": "pa-item-texto"}, [h("strong", {text: it.rot}), meta]),
+        est === "venc" ? h("button", {type: "button", "class": "pa-item-acao", "data-acao": "abrir-doc", "data-doc": d.id, text: "Renovar"}) : null,
+        est === "falta" ? h("button", {type: "button", "class": "pa-item-acao", "data-acao": "anexar", "data-i": i}, h("span", {"class": "pa-btn-duas"}, ["Anexar", h("small", {text: "demonstração"})])) : null,
+        h("button", {type: "button", "class": "pa-tirar", "data-acao": "tirar", "data-i": i, "aria-label": "Tirar da lista: " + it.rot}, ic("tirar"))
+      ]);
+    }));
+    var incluir = h("div", {"class": "pa-incluir"}, [h("input", {type: "text", "class": "pa-campo-item", placeholder: "Incluir um item próprio", "aria-label": "Nome do item a incluir", autocomplete: "off", enterkeyhint: "done"}),
+      h("button", {type: "button", "class": "pa-btn pa-btn-sec", "data-acao": "incluir", text: "Incluir"})]);
+    v.appendChild(h("section", {"class": "pa-secao"}, [secaoCab("Lista do pedido", plural(cp.total, "item", "itens")), h("div", {"class": "pa-cartao"}, [cp.total ? lista : null,
+      cp.total ? null : h("p", {"class": "pa-nota", style: "padding:18px 16px", text: "Lista vazia. Inclua o que pediram ou troque o modelo."}), incluir]),
+      h("p", {"class": "pa-nota", text: "A Pasta não diz o que cada cadastro exige: a lista é um exemplo; confira com quem pediu e ajuste."})]));
+    v.appendChild(h("div", {"class": "pa-montar-pe"}, h("button", {type: "button", "class": "pa-btn pa-btn-pri pa-btn-largo", "data-acao": "montar", disabled: !cp.inc},
+      [ic("pacote"), "Montar pacote · " + plural(cp.inc, "arquivo", "arquivos")])));
+  }
+
+  // o pacote: nomes no padrão, o que fica para depois e a mensagem pronta
+  function mensagem() {
+    var m = MODELOS[pedido.modelo], vai = [], depois = [];
+    pedido.itens.forEach(function (it) {
+      var d = it.doc && docDe(it.doc);
+      if (it.inc && d) vai.push(arquivo(d));
+      else if (!d) depois.push(it.rot + " (ainda providenciando)");
+      else if (nivel(d) === "venc") depois.push(it.rot + " (a versão atualizada)");
+    });
+    var t = "Olá, pessoal da " + (pedido.para || "empresa") + ".\n\nSeguem os documentos da " + EMPRESA.nome + " para " + m.frase + ":\n";
+    t += vai.map(function (x) { return "· " + x; }).join("\n");
+    if (depois.length) t += "\n\nFica para depois: " + (depois.length > 1 ? depois.slice(0, -1).join(", ") + " e " + depois[depois.length - 1] : depois[0]) + ". Mando assim que " + (depois.length > 1 ? "estiverem" : "estiver") + " em mãos.";
+    t += "\n\nQualquer dúvida, é só chamar.\n" + EMPRESA.quem + " · " + EMPRESA.nome;
+    return {texto: t, vai: vai, depois: depois};
+  }
+  function pacote(alvo) {
+    var r = mensagem();
+    limpar(alvo);
+    alvo.appendChild(h("p", {"class": "pa-subtit"}, [h("span", {text: "Arquivos no padrão"}), h("small", {text: String(r.vai.length)})]));
+    alvo.appendChild(r.vai.length ? h("ul", {"class": "pa-cartao pa-arquivos"}, r.vai.map(function (x) { return h("li", null, [ic("check"), quebravel("span", null, x)]); }))
+      : vazio("Pasta vazia", "Marque ao menos um item da lista para montar o pacote."));
+    if (r.depois.length) {
+      alvo.appendChild(h("p", {"class": "pa-subtit"}, [h("span", {text: "Fica para depois"}), h("small", {text: String(r.depois.length)})]));
+      alvo.appendChild(h("ul", {"class": "pa-cartao pa-arquivos pa-depois"}, r.depois.map(function (x) { return h("li", null, [ic("alerta"), x]); })));
+    }
+    alvo.appendChild(h("p", {"class": "pa-subtit"}, [h("span", {text: "Mensagem de resposta"}), h("small", {text: "pronta para colar"})]));
+    alvo.appendChild(h("div", {"class": "pa-mensagem", text: r.texto}));
+  }
+
+  // ── documento ──
+  function previa(d) {
+    var a = abaDe(d.aba), nv = nivel(d);
+    var s = svg("svg", {"class": "pa-previa", viewBox: "0 0 150 196", role: "img", "aria-label": "Prévia de " + d.nome + " (desenho, sem texto)"});
+    s.appendChild(svg("path", {d: "M4 2h116l26 26v164a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z", style: "fill:#fffdf7"}));
+    s.appendChild(svg("path", {d: "M120 2v24a2 2 0 0 0 2 2h24", style: "fill:#ece4d4"}));
+    s.appendChild(svg("rect", {x: "16", y: "18", width: "62", height: "10", rx: "2", style: "fill:" + a.cor}));
+    s.appendChild(svg("rect", {x: "16", y: "34", width: "92", height: "5", rx: "2.5", style: "fill:#d8cfbf"}));
+    for (var i = 0; i < 9; i++) s.appendChild(svg("rect", {x: "16", y: String(54 + i * 11), width: String(i % 3 === 2 ? 78 : 118), height: "4", rx: "2", style: "fill:#e5ddcd"}));
+    s.appendChild(svg("circle", {cx: "112", cy: "164", r: "17", fill: "none", style: "stroke:#9eb6c7", "stroke-width": "2"}));
+    s.appendChild(svg("circle", {cx: "112", cy: "164", r: "11", fill: "none", style: "stroke:#9eb6c7", "stroke-width": "1.2"}));
+    s.appendChild(svg("path", {d: "M18 172c8-10 12 4 18-4s8-6 12 2 8-2 12-4", fill: "none", style: "stroke:#6d6a8f", "stroke-width": "1.6", "stroke-linecap": "round"}));
+    if (nv === "venc") {
+      var g = svg("g", {transform: "rotate(-14 75 98)"});
+      g.appendChild(svg("rect", {x: "22", y: "82", width: "106", height: "32", rx: "4", fill: "none", style: "stroke:#b0391f", "stroke-width": "3"}));
+      var t = svg("text", {x: "75", y: "104", "text-anchor": "middle", "font-size": "17", "font-weight": "800", "letter-spacing": "3", style: "fill:#b0391f;font-family:var(--pa-mono)"});
+      t.textContent = "VENCIDO"; g.appendChild(t); s.appendChild(g);
+    }
+    return s;
+  }
+  function vistaDocumento(alvo) {
+    var v = limpar(alvo), d = docDe(ui.doc) || docs[0], a = abaDe(d.aba), nv = nivel(d);
+    v.appendChild(h("header", {"class": "pa-doc-cab"}, h("div", {"class": "pa-titulo-texto"}, [h("span", {"class": "pa-rotulo", text: a.nome + " · " + EMPRESA.nome}), h("h1", {text: d.nome}), selo(d)])));
+    var mesa = h("figure", {"class": "pa-mesa"}, [previa(d), quebravel("figcaption", {"class": "pa-arquivo"}, arquivo(d))]);
+    var campo = h("input", {type: "date", "class": "pa-data", "data-campo": "valido", "aria-label": "Válido até", min: "2020-01-01", max: "2035-12-31"});
+    campo.value = d.valido || "";
+    var dados = h("dl", {"class": "pa-cartao pa-dados"}, [
+      h("div", {"class": "pa-dado"}, [h("dt", {text: "Emitido em"}), h("dd", {text: br(d.emit)})]),
+      h("div", {"class": "pa-dado"}, [h("dt", {text: "Válido até"}), h("dd", null, campo)]),
+      h("div", {"class": "pa-dado"}, [h("dt", {text: "Número"}), h("dd", {text: d.numero})]),
+      h("div", {"class": "pa-dado"}, [h("dt", {text: "Arquivo"}), h("dd", {text: "PDF · " + plural(d.pags, "página", "páginas")})])
+    ]);
+    var lembra = h("div", {"class": "pa-cartao", style: "margin-top:12px"}, h("div", {"class": "pa-linha-cfg"}, [
+      h("span", null, [h("b", {text: "Lembrete de renovação"}), h("small", {text: textoLembrete(d)})]),
+      h("button", {type: "button", "class": "pa-chave", role: "switch", "data-acao": "lembrete", "aria-checked": String(!!(d.valido && d.lembrete)), disabled: !d.valido, "aria-label": "Lembrete de renovação"})]));
+    v.appendChild(h("div", {"class": "pa-doc-grade"}, [mesa, h("div", null, [h("div", {"class": "pa-doc-acoes"}, [
+      h("button", {type: "button", "class": "pa-btn " + (nv === "venc" || nv === "perto" ? "pa-btn-pri" : "pa-btn-sec"), "data-acao": "renovar", disabled: !d.valido}, [ic("renovar"), h("span", {"class": "pa-btn-duas"}, ["Renovar", h("small", {text: "simulado"})])]),
+      h("button", {type: "button", "class": "pa-btn pa-btn-sec", "data-acao": "digitalizar"}, [ic("clipe"), h("span", {"class": "pa-btn-duas"}, ["Digitalizar", h("small", {text: "demonstração"})])])]), dados, lembra])]));
+    var envios = d.envios.slice().sort(function (x, y) { return x.quando < y.quando ? 1 : -1; });
+    v.appendChild(h("section", {"class": "pa-secao"}, [secaoCab("Histórico de envios", envios.length ? "mandado " + plural(envios.length, "vez", "vezes") : "nunca mandado"),
+      envios.length ? h("ul", {"class": "pa-cartao pa-hist"}, envios.map(function (e) {
+        return h("li", {"data-novo": e.novo}, [ic("envio"), h("b", null, [e.para, h("small", {text: e.motivo})]), h("time", {datetime: e.quando, text: br(e.quando)})]);
+      })) : vazio("Ainda não saiu da gaveta", "Quando ele entrar num pacote, o envio aparece aqui.")]));
+    envios.forEach(function (e) { e.novo = false; });
+  }
+  function somarDiasDe(iso, n) { var x = dataDe(iso); x.setDate(x.getDate() + n); return isoDe(x); }
+  // o lembrete nunca promete avisar numa data que já passou
+  function textoLembrete(d) {
+    if (!d.valido) return "Sem validade: nada a lembrar.";
+    if (!d.lembrete) return "Desligado: ninguém é avisado.";
+    if (nivel(d) === "venc") return "Venceu em " + br(d.valido) + "; renove para reativar o aviso.";
+    var aviso = somarDiasDe(d.valido, -15), n = diasAte(aviso);
+    if (n > 0) return "Avisa as duas sócias em " + br(aviso) + ", 15 dias antes.";
+    if (n === 0) return "Avisa as duas sócias hoje, 15 dias antes.";
+    return "Avisou as duas sócias em " + br(aviso) + ", 15 dias antes.";
+  }
+  // mudar a validade não redesenha a tela: o campo de data continua o mesmo nó, com o foco e o segmento em edição
+  function atualizarDoc() {
+    var detalhe = app.hasAttribute("data-detalhe"), v = detalhe ? $(".pa-insp-doc") : $('.pa-vista[data-vista="documento"]'), d = docDe(ui.doc);
+    if (!v || !d) return;
+    var nv = nivel(d), s = $(".pa-doc-cab .pa-selo", v), p = $(".pa-previa", v), r = $('[data-acao="renovar"]', v), l = $(".pa-linha-cfg small", v), c = $(".pa-chave", v);
+    if (s) s.parentNode.replaceChild(selo(d), s);
+    if (p) p.parentNode.replaceChild(previa(d), p);
+    if (r) { r.className = "pa-btn " + (nv === "venc" || nv === "perto" ? "pa-btn-pri" : "pa-btn-sec"); r.disabled = !d.valido; }
+    if (l) l.textContent = textoLembrete(d);
+    if (c) { c.setAttribute("aria-checked", String(!!(d.valido && d.lembrete))); c.disabled = !d.valido; }
+    navegacao();
+    if (detalhe) { var rolo = $(".pa-rolo"), topo = rolo.scrollTop; if (app.getAttribute("data-vista") === "pedido") vistaPedido(); else vistaGaveta(); rolo.scrollTop = topo; }
+  }
+
+  // ── navegação: lateral (tablet e ampla), doca (celular) e terceira coluna ──
+  function navegacao() {
+    var cp = contaPedido(pedido), c = contagem();
+    var vistas = limpar($(".pa-nav-vistas")), doca = limpar($(".pa-abas-doca"));
+    [["gaveta", "Gaveta", "pasta", String(docs.length)], ["pedido", "Pedido", "pedido", cp.inc + "/" + cp.total]].forEach(function (x) {
+      var atual = ui.vista === x[0] || (ui.vista === "documento" && (ui.voltarPara || "gaveta") === x[0]);
+      vistas.appendChild(h("button", {type: "button", "data-acao": "vista", "data-vista": x[0], "aria-current": atual ? "page" : null}, [ic(x[2]), x[1], h("small", {text: x[3]})]));
+      doca.appendChild(h("button", {type: "button", "data-acao": "vista", "data-vista": x[0], "aria-current": atual ? "page" : null}, [ic(x[2]), x[1]]));
+    });
+    var abas = limpar($(".pa-nav-abas"));
+    abas.appendChild(h("button", {type: "button", "data-acao": "aba", "data-aba": "alerta", "aria-current": ui.vista === "gaveta" && ui.aba === "alerta" && !ui.busca ? "page" : null},
+      [ic("alerta"), "Pede atenção", h("small", {text: String(c.venc + c.perto)})]));
+    ABAS.forEach(function (a) {
+      var lista = daAba(a.id), venc = lista.filter(function (d) { return nivel(d) === "venc"; }).length;
+      abas.appendChild(h("button", {type: "button", "data-acao": "aba", "data-aba": a.id, "aria-current": ui.vista === "gaveta" && ui.aba === a.id && !ui.busca ? "page" : null},
+        [h("i", {"class": "pa-ponto", style: "--c:" + a.cor}), a.nome, h("em", null, [venc ? h("i", {text: "vencido"}) : null, h("small", {text: String(lista.length)})])]));
+    });
+  }
+  function inspetor() {
+    var alvo = limpar($(".pa-inspetor"));
+    if (!largo()) return;
+    if (ui.vista === "pedido") {
+      alvo.appendChild(h("div", {"class": "pa-insp-cab"}, [h("span", {"class": "pa-rotulo", text: "Montado ao vivo"}), h("h2", {text: "O pacote"}), h("p", {text: "Cada marca na lista muda o que segue e a mensagem."})]));
+      var miolo = h("div");
+      pacote(miolo);
+      alvo.appendChild(miolo);
+      alvo.appendChild(h("div", {style: "margin-top:16px"}, h("button", {type: "button", "class": "pa-btn pa-btn-pri pa-btn-largo", "data-acao": "copiar", disabled: !contaPedido(pedido).inc},
+        [ic("copiar"), "Copiar mensagem e registrar"])));
+      return;
+    }
+    if (ui.vista === "documento") {
+      // tela ampla: a lista (da aba ou do pedido) fica no centro e o documento abre aqui, na terceira coluna
+      alvo.appendChild(h("div", {"class": "pa-insp-topo"}, [h("span", {"class": "pa-rotulo", text: "Documento aberto"}),
+        h("button", {type: "button", "class": "pa-fechar", "data-acao": "voltar", "aria-label": "Fechar o documento"}, h("i", null, ic("fechar")))]));
+      var caixa = h("div", {"class": "pa-insp-doc"});
+      alvo.appendChild(caixa);
+      vistaDocumento(caixa);
+      return;
+    }
+    // gaveta: a linha do tempo do que vence
+    alvo.appendChild(h("div", {"class": "pa-insp-cab"}, [h("span", {"class": "pa-rotulo", text: "Próximos 120 dias"}), h("h2", {text: "O que vence"}), h("p", {text: "Os vencidos primeiro, depois o calendário a partir de hoje."})]));
+    var lista = docs.filter(function (d) { return d.valido && diasAte(d.valido) <= 120; }).sort(function (x, y) { return x.valido < y.valido ? -1 : 1; });
+    var linha = h("div", {"class": "pa-linha-tempo"}), marcou = false;
+    lista.forEach(function (d) {
+      if (!marcou && diasAte(d.valido) >= 0) { linha.appendChild(h("p", {"class": "pa-hoje-marca", text: "hoje · " + brCurto(HOJE_ISO)})); marcou = true; }
+      linha.appendChild(h("button", {type: "button", "class": "pa-tempo-bt", "data-acao": "abrir-doc", "data-doc": d.id, "data-nivel": nivel(d)},
+        [h("time", {datetime: d.valido, text: brCurto(d.valido)}), h("span", null, [h("b", {text: d.nome}), selo(d)])]));
+    });
+    if (!marcou) linha.appendChild(h("p", {"class": "pa-hoje-marca", text: "hoje · " + brCurto(HOJE_ISO)}));
+    alvo.appendChild(linha);
+  }
+
+  var TITULOS = {gaveta: "Gaveta", pedido: "Pedido", documento: "Documento"};
+  function desenhar() {
+    var rolo = $(".pa-rolo"), topo = rolo.scrollTop, insp = $(".pa-inspetor"), topoI = insp.scrollTop, foco = document.activeElement, chave = null;
+    if (foco && foco !== document.body && app.contains(foco) && !foco.closest(".pa-folha")) {
+      chave = {acao: foco.getAttribute("data-acao"), doc: foco.getAttribute("data-doc"), i: foco.getAttribute("data-i"), aba: foco.getAttribute("data-aba"),
+        modelo: foco.getAttribute("data-modelo"), vista: foco.getAttribute("data-vista"), classe: foco.tagName === "INPUT" ? foco.className : null, zona: foco.closest(".pa-inspetor") ? ".pa-inspetor" : foco.closest(".pa-lateral") ? ".pa-lateral" : ".pa-rolo"};
+    }
+    // na tela ampla o documento vai para a terceira coluna e o centro continua com a lista de onde se veio
+    var centro = ui.vista === "documento" && largo() ? (ui.voltarPara === "pedido" ? "pedido" : "gaveta") : ui.vista;
+    app.setAttribute("data-vista", centro);
+    app.toggleAttribute("data-detalhe", centro !== ui.vista);
+    $(".pa-barra h2").textContent = ui.vista === "documento" ? (docDe(ui.doc) || docs[0]).nome : TITULOS[ui.vista];
+    $(".pa-voltar-rot").textContent = ui.vista === "documento" ? (ui.voltarPara === "pedido" ? "Pedido" : rotuloOrigem()) : "Gaveta";
+    if (centro === "gaveta") vistaGaveta();
+    else if (centro === "pedido") vistaPedido();
+    else vistaDocumento($('.pa-vista[data-vista="documento"]'));
+    navegacao(); inspetor();
+    if (app.getAttribute("data-folha") === "pacote") pacote($(".pa-pacote-miolo"));
+    rolo.scrollTop = topo; insp.scrollTop = topoI;
+    if (chave) {
+      var cand = chave.classe ? todos(chave.zona + " input").filter(function (n) { return n.className === chave.classe; })
+        : todos(chave.zona + " [data-acao]").filter(function (n) {
+          return n.getAttribute("data-acao") === chave.acao && n.getAttribute("data-doc") === chave.doc && n.getAttribute("data-i") === chave.i && n.getAttribute("data-aba") === chave.aba
+            && n.getAttribute("data-modelo") === chave.modelo && n.getAttribute("data-vista") === chave.vista;
+        });
+      var alvo = cand.filter(function (n) { return n.offsetParent; })[0];
+      if (alvo && !alvo.disabled) alvo.focus({preventScroll: true});
+    }
+  }
+  function entrar() {
+    var centro = app.getAttribute("data-vista"), v = $('.pa-vista[data-vista="' + centro + '"]');
+    todos(".pa-vista[data-entra]").forEach(function (n) { n.removeAttribute("data-entra"); });
+    if (calmo) return;
+    v.setAttribute("data-entra", "");
+    v.addEventListener("animationend", function () { v.removeAttribute("data-entra"); }, {once: true});
+    var p = centro === "gaveta" && $(".pa-pasta");
+    if (p) {
+      p.setAttribute("data-fechada", "");
+      requestAnimationFrame(function () { requestAnimationFrame(function () { p.removeAttribute("data-fechada"); }); });
+    }
+  }
+  // a tela só "entra" (rolagem no topo, animação) quando o centro muda; abrir um documento ao lado da lista não a mexe
+  function irPara(vista, forcar) {
+    var antes = app.getAttribute("data-vista");
+    ui.vista = vista;
+    desenhar();
+    if (forcar || app.getAttribute("data-vista") !== antes) {
+      $(".pa-rolo").scrollTop = 0;
+      $(".pa-principal").removeAttribute("data-rolado");
+      entrar();
+    }
+    sincronizarEstado();
+  }
+  function abrirDoc(id) {
+    if (ui.vista !== "documento") {
+      ui.voltarPara = ui.vista;
+      ui.origem = ui.vista === "gaveta" ? {aba: ui.aba, busca: ui.busca, topo: $(".pa-rolo").scrollTop} : null;
+    }
+    ui.doc = id;
+    irPara("documento");
+    $(".pa-inspetor").scrollTop = 0;
+  }
+  // "voltar" leva para onde se estava (aba, "Pede atenção" ou busca, na mesma altura da lista) e diz isso no rótulo
+  function rotuloOrigem() {
+    var o = ui.origem;
+    if (o && o.busca) return "Busca";
+    if (o && o.aba === "alerta") return "Atenção";
+    return abaDe(o ? o.aba : (docDe(ui.doc) || docs[0]).aba).nome;
+  }
+  function voltar() {
+    var id = ui.doc;
+    if (ui.voltarPara === "pedido") irPara("pedido");
+    else {
+      var o = ui.origem || {aba: (docDe(id) || docs[0]).aba, busca: "", topo: 0}, estreito = !largo();
+      ui.aba = o.aba; ui.busca = o.busca;
+      irPara("gaveta");
+      if (estreito) $(".pa-rolo").scrollTop = o.topo;
+    }
+    var f = $('.pa-rolo .pa-ficha-bt[data-doc="' + id + '"]') || $('.pa-rolo [data-acao="abrir-doc"][data-doc="' + id + '"]');
+    if (f && f.offsetParent) f.focus({preventScroll: true});
+  }
+
+  // ── avisos com desfazer ──
+  function avisar(texto, desfazer) {
+    var a = $(".pa-aviso");
+    a.firstChild.textContent = texto;
+    a.lastChild.hidden = !desfazer;
+    ui.desfazer = desfazer || null;
+    a.setAttribute("data-visivel", "");
+    clearTimeout(ui.relogioAviso);
+    ui.relogioAviso = setTimeout(function () { a.removeAttribute("data-visivel"); ui.desfazer = null; }, 5200);
+  }
+
+  // ── ações ──
+  function trocarAba(id) {
+    ui.aba = id; ui.busca = "";
+    if (ui.vista !== "gaveta") { irPara("gaveta"); return; }
+    var campo = $(".pa-campo-busca"); if (campo) campo.value = "";
+    todos(".pa-div").forEach(function (d) { d.toggleAttribute("data-ativa", d.getAttribute("data-aba") === id); });
+    todos(".pa-aba,.pa-alerta").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-aba") === id)); });
+    desenharLista(); navegacao();
+  }
+  function trocarModelo(k) {
+    if (k === pedido.modelo) return;
+    var antes = pedido;
+    pedido = pedidoNovo(k);
+    desenhar();
+    avisar("Modelo trocado: " + MODELOS[k].curto.toLowerCase(), function () { pedido = antes; desenhar(); });
+  }
+  function marcar(i) {
+    var it = pedido.itens[i]; if (!it || !it.doc) return;
+    it.inc = !it.inc;
+    desenhar();
+    if (it.inc && nivel(docDe(it.doc)) === "venc") avisar("Vencido no pacote: confira se ainda serve");
+  }
+  function tirar(i) {
+    var it = pedido.itens.splice(i, 1)[0];
+    if (!it) return;
+    desenhar();
+    avisar("Saiu da lista: " + it.rot, function () { pedido.itens.splice(i, 0, it); desenhar(); });
+  }
+  function incluir() {
+    var campo = $(".pa-campo-item"), rot = campo ? campo.value.replace(/\s+/g, " ").trim() : "";
+    if (!rot) { if (campo) campo.focus(); return; }
+    var q = semAcento(rot), achado = docs.filter(function (d) { return semAcento(d.nome).indexOf(q) >= 0 || q.indexOf(semAcento(d.nome)) >= 0; })[0];
+    var ja = achado ? pedido.itens.map(function (x) { return x.doc; }).indexOf(achado.id) : -1;
+    if (ja >= 0) {
+      // o documento achado já tem item no pedido: não duplica o arquivo; leva até ele
+      campo.value = "";
+      var li = $('.pa-lista-pedido [data-i="' + ja + '"]'), bt = li && li.querySelector(".pa-marca:not([disabled])");
+      if (li) li.scrollIntoView({block: "nearest", behavior: calmo ? "auto" : "smooth"});
+      if (bt) bt.focus({preventScroll: true});
+      avisar("Já está na lista: " + pedido.itens[ja].rot);
+      return;
+    }
+    var it = itemNovo(rot.charAt(0).toUpperCase() + rot.slice(1), achado ? achado.id : null);
+    pedido.itens.push(it);
+    desenhar();
+    var novo = $(".pa-campo-item"); if (novo) novo.focus({preventScroll: true});
+    avisar(achado ? "Incluído · achei na gaveta" : "Incluído · não está na gaveta", function () { pedido.itens.splice(pedido.itens.indexOf(it), 1); desenhar(); });
+  }
+  function copiar() {
+    // o registro é por documento: copiar de novo registra só o que entrou no pacote depois da última cópia
+    var r = mensagem(), p = pedido, antes = p.enviado, novos = [];
+    if (!r.vai.length) return;
+    p.itens.forEach(function (it) {
+      var d = it.inc && it.doc && docDe(it.doc);
+      if (d && !d.envios.some(function (e) { return e.ped === p; })) {
+        var e = {para: p.para || "sem nome", motivo: MODELOS[p.modelo].nome, quando: HOJE_ISO, novo: true, ped: p};
+        d.envios.push(e); novos.push([d, e]);
+      }
+    });
+    if (novos.length) p.enviado = HOJE_ISO;
+    var desfazer = novos.length ? function () { novos.forEach(function (x) { x[0].envios.splice(x[0].envios.indexOf(x[1]), 1); }); p.enviado = antes; desenhar(); } : null;
+    var base = novos.length ? plural(novos.length, "envio registrado", "envios registrados") : "envio já registrado";
+    // copiou: fecha a folha; não deu (o sandbox pode negar a área de transferência): deixa o texto selecionado à vista
+    var feito = function (ok) {
+      if (ok) { fecharFolha(); desenhar(); avisar("Copiada · " + base, desfazer); return; }
+      desenhar();
+      var msg = app.getAttribute("data-folha") === "pacote" ? $(".pa-pacote-miolo .pa-mensagem") : $(".pa-inspetor .pa-mensagem");
+      if (msg && window.getSelection) { window.getSelection().selectAllChildren(msg); msg.scrollIntoView({block: "nearest", behavior: calmo ? "auto" : "smooth"}); }
+      avisar("Selecionado · " + base, desfazer);
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(r.texto).then(function () { feito(true); }, function () { feito(false); });
+      else feito(false);
+    } catch (erro) { feito(false); }
+  }
+  function renovar() {
+    var d = docDe(ui.doc); if (!d || !d.valido) return;
+    var antes = {emit: d.emit, valido: d.valido}, eraVencido = nivel(d) === "venc";
+    d.emit = HOJE_ISO; d.valido = somarDias(d.prazo || 365);
+    // só mexe no pedido quando se veio dele (o "Renovar" do item vencido); da Gaveta, renova e pronto
+    var entrou = eraVencido && ui.voltarPara === "pedido" ? pedido.itens.filter(function (it) { return it.doc === d.id && !it.inc; }) : [];
+    entrou.forEach(function (it) { it.inc = true; });
+    desenhar();
+    avisar((entrou.length ? "Renovado e no pacote · até " : "Renovado · até ") + br(d.valido), function () { d.emit = antes.emit; d.valido = antes.valido; entrou.forEach(function (it) { it.inc = false; }); desenhar(); });
+  }
+  function mudarValidade(valor) {
+    var d = docDe(ui.doc); if (!d) return;
+    var novo = valor || null;
+    if (novo === d.valido) return;
+    // o "antes" é a data de quando o campo ganhou foco: digitar dia, mês e ano é uma mudança só para o desfazer
+    var base = ui.dataFoco && ui.dataFoco.doc === d.id ? ui.dataFoco : {valido: d.valido, lembrete: d.lembrete};
+    d.valido = novo;
+    d.lembrete = novo && base.valido === null ? true : base.lembrete;
+    atualizarDoc();
+    avisar(novo ? "Válido até " + br(novo) + " · " + rotuloSelo(d) : "Sem validade: não vence", function () { d.valido = base.valido; d.lembrete = base.lembrete; desenhar(); });
+  }
+
+  // ── folhas: planos, novo pedido e pacote ──
+  var PLANOS = {anual: {nome: "Anual", preco: 159, por: "por ano"}, mensal: {nome: "Mensal", preco: 19.9, por: "por mês"}};
+  function reais(v) { return "R$ " + (v % 1 ? v.toFixed(2).replace(".", ",") : String(v)); }
+  function desenharPlanos() {
+    var alvo = limpar($(".pa-opcoes-plano")), economia = Math.round((1 - PLANOS.anual.preco / (PLANOS.mensal.preco * 12)) * 100);
+    ["anual", "mensal"].forEach(function (k) {
+      var p = PLANOS[k], sub = k === "anual" ? "sai a " + reais(Math.round(p.preco / 12 * 100) / 100) + " por mês" : "sem fidelidade";
+      alvo.appendChild(h("button", {type: "button", "class": "pa-opcao", role: "radio", "aria-checked": String(ui.plano === k), tabindex: ui.plano === k ? null : "-1", "data-acao": "plano", "data-plano": k}, [
+        h("i", {"aria-hidden": "true"}), h("span", null, [h("b", {text: p.nome}), h("small", {text: sub})]), h("em", {text: reais(p.preco)}),
+        k === "anual" ? h("mark", {text: "economize " + economia + "%"}) : null]));
+    });
+    var p = PLANOS[ui.plano];
+    $('[data-acao="comprar"]').textContent = "Assinar o " + p.nome.toLowerCase() + " · " + reais(p.preco) + " " + p.por;
+  }
+  function desenharModelos() {
+    var alvo = limpar($(".pa-modelos"));
+    ORDEM_MODELOS.forEach(function (k) {
+      var m = MODELOS[k], prontos = pedidoNovo(k).itens.filter(function (it) { return estadoItem(it) === "pronto"; }).length;
+      alvo.appendChild(h("button", {type: "button", "class": "pa-opcao", role: "radio", "aria-checked": String(ui.novoModelo === k), tabindex: ui.novoModelo === k ? null : "-1", "data-acao": "novo-modelo", "data-modelo": k}, [
+        h("i", {"aria-hidden": "true"}), h("span", null, [h("b", {text: m.nome}), h("small", {text: plural(m.itens.length, "item", "itens") + " · " + prontos + " já prontos na gaveta"})]), ic(m.icone)]));
+    });
+    $("#pa-quem").placeholder = "Ex.: " + MODELOS[ui.novoModelo].para;
+  }
+  function criarPedido() {
+    var antes = pedido, campo = $("#pa-quem");
+    pedido = pedidoNovo(ui.novoModelo, campo.value.replace(/\s+/g, " ").trim() || MODELOS[ui.novoModelo].para);
+    campo.value = "";
+    fecharFolha(true);
+    irPara("pedido", true);
+    // o foco vai para o título do pedido novo, em vez de cair fora do app
+    var t = $('.pa-vista[data-vista="pedido"] h1');
+    if (t) { t.setAttribute("tabindex", "-1"); t.focus({preventScroll: true}); }
+    var cp = contaPedido(pedido);
+    avisar(cp.pronto + " de " + cp.total + " já estão na gaveta", function () { pedido = antes; desenhar(); });
+  }
+  function focaveis(folha) {
+    return todos("button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex='-1'])", folha).filter(function (n) { return n.getAttribute("tabindex") !== "-1" && (n.offsetParent !== null || n === document.activeElement); });
+  }
+  function abrirFolha(qual) {
+    ui.ultimaFolha = document.activeElement;
+    if (qual === "planos") desenharPlanos();
+    if (qual === "novo") desenharModelos();
+    if (qual === "pacote") pacote($(".pa-pacote-miolo"));
+    app.setAttribute("data-folha", qual);
+    todos(".pa-lateral,.pa-principal,.pa-inspetor").forEach(function (n) { n.inert = true; });
+    var folha = $('.pa-folha[data-folha="' + qual + '"]');
+    folha.querySelector(".pa-folha-miolo").scrollTop = 0;
+    setTimeout(function () { var f = qual === "novo" ? $('.pa-modelos [aria-checked="true"]') : folha.querySelector(".pa-fechar"); if (f) f.focus({preventScroll: true}); }, calmo ? 0 : T1);
+  }
+  function fecharFolha(semFoco) {
+    if (!app.hasAttribute("data-folha")) return;
+    app.removeAttribute("data-folha");
+    todos(".pa-lateral,.pa-principal,.pa-inspetor").forEach(function (n) { n.inert = false; });
+    if (!semFoco && ui.ultimaFolha && ui.ultimaFolha.focus && app.contains(ui.ultimaFolha)) ui.ultimaFolha.focus({preventScroll: true});
+  }
+
+  // ── os três estados do stand: 1 Gaveta · 2 Pedido · 3 Documento ──
+  var NUM = {gaveta: 1, pedido: 2, documento: 3}, VISTA = {1: "gaveta", 2: "pedido", 3: "documento"};
+  function sincronizarEstado() { var n = String(NUM[ui.vista]); if (app.getAttribute("data-estado") !== n) app.setAttribute("data-estado", n); }
+  function aplicarEstado(n) {
+    n = VISTA[n] ? n : 1;
+    if (VISTA[n] === ui.vista && app.hasAttribute("data-pronto")) return;
+    fecharFolha(true);
+    if (n === 3) {
+      ui.voltarPara = "gaveta"; if (!docDe(ui.doc)) ui.doc = "cert_federal";
+      ui.aba = docDe(ui.doc).aba; ui.busca = ""; ui.origem = {aba: ui.aba, busca: "", topo: 0};
+    }
+    irPara(VISTA[n], true);
+    $(".pa-inspetor").scrollTop = 0;
+  }
+  app.addEventListener("maquete:estado", function (e) { aplicarEstado(e.detail && +e.detail.estado); });
+  new MutationObserver(function () { aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1); }).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+
+  // ── eventos ──
+  app.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-acao]");
+    if (!b || !app.contains(b) || b.disabled) return;
+    var acao = b.getAttribute("data-acao"), i = +b.getAttribute("data-i");
+    if (acao === "aba") trocarAba(b.getAttribute("data-aba"));
+    else if (acao === "abrir-doc") abrirDoc(b.getAttribute("data-doc"));
+    else if (acao === "vista") irPara(b.getAttribute("data-vista"));
+    else if (acao === "voltar") voltar();
+    else if (acao === "novo") { ui.novoModelo = pedido.modelo; abrirFolha("novo"); }
+    else if (acao === "novo-modelo") { ui.novoModelo = b.getAttribute("data-modelo"); desenharModelos(); $('.pa-modelos [data-modelo="' + ui.novoModelo + '"]').focus({preventScroll: true}); }
+    else if (acao === "criar") criarPedido();
+    else if (acao === "planos") abrirFolha("planos");
+    else if (acao === "plano") { ui.plano = b.getAttribute("data-plano"); desenharPlanos(); $('.pa-opcoes-plano [data-plano="' + ui.plano + '"]').focus({preventScroll: true}); }
+    else if (acao === "comprar" || acao === "restaurar") { fecharFolha(); avisar(acao === "comprar" ? "Maquete: nada foi cobrado" : "Maquete: não há compra para restaurar"); }
+    else if (acao === "fechar-folha") fecharFolha();
+    else if (acao === "modelo") trocarModelo(b.getAttribute("data-modelo"));
+    else if (acao === "marcar") marcar(i);
+    else if (acao === "tirar") tirar(i);
+    else if (acao === "incluir") incluir();
+    else if (acao === "anexar") avisar("Demonstração: nenhum arquivo é anexado aqui");
+    else if (acao === "montar") abrirFolha("pacote");
+    else if (acao === "copiar") copiar();
+    else if (acao === "renovar") renovar();
+    else if (acao === "digitalizar") avisar("Demonstração: a câmera não é usada aqui");
+    else if (acao === "lembrete") {
+      var d = docDe(ui.doc); d.lembrete = !d.lembrete; desenhar();
+      avisar(d.lembrete ? "Lembrete ligado" : "Lembrete desligado", function () { d.lembrete = !d.lembrete; desenhar(); });
+    }
+    else if (acao === "desfazer") { var f = ui.desfazer; $(".pa-aviso").removeAttribute("data-visivel"); ui.desfazer = null; if (f) f(); }
+  });
+  app.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.classList.contains("pa-campo-busca")) { ui.busca = t.value.trim(); desenharLista(); navegacao(); }
+    else if (t.classList.contains("pa-campo-quem")) { pedido.para = t.value.replace(/\s+/g, " ").trim(); inspetor(); }
+  });
+  app.addEventListener("change", function (e) { if (e.target.classList.contains("pa-data")) mudarValidade(e.target.value); });
+  app.addEventListener("focusin", function (e) {
+    var d = e.target.classList && e.target.classList.contains("pa-data") && docDe(ui.doc);
+    if (d) ui.dataFoco = {doc: d.id, valido: d.valido, lembrete: d.lembrete};
+  });
+  // folha aberta: Esc fecha e Tab circula dentro dela; devolve true quando tratou a tecla
+  function teclaDaFolha(e) {
+    var folha = app.getAttribute("data-folha");
+    if (!folha) return false;
+    if (e.key === "Escape") { e.stopPropagation(); fecharFolha(); return true; }
+    if (e.key === "Tab") {
+      var lista = focaveis($('.pa-folha[data-folha="' + folha + '"]'));
+      if (!lista.length) return true;
+      var primeiro = lista[0], ultimo = lista[lista.length - 1];
+      if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+      else if (lista.indexOf(document.activeElement) < 0) { e.preventDefault(); (e.shiftKey ? ultimo : primeiro).focus(); }
+      return true;
+    }
+    return false;
+  }
+  // se o foco escapou para o corpo da página (clique fora de um controle), a folha continua obedecendo
+  document.addEventListener("keydown", function (e) {
+    if ((e.target === document.body || e.target === document.documentElement) && teclaDaFolha(e)) e.stopPropagation();
+  }, true);
+  app.addEventListener("keydown", function (e) {
+    if (teclaDaFolha(e)) return;
+    // grupos de escolha (planos e modelos): uma parada de Tab, as setas trocam a escolha
+    if (/^Arrow(Up|Down|Left|Right)$/.test(e.key) && e.target.getAttribute && e.target.getAttribute("role") === "radio") {
+      var grupo = todos('[role="radio"]', e.target.parentNode), k = grupo.indexOf(e.target), passo = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+      e.preventDefault();
+      grupo[(k + passo + grupo.length) % grupo.length].click();
+      return;
+    }
+    if (e.key === "Enter" && e.target.classList) {
+      if (e.target.classList.contains("pa-campo-item")) { e.preventDefault(); incluir(); }
+      else if (e.target.id === "pa-quem") { e.preventDefault(); criarPedido(); }
+      else if (e.target.classList.contains("pa-campo-quem")) { e.preventDefault(); e.target.blur(); }
+    }
+  });
+  $(".pa-rolo").addEventListener("scroll", function () {
+    var rolado = this.scrollTop > 40, p = $(".pa-principal");
+    if (rolado !== p.hasAttribute("data-rolado")) p.toggleAttribute("data-rolado", rolado);
+  }, {passive: true});
+  $(".pa-veu").addEventListener("wheel", function (e) { e.preventDefault(); }, {passive: false});
+  $(".pa-veu").addEventListener("touchmove", function (e) { e.preventDefault(); }, {passive: false});
+  // arrastar a folha para baixo pelo topo fecha; soltar antes do limite devolve ao lugar
+  todos(".pa-folha").forEach(function (folha) {
+    var y0 = null, dy = 0;
+    folha.addEventListener("pointerdown", function (e) {
+      if (largo2() || !e.target.closest(".pa-folha-cab") || e.target.closest("button")) return;
+      y0 = e.clientY; dy = 0; folha.setPointerCapture(e.pointerId); folha.style.transition = "none";
+    });
+    folha.addEventListener("pointermove", function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); folha.style.transform = "translateY(" + dy + "px)"; });
+    var soltar = function () {
+      if (y0 === null) return;
+      y0 = null; folha.style.transition = ""; folha.style.transform = "";
+      if (dy > 90) fecharFolha();
+    };
+    folha.addEventListener("pointerup", soltar);
+    folha.addEventListener("pointercancel", soltar);
+  });
+  // a terceira coluna só existe na tela ampla: redesenha quando a largura cruza a fronteira
+  var eraLargo = largo();
+  if (window.ResizeObserver) new ResizeObserver(function () { var l = largo(); if (l !== eraLargo) { eraLargo = l; desenhar(); } }).observe(app);
+
+  aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1);
+  app.setAttribute("data-pronto", "");
+})();
+</script>
+<!-- stand:roteiro:inicio -->
+<script>
+// Stand · roteiro. Monta a moldura em volta do <main id="app">: barra com os três estados, tela ampla/celular,
+// ficha técnica e o código limpo do app. Contrato com o app (ver laboratorio/README.md):
+//   · o estado vive em #app[data-estado="1|2|3"]; o stand escreve ali e avisa com o evento "maquete:estado";
+//   · o app pode mudar de estado sozinho (escrevendo o atributo): o stand só observa e acende o botão certo.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var raiz = document.documentElement;
+  var noPortal = raiz.hasAttribute("data-portal");
+  var ficha = {};
+  try { ficha = JSON.parse((document.getElementById("maquete-ficha") || {}).textContent || "{}"); }
+  catch (e) { console.error("[stand] ficha ilegível: " + e.message); }
+  var estados = Array.isArray(ficha.estados) && ficha.estados.length ? ficha.estados : [{nome: "Estado 1"}, {nome: "Estado 2"}, {nome: "Estado 3"}];
+  // tela cheia só na moldura do portal: é ele quem tem a página do app sozinho (apps/<id>/) e quem abre a aba
+  var comTelaCheia = noPortal && window.parent !== window && !!ficha.id;
+
+  window.addEventListener("error", function (e) {
+    // o aviso benigno do ResizeObserver não é defeito do app: reprová-lo só ensinaria os apps a evitar uma API boa
+    if (/ResizeObserver loop/.test(e.message || "")) return;
+    console.error("[maquete] " + (e.message || "erro") + " @" + (e.lineno || "?"));
+  });
+
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+  function svg(d, w) {
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", w || 16); s.setAttribute("height", w || 16);
+    s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.8");
+    s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
+    d.split("|").forEach(function (p) { var path = document.createElementNS(ns, "path"); path.setAttribute("d", p); s.appendChild(path); });
+    return s;
+  }
+  var ICONE = {
+    voltar: "M15 18l-6-6 6-6",
+    ampla: "M3 5h18v12H3z|M8 21h8|M12 17v4",
+    celular: "M7 2h10v20H7z|M11 18h2",
+    ficha: "M6 3h9l4 4v14H6z|M14 3v5h5|M9 13h7|M9 17h5",
+    codigo: "M9 8l-5 4 5 4|M15 8l5 4-5 4",
+    recolher: "M6 15l6-6 6 6",
+    expandir: "M14 4h6v6|M10 20H4v-6|M20 4l-6 6|M4 20l6-6",
+    fechar: "M6 6l12 12|M18 6L6 18",
+    sol: "M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7|M12 2v2.5|M12 19.5V22|M2 12h2.5|M19.5 12H22|M4.9 4.9l1.8 1.8|M17.3 17.3l1.8 1.8|M4.9 19.1l1.8-1.8|M17.3 6.7l1.8-1.8",
+    lua: "M20 13.5A8 8 0 0 1 10.5 4a7 7 0 1 0 9.5 9.5z",
+    copiar: "M9 9h11v11H9z|M5 15H4V4h11v1",
+    baixar: "M12 4v11|M7 11l5 5 5-5|M5 20h14"
+  };
+
+  // navegação: no portal, quem troca a página é ele (postMessage); sozinho, um link relativo comum.
+  function navegar(arquivo) {
+    if (noPortal && window.parent !== window) { window.parent.postMessage({portal: "abrir", file: arquivo}, "*"); return; }
+    location.href = /\/apps\/[^/]+$/.test(location.pathname) ? "../" + arquivo : arquivo;
+  }
+  // tela cheia: o portal abre numa aba nova a página do app sozinho, a versão para iPhone. Daqui de dentro não dá:
+  // a moldura não tem allow-popups, então só se pede (como no "abrir") e quem abre a aba é ele.
+  function telaCheia() {
+    window.parent.postMessage({portal: "tela-cheia", file: "apps/" + ficha.id + ".html"}, "*");
+  }
+
+  // ── barra ────────────────────────────────────────────────────────────────
+  document.body.classList.add("stand-corpo");
+  var barra = el("header", "stand-barra");
+  barra.setAttribute("aria-label", "Stand da maquete");
+  var voltar = el("button", "stand-voltar");
+  voltar.type = "button"; voltar.title = "Voltar à galeria";
+  voltar.append(svg(ICONE.voltar), el("span", "stand-rotulo", "Galeria"));
+  voltar.addEventListener("click", function () { navegar("index.html"); });
+
+  var id = el("div", "stand-id");
+  var olho = ["Maquete", ficha.colecao === "casa" ? "Casa" : "Referência", ficha.tipo].filter(Boolean).join(" · ");
+  id.append(el("span", "stand-olho", olho), el("span", "stand-nome", ficha.nome || document.title));
+
+  var grupo = el("div", "stand-estados");
+  grupo.setAttribute("role", "group"); grupo.setAttribute("aria-label", "Estados da maquete");
+  var botoes = estados.slice(0, 3).map(function (e, i) {
+    var b = el("button", "stand-estado");
+    b.type = "button"; b.title = (e.descricao || e.nome || "") + " · tecla " + (i + 1);
+    b.append(el("b", null, String(i + 1)), el("span", null, e.nome || "Estado " + (i + 1)));
+    b.addEventListener("click", function () { irPara(i + 1); });
+    grupo.appendChild(b);
+    return b;
+  });
+
+  var acoes = el("div", "stand-acoes");
+  var seg = el("div", "stand-seg");
+  seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Tela");
+  var bAmpla = el("button"); bAmpla.type = "button"; bAmpla.title = "Tela ampla"; bAmpla.append(svg(ICONE.ampla));
+  var bCel = el("button"); bCel.type = "button"; bCel.title = "Tela de celular"; bCel.append(svg(ICONE.celular));
+  bAmpla.addEventListener("click", function () { tela("ampla"); });
+  bCel.addEventListener("click", function () { tela("celular"); });
+  seg.append(bAmpla, bCel);
+
+  function acao(rotulo, icone, fn, soIcone) {
+    var b = el("button", "stand-acao" + (soIcone ? " stand-icone" : ""));
+    b.type = "button"; b.title = rotulo; b.setAttribute("aria-label", rotulo);
+    b.append(svg(icone));
+    if (!soIcone) b.append(el("span", "stand-rotulo", rotulo));
+    b.addEventListener("click", fn);
+    return b;
+  }
+  var bTema = acao("Trocar tema", ICONE.sol, function () {
+    raiz.setAttribute("data-tema", raiz.getAttribute("data-tema") === "escuro" ? "claro" : "escuro");
+  }, true);
+  bTema.classList.add("stand-tema");
+  bTema.firstChild.classList.add("stand-sol");
+  var lua = svg(ICONE.lua); lua.classList.add("stand-lua"); bTema.appendChild(lua);
+  acoes.append(seg);
+  if (comTelaCheia) acoes.append(acao("Tela cheia", ICONE.expandir, telaCheia));
+  acoes.append(acao("Ficha", ICONE.ficha, abrirFicha), acao("Código", ICONE.codigo, abrirCodigo), bTema,
+    acao("Recolher o stand", ICONE.recolher, function () { document.body.classList.add("stand-recolhida"); pilula.focus(); }, true));
+  barra.append(voltar, id, grupo, acoes);
+
+  var pilula = el("button", "stand-pilula", "Stand");
+  pilula.type = "button"; pilula.title = "Mostrar o stand";
+  pilula.addEventListener("click", function () { document.body.classList.remove("stand-recolhida"); });
+
+  var palco = el("div", "stand-palco");
+  app.parentNode.insertBefore(palco, app);
+  palco.appendChild(app);
+  document.body.insertBefore(barra, document.body.firstChild);
+  document.body.appendChild(pilula);
+
+  // a altura real da barra (54 px numa linha, ~100 px quando quebra, 0 recolhida) vira --stand-barra: o palco desconta
+  // dela, e um app com cabeçalho grudado usa top: var(--stand-barra, 0px) — sozinho, sem o stand, o recuo some.
+  function medirBarra() {
+    var h = document.body.classList.contains("stand-recolhida") ? 0 : Math.round(barra.getBoundingClientRect().height);
+    raiz.style.setProperty("--stand-barra", h + "px");
+  }
+  if (window.ResizeObserver) new ResizeObserver(medirBarra).observe(barra);
+  new MutationObserver(medirBarra).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+  medirBarra();
+
+  // ── estados ──────────────────────────────────────────────────────────────
+  function estadoAtual() { var n = parseInt(app.getAttribute("data-estado"), 10); return n >= 1 && n <= 3 ? n : 1; }
+  function acender() {
+    var n = estadoAtual();
+    botoes.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i + 1 === n)); });
+  }
+  function irPara(n) {
+    n = Math.max(1, Math.min(3, n | 0));
+    app.setAttribute("data-estado", String(n));
+    app.dispatchEvent(new CustomEvent("maquete:estado", {bubbles: true, detail: {estado: n, origem: "stand"}}));
+    acender();
+    // tela nova começa do topo: na janela e dentro da moldura do celular
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+    app.scrollTop = 0;
+  }
+  new MutationObserver(acender).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+  if (!app.hasAttribute("data-estado")) app.setAttribute("data-estado", "1");
+  acender();
+
+  function tela(t) {
+    t = t === "celular" ? "celular" : "ampla";
+    palco.setAttribute("data-tela", t);
+    bAmpla.setAttribute("aria-pressed", String(t === "ampla"));
+    bCel.setAttribute("aria-pressed", String(t === "celular"));
+    app.dispatchEvent(new CustomEvent("maquete:tela", {bubbles: true, detail: {tela: t}}));
+  }
+  tela(ficha.tela);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+    var alvo = e.target;
+    if (alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName))) return;
+    // com o foco num controle do app (botão, slider, teclado numérico…), a tecla é do app, não do stand
+    if (alvo && alvo !== app && app.contains(alvo) && (/^(BUTTON|A)$/.test(alvo.tagName) || alvo.hasAttribute("role") || alvo.closest("[data-teclas]"))) return;
+    if (document.querySelector(".stand-gaveta[open]")) return;
+    if (e.key === "1" || e.key === "2" || e.key === "3") { irPara(+e.key); }
+  });
+  window.addEventListener("hashchange", function () {
+    var m = /(?:^#|&)tema=(claro|escuro)/.exec(location.hash);
+    if (m) raiz.setAttribute("data-tema", m[1]);
+  });
+
+  // ── gavetas ──────────────────────────────────────────────────────────────
+  function gaveta(titulo, olhoTxt) {
+    var d = el("dialog", "stand-gaveta");
+    var topo = el("div", "stand-g-topo");
+    var t = el("div");
+    t.append(el("span", "stand-olho", olhoTxt), el("h2", null, titulo));
+    var fechar = acao("Fechar", ICONE.fechar, function () { d.close(); }, true);
+    topo.append(t, fechar);
+    var corpo = el("div", "stand-g-corpo");
+    d.append(topo, corpo);
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+    d.addEventListener("close", function () { d.remove(); });
+    document.body.appendChild(d);
+    return {d: d, corpo: corpo};
+  }
+  function secao(corpo, titulo) { corpo.appendChild(el("h3", null, titulo)); }
+
+  function abrirFicha() {
+    var g = gaveta(ficha.nome || document.title, "Ficha técnica");
+    var c = g.corpo;
+    if (ficha.resumo) c.appendChild(el("p", "stand-resumo", ficha.resumo));
+    var chips = el("div", "stand-chips");
+    [ficha.tipo, ficha.colecao === "casa" ? "Conceito da casa" : "Referência de mercado",
+      ficha.origem ? "Origem: " + ficha.origem : null, ficha.proposta ? "Proposta: " + ficha.proposta : null]
+      .filter(Boolean).forEach(function (t) { chips.appendChild(el("span", "stand-chip", t)); });
+    c.appendChild(chips);
+    if (Array.isArray(ficha.referencias) && ficha.referencias.length) {
+      secao(c, "Na linha de");
+      var r = el("div", "stand-chips");
+      ficha.referencias.forEach(function (ref) {
+        var chip = el("span", "stand-chip", ref.nome);
+        chip.appendChild(el("small", null, [ref.modelo, ref.licenca].filter(Boolean).join(" · ")));
+        r.appendChild(chip);
+      });
+      c.appendChild(r);
+      c.appendChild(el("p", "stand-nota", "Maquete original, desenhada do zero na mesma categoria. Nenhum código, marca ou imagem desses produtos foi copiado."));
+    }
+    if (ficha.proposta || ficha.modelo_negocio) {
+      secao(c, "Modelo proposto" + (ficha.proposta ? " · " + ficha.proposta : ""));
+      if (ficha.modelo_negocio) c.appendChild(el("p", null, ficha.modelo_negocio));
+      c.appendChild(el("p", "stand-nota", "Hipótese para discutir, não decisão comercial."));
+    }
+    if (ficha.direcao) { secao(c, "Direção visual"); c.appendChild(el("p", null, ficha.direcao)); }
+    secao(c, "Os três estados");
+    var ul = el("ol", "stand-lista-estados");
+    estados.slice(0, 3).forEach(function (e, i) {
+      var li = el("li");
+      li.append(el("b", null, String(i + 1)), el("strong", null, e.nome || ""), el("span", null, e.descricao || ""));
+      ul.appendChild(li);
+    });
+    c.appendChild(ul);
+    if (Array.isArray(ficha.paleta) && ficha.paleta.length) {
+      secao(c, "Paleta");
+      var p = el("div", "stand-paleta");
+      ficha.paleta.forEach(function (cor) {
+        var box = el("div", "stand-cor");
+        var i = el("i"); i.style.background = cor.hex;
+        var s = el("span", null, cor.nome || ""); s.appendChild(document.createElement("br"));
+        s.appendChild(el("code", null, cor.hex));
+        box.append(i, s); p.appendChild(box);
+      });
+      c.appendChild(p);
+    }
+    if (ficha.tipografia) { secao(c, "Tipografia"); c.appendChild(el("p", null, ficha.tipografia)); }
+    if (Array.isArray(ficha.componentes) && ficha.componentes.length) {
+      secao(c, "Peças da tela");
+      var k = el("div", "stand-chips");
+      ficha.componentes.forEach(function (t) { k.appendChild(el("span", "stand-chip", t)); });
+      c.appendChild(k);
+    }
+    if (Array.isArray(ficha.replicar) && ficha.replicar.length) {
+      secao(c, "Para virar produto");
+      var ol = el("ol", "stand-passos");
+      ficha.replicar.forEach(function (t) { ol.appendChild(el("li", null, t)); });
+      c.appendChild(ol);
+    }
+    if (comTelaCheia) {
+      // para as sócias: o que o botão faz e como guardar o app no iPhone
+      secao(c, "Em tela cheia");
+      c.appendChild(el("p", null, "O botão Tela cheia abre o app sozinho numa aba nova, sem o stand, do jeito que ele rodaria num iPhone."));
+      c.appendChild(el("p", "stand-nota", "No iPhone, toque em Compartilhar e depois em “Adicionar à Tela de Início”. O app ganha um ícone e abre como aplicativo."));
+      var bTela = acao("Abrir em tela cheia", ICONE.expandir, telaCheia);
+      bTela.classList.add("stand-primario");
+      c.appendChild(bTela);
+    }
+    secao(c, "Atalhos");
+    c.appendChild(el("p", "stand-nota", "Teclas 1, 2 e 3 trocam o estado. O botão Código entrega o app sem o stand: um arquivo HTML só, que abre sozinho no navegador."));
+    g.d.showModal();
+  }
+
+  // o código limpo: o DOM capturado antes do app rodar, sem os blocos do stand, com o script do app de volta
+  function fonte() {
+    var bruto = window.__standFonte || "";
+    var scriptApp = document.getElementById("app-script");
+    // a captura acontece de dentro do próprio bloco "captura": o fim dele e tudo que vem depois ainda não existiam.
+    // \x3c no lugar de "<": este script vive inline, e a abertura de comentário HTML ou a tag de script escritas
+    // por extenso (mesmo num comentário JS) fariam o parser HTML fechar ou engolir o bloco.
+    var LT = "\x3c";
+    var s = bruto
+      .replace(/\x3c!-- stand:captura:inicio -->[\s\S]*?(?=\x3c\/body>)/, "")
+      .replace(/\x3c!-- stand:([a-z]+):inicio -->[\s\S]*?\x3c!-- stand:\1:fim -->/g, "")
+      .replace(/\x3cscript type="application\/json" id="maquete-ficha">[\s\S]*?\x3c\/script>/, "")
+      .replace(/\x3ctemplate id="maquete-miniatura">[\s\S]*?\x3c\/template>/, "")
+      .replace(/\x3chtml([^>]*)>/, function (_, a) { return LT + "html" + a.replace(/\s+data-(tema|portal)(="[^"]*")?/g, "") + ' data-tema="claro">'; })
+      .replace(/\x3c\/head>/, LT + "style>html,body{margin:0}" + LT + "/style>\n" + LT + "script>document.documentElement.dataset.tema = matchMedia(\"(prefers-color-scheme: dark)\").matches ? \"escuro\" : \"claro\";" + LT + "/script>\n" + LT + "/head>");
+    if (scriptApp) s = s.replace(/\x3c\/body>/, function () { return LT + "script>" + scriptApp.textContent + LT + "/script>\n" + LT + "/body>"; });
+    return s.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+  }
+
+  function abrirCodigo() {
+    var g = gaveta("Código do app", "Sem o stand · HTML único");
+    var c = g.corpo;
+    var texto = fonte();
+    var barraC = el("div", "stand-codigo-barra");
+    var aviso = el("span", "stand-nota", Math.round(texto.length / 1024) + " KB · CSS e JS embutidos");
+    var area = el("textarea", "stand-codigo");
+    area.readOnly = true; area.spellcheck = false; area.value = texto;
+    area.setAttribute("aria-label", "Código HTML do app");
+    var copiar = acao("Copiar tudo", ICONE.copiar, function () {
+      var feito = function (ok) { aviso.textContent = ok ? "Copiado." : "Selecionado: use ⌘C para copiar."; };
+      area.focus(); area.select();
+      // na moldura do portal a Clipboard API é barrada pela política de permissões: vai direto ao execCommand
+      if (!noPortal && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(function () { feito(true); }, function () { var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} feito(ok); });
+      } else { var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} feito(ok); }
+    });
+    copiar.classList.add("stand-primario");
+    barraC.appendChild(copiar);
+    if (!noPortal) {
+      barraC.appendChild(acao("Baixar .html", ICONE.baixar, function () {
+        var a = el("a");
+        a.href = URL.createObjectURL(new Blob([texto], {type: "text/html"}));
+        a.download = (ficha.id || "maquete") + ".html";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      }));
+    }
+    barraC.appendChild(aviso);
+    c.append(barraC, area);
+    g.d.showModal();
+    area.scrollTop = 0;
+  }
+
+  // para as ferramentas (fotografar.mjs) e para quem inspeciona no console
+  window.Stand = {irPara: irPara, tela: tela, fonte: fonte, ficha: ficha};
+})();
+</script>
+<!-- stand:roteiro:fim -->
+</body>
+</html>

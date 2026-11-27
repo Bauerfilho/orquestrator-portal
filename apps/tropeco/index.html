@@ -1,0 +1,1447 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tropeço</title>
+<meta name="description" content="O livro de reclamações que ninguém escreveu: junta os erros que os visitantes encontram nos sites e não contam, traduz cada grupo num bilhete em primeira pessoa e põe ao lado quantas pessoas tropeçaram e quanto estava em jogo. Para quem vende pelo site e só sabe de um problema quando um cliente paciente reclama.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tropeço">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3eef0">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141115">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<style>:root[data-tema=claro]{background:#f3eef0}:root[data-tema=escuro]{background:#141115}</style>
+
+<style id="app-estilo">
+/* TESE VISUAL: um mural de balcão. Feltro rosado-acinzentado ao fundo, cartões brancos leves para a interface e bilhetes
+   de papel creme levemente inclinados por cima; a voz do visitante em serifa itálica, o técnico em mono logo abaixo, a
+   interface em sans do sistema; a framboesa é o único acento e só toca o número de pessoas, o valor em jogo e o carimbo.
+   TESE DE INTERAÇÃO: todo toque responde em 120 ms; painéis e folhas entram em 280 ms com mola sem quique e saem em 180;
+   o carimbo bate (escala) só quando o status do bilhete muda; nada se mexe sozinho, a não ser a vigia quando a pessoa
+   pede para avançar o relógio; nenhum bilhete gira ou pisca ao redesenhar. */
+:root{
+  --tp-mural:#f3eef0;--tp-mural-ponto:rgba(34,26,31,.06);--tp-papel:#fff;--tp-bilhete:#fff8e9;--tp-bilhete-fio:rgba(120,80,30,.17);
+  --tp-tinta:#221a1f;--tp-suave:#5d5258;--tp-fraco:#665b62;
+  --tp-fio:rgba(34,26,31,.09);--tp-fio2:rgba(34,26,31,.17);--tp-tingido:rgba(34,26,31,.045);--tp-tingido2:rgba(34,26,31,.08);
+  --tp-fram:#d6336c;--tp-fram-t:#b01e55;--tp-fram-claro:rgba(214,51,108,.08);--tp-fram-medio:rgba(214,51,108,.22);--tp-fram-barra:#f4c9d8;
+  --tp-barra:#9d9097;--tp-fita:rgba(190,160,110,.36);
+  --tp-ok:#1a7346;--tp-ok-claro:rgba(26,115,70,.1);--tp-volta:#b93a2b;--tp-volta-claro:rgba(185,58,43,.09);
+  --tp-botao:#221a1f;--tp-botao-t:#fff8f2;--tp-sel:#fff;
+  --tp-sombra:0 1px 2px rgba(34,26,31,.05),0 10px 26px -18px rgba(34,26,31,.26);
+  --tp-sombra-b:0 1px 0 rgba(120,80,30,.1),0 14px 24px -16px rgba(70,30,30,.4);
+  --tp-sombra-folha:0 24px 60px -20px rgba(34,26,31,.45);
+  --tp-vidro:rgba(243,238,240,.94);--tp-veu:rgba(34,20,28,.34);
+  --tp-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --tp-num:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --tp-serifa:"New York","Iowan Old Style","Palatino Linotype",Palatino,Georgia,ui-serif,serif;
+  --tp-mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  --tp-mola:cubic-bezier(.2,.8,.2,1);--tp-sai:cubic-bezier(.4,0,1,1);
+  --tp-t1:.12s;--tp-t2:.18s;--tp-t3:.28s}
+:root[data-tema=escuro]{
+  --tp-mural:#141115;--tp-mural-ponto:rgba(242,233,236,.045);--tp-papel:#1d181d;--tp-bilhete:#2a2420;--tp-bilhete-fio:rgba(255,220,180,.12);
+  --tp-tinta:#f2e9ec;--tp-suave:#c4b6bd;--tp-fraco:#b3a5ab;
+  --tp-fio:rgba(242,233,236,.09);--tp-fio2:rgba(242,233,236,.17);--tp-tingido:rgba(242,233,236,.045);--tp-tingido2:rgba(242,233,236,.09);
+  --tp-fram:#e0457c;--tp-fram-t:#ff7aa8;--tp-fram-claro:rgba(255,122,168,.1);--tp-fram-medio:rgba(255,122,168,.26);--tp-fram-barra:#5a2236;
+  --tp-barra:#8a7d84;--tp-fita:rgba(255,225,185,.17);
+  --tp-ok:#5fd39a;--tp-ok-claro:rgba(95,211,154,.12);--tp-volta:#ff8a78;--tp-volta-claro:rgba(255,138,120,.12);
+  --tp-botao:#f2e9ec;--tp-botao-t:#1a1418;--tp-sel:#3b3238;
+  --tp-sombra:0 1px 2px rgba(0,0,0,.35),0 10px 28px -16px rgba(0,0,0,.7);
+  --tp-sombra-b:0 1px 0 rgba(0,0,0,.4),0 16px 26px -14px rgba(0,0,0,.8);
+  --tp-sombra-folha:0 24px 60px -20px rgba(0,0,0,.85);
+  --tp-vidro:rgba(20,17,21,.94);--tp-veu:rgba(0,0,0,.55)}
+
+#app{container:app / inline-size;position:relative;height:100vh;height:calc(100dvh - var(--stand-barra,0px));overflow:hidden;
+  background:var(--tp-mural);color:var(--tp-tinta);font:400 14.5px/1.5 var(--tp-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#app *,#app *::before,#app *::after{box-sizing:border-box}
+#app h1,#app h2,#app h3,#app h4,#app p,#app ol,#app ul,#app dl,#app dd,#app figure,#app blockquote,#app pre{margin:0}
+#app ol,#app ul{padding:0;list-style:none}
+#app button,#app input{font:inherit;color:inherit;margin:0;letter-spacing:inherit}
+#app button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;-webkit-tap-highlight-color:transparent}
+#app svg{flex:none;display:block}
+#app :focus-visible{outline:2.5px solid var(--tp-fram-t);outline-offset:2px}
+#app .tp-ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .tp-oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .tp-olho{font:700 10.5px/1.3 var(--tp-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--tp-fraco)}
+#app .tp-mono{font-family:var(--tp-mono);font-size:.92em}
+#app .tp-n{font-family:var(--tp-num);font-variant-numeric:tabular-nums}
+#app .tp-fr{color:var(--tp-fram-t)}
+
+/* casca: tem a altura da tela; quem rola é o miolo */
+#app .tp-casca{position:relative;height:100%;overflow:hidden}
+#app .tp-miolo{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background-image:radial-gradient(var(--tp-mural-ponto) 1px,transparent 1.2px);background-size:14px 14px}
+#app .tp-larg{max-width:1260px;margin:0 auto;padding-left:32px;padding-right:32px}
+
+/* retorno ao painel e topo */
+#app .tp-volta-linha{display:flex;align-items:center;min-height:40px}
+#app .tp-volta{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 6px 0 0;font-size:13px;font-weight:600;color:var(--tp-suave);border-radius:8px}
+#app .tp-volta .tp-ic{width:16px;height:16px}
+#app .tp-topo{position:sticky;top:0;z-index:10;background:var(--tp-vidro);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--tp-fio)}
+#app .tp-topo-in{display:flex;align-items:center;gap:14px;min-height:66px}
+#app .tp-marca{display:flex;align-items:center;gap:10px;font:700 19px/1 var(--tp-num);letter-spacing:-.025em}
+#app .tp-glifo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--tp-fram);color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+#app .tp-glifo .tp-ic{width:21px;height:21px;stroke-width:1.9}
+#app .tp-escopo{position:relative}
+#app .tp-escopo-btn{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 10px 0 8px;border-radius:11px;font-weight:600;transition:background-color var(--tp-t1)}
+#app .tp-escopo-btn[aria-expanded=true]{background:var(--tp-tingido2)}
+#app .tp-escopo-num{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;background:var(--tp-tingido2);font:700 12px/1 var(--tp-num)}
+#app .tp-escopo-nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+#app .tp-escopo-btn .tp-ic{width:15px;height:15px}
+#app .tp-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:330px;padding:6px;border-radius:14px;background:var(--tp-papel);border:1px solid var(--tp-fio2);box-shadow:var(--tp-sombra-folha);display:none}
+#app .tp-escopo[data-aberto] .tp-menu{display:block;animation:tp-sobe var(--tp-t2) var(--tp-mola)}
+#app .tp-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border-radius:9px;font-weight:550}
+#app .tp-menu button small{margin-left:auto;padding-left:12px;white-space:nowrap;font:500 12.5px/1 var(--tp-mono);color:var(--tp-fraco)}
+#app .tp-menu button[aria-checked=true]{background:var(--tp-tingido2);font-weight:700}
+#app .tp-menu hr{border:0;border-top:1px solid var(--tp-fio);margin:5px 6px}
+#app .tp-menu-nota{width:0;min-width:100%;padding:4px 12px 8px;font-size:12.5px;line-height:1.4;color:var(--tp-fraco)}
+#app .tp-nav{display:flex;gap:2px;margin-left:auto;padding:3px;border-radius:12px;background:var(--tp-tingido2)}
+#app .tp-nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 15px;border-radius:9px;font-weight:650;font-size:13.5px;color:var(--tp-suave);white-space:nowrap;transition:background-color var(--tp-t1),color var(--tp-t1)}
+#app .tp-nav button[aria-current=page]{background:var(--tp-sel);color:var(--tp-tinta);box-shadow:0 1px 2px rgba(34,26,31,.14)}
+#app .tp-nav b{display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--tp-tingido2);font:700 11.5px/1 var(--tp-num);color:var(--tp-tinta)}
+#app .tp-fontes-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--tp-papel);border:1px solid var(--tp-fio2);font-weight:650;white-space:nowrap}
+#app .tp-fontes-btn .tp-ic{width:18px;height:18px}
+#app .tp-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f0d6c4;color:#5b3416;font:700 12.5px/1 var(--tp-sans);flex:none}
+#app .tp-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 10px/1 var(--tp-sans);flex:none;color:#fff}
+#app .tp-av[data-p=LF]{background:#a0522d}
+#app .tp-av[data-p=MC]{background:#4f6b3a}
+#app .tp-av[data-p=DR]{background:#3f5675}
+#app .tp-av[data-p=""]{background:transparent;border:1.5px dashed var(--tp-fio2);color:var(--tp-fraco)}
+
+/* telas */
+#app .tp-pagina{padding:24px 0 40px}
+#app .tp-tela{display:none}
+#app[data-estado="1"] .tp-tela-bilhetes,#app[data-estado="2"] .tp-tela-bilhetes,#app[data-estado="3"] .tp-tela-conserto{display:block}
+#app .tp-cartao{background:var(--tp-papel);border:1px solid var(--tp-fio);border-radius:18px;box-shadow:var(--tp-sombra)}
+#app .tp-filtro{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:16px}
+#app .tp-filtro h1{font:700 24px/1.2 var(--tp-num);letter-spacing:-.025em}
+#app .tp-filtro h1 small{font:500 13.5px/1 var(--tp-sans);letter-spacing:0;color:var(--tp-fraco);margin-left:8px}
+#app .tp-selo{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--tp-fraco)}
+#app .tp-selo .tp-ic{width:15px;height:15px}
+
+/* placar: a frase da semana */
+#app .tp-placar{display:block;padding:20px 24px 16px;margin-bottom:16px}
+#app .tp-placar-pe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:14px;padding-top:14px;border-top:1px solid var(--tp-fio)}
+#app .tp-frase{font:600 25px/1.25 var(--tp-num);letter-spacing:-.022em;text-wrap:balance}
+#app .tp-frase-curta{display:none}
+#app .tp-frase b{font-weight:750;font-variant-numeric:tabular-nums}
+#app .tp-frase-pe{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--tp-suave)}
+#app .tp-frase-pe b{font:750 17px/1 var(--tp-num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#app .tp-q{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.4px solid var(--tp-fio2);font:700 11px/1 var(--tp-sans);color:var(--tp-fraco);vertical-align:2px;flex:none}
+#app .tp-q::after{content:"";position:absolute;inset:-12px}
+#app .tp-placar-nums{display:flex;gap:0}
+#app .tp-pn{padding:2px 20px;border-left:1px solid var(--tp-fio);min-width:96px}
+#app .tp-pn:last-child{border-right:0}
+#app .tp-pn b{display:block;font:700 24px/1.05 var(--tp-num);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#app .tp-pn span{display:block;margin-top:4px;font-size:12px;color:var(--tp-fraco);white-space:nowrap}
+
+/* controles do mural */
+#app .tp-controles{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:18px}
+#app .tp-seg{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--tp-tingido2)}
+#app .tp-seg button{min-height:36px;padding:0 13px;border-radius:9px;font-size:13.5px;font-weight:650;color:var(--tp-suave);white-space:nowrap;transition:background-color var(--tp-t1),color var(--tp-t1)}
+#app .tp-seg button[aria-pressed=true]{background:var(--tp-sel);color:var(--tp-tinta);box-shadow:0 1px 2px rgba(34,26,31,.14)}
+#app .tp-tipos{display:flex;gap:6px;flex-wrap:wrap}
+#app .tp-tipo{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px 0 10px;border-radius:99px;border:1.4px solid var(--tp-fio2);font-size:13.5px;font-weight:600;color:var(--tp-suave);white-space:nowrap;transition:background-color var(--tp-t1),border-color var(--tp-t1)}
+#app .tp-tipo .tp-ic{width:16px;height:16px}
+#app .tp-tipo small{font:600 12px/1 var(--tp-num);color:var(--tp-fraco)}
+#app .tp-tipo[aria-pressed=true]{background:var(--tp-tinta);border-color:var(--tp-tinta);color:var(--tp-mural)}
+#app .tp-tipo[aria-pressed=true] small{color:inherit;opacity:.8}
+#app .tp-legenda{display:flex;align-items:center;gap:8px;margin:0 2px 12px;font:italic 400 14px/1.35 var(--tp-serifa);color:var(--tp-suave)}
+#app .tp-legenda .tp-ic{width:16px;height:16px;color:var(--tp-suave)}
+
+/* o mural e o bilhete (a assinatura) */
+#app .tp-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+#app .tp-mural{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:4px 2px}
+#app .tp-mural>li{min-width:0}
+#app .tp-bilhete{position:relative;display:block;width:100%;padding:18px 20px 16px;border-radius:4px 4px 14px 4px;background:var(--tp-bilhete);
+  border:1px solid var(--tp-bilhete-fio);box-shadow:var(--tp-sombra-b);transform:rotate(var(--tp-giro,-.7deg));transition:transform var(--tp-t3) var(--tp-mola),box-shadow var(--tp-t3)}
+#app .tp-mural>li:nth-child(2n) .tp-bilhete{--tp-giro:.6deg}
+#app .tp-mural>li:nth-child(3n) .tp-bilhete{--tp-giro:-.3deg}
+#app .tp-bilhete::before{content:"";position:absolute;top:-7px;left:50%;width:54px;height:15px;margin-left:-27px;border-radius:2px;background:var(--tp-fita);transform:rotate(-2deg);opacity:.9}
+#app .tp-bilhete:active{transform:rotate(0) scale(.99)}
+#app .tp-bilhete[aria-current=true]{transform:rotate(0);box-shadow:0 0 0 2.5px var(--tp-fram),var(--tp-sombra-b)}
+#app .tp-b-topo{display:flex;align-items:center;gap:8px;min-width:0}
+#app .tp-b-tipo{display:inline-flex;align-items:center;gap:6px;color:var(--tp-suave)}
+#app .tp-b-tipo .tp-ic{width:16px;height:16px}
+#app .tp-b-tipo .tp-olho{white-space:nowrap}
+#app .tp-b-site{font:500 12px/1 var(--tp-mono);color:var(--tp-fraco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#app .tp-status{display:inline-flex;align-items:center;gap:5px;margin-left:auto;height:24px;padding:0 9px 0 7px;border-radius:99px;font:700 11.5px/1 var(--tp-sans);white-space:nowrap;flex:none;background:var(--tp-tingido2);color:var(--tp-suave)}
+#app .tp-status .tp-ic{width:14px;height:14px;stroke-width:2.1}
+#app .tp-status[data-s=vigia]{background:var(--tp-ok-claro);color:var(--tp-ok)}
+#app .tp-status[data-s=fechado]{background:var(--tp-ok-claro);color:var(--tp-ok)}
+#app .tp-status[data-s=reaberto]{background:var(--tp-volta-claro);color:var(--tp-volta)}
+#app .tp-voz{display:block;margin:12px 0 10px;font:italic 400 20px/1.32 var(--tp-serifa);letter-spacing:-.005em;color:var(--tp-tinta);text-wrap:pretty}
+#app .tp-tec{display:block;font:500 12px/1.45 var(--tp-mono);color:var(--tp-suave);overflow-wrap:anywhere}
+#app .tp-b-pe{display:flex;align-items:flex-end;gap:12px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--tp-bilhete-fio)}
+#app .tp-carimbo{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 9px 4px;border:2px solid var(--tp-fram-t);border-radius:5px;
+  color:var(--tp-fram-t);font:800 12px/1.15 var(--tp-mono);letter-spacing:.06em;text-transform:uppercase;transform:rotate(-4deg);box-shadow:inset 0 0 0 1.5px var(--tp-bilhete),inset 0 0 0 2.5px var(--tp-fram-medio);flex:none;white-space:nowrap}
+#app .tp-carimbo b{font:800 15px/1.1 var(--tp-num);letter-spacing:.02em}
+#app [data-bateu] .tp-carimbo,#app .tp-carimbo[data-bateu]{animation:tp-carimbo .26s var(--tp-mola)}
+#app .tp-b-num{margin-left:auto;text-align:right;min-width:0}
+#app .tp-b-num b{display:block;font:750 19px/1.05 var(--tp-num);letter-spacing:-.015em;color:var(--tp-fram-t);white-space:nowrap}
+#app .tp-b-num span{display:block;margin-top:3px;font-size:12px;color:var(--tp-fraco);white-space:nowrap}
+#app .tp-b-quem{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tp-fraco);white-space:nowrap}
+#app .tp-dica-nova{display:flex;gap:7px;align-items:flex-start;margin-top:10px;font-size:12.5px;line-height:1.4;color:var(--tp-ok)}
+#app .tp-dica-nova .tp-ic{width:15px;height:15px;margin-top:1px}
+#app .tp-vazio{display:grid;justify-items:center;gap:8px;padding:34px 22px;text-align:center;border-radius:6px 6px 16px 6px;background:var(--tp-bilhete);border:1.5px dashed var(--tp-bilhete-fio);transform:rotate(-.5deg)}
+#app .tp-vazio svg{width:52px;height:52px;color:var(--tp-fram)}
+#app .tp-vazio strong{font:italic 500 21px/1.3 var(--tp-serifa)}
+#app .tp-vazio span{color:var(--tp-suave);max-width:36ch}
+
+/* lado: a semana (estado 1) e o bilhete aberto (estado 2) */
+#app .tp-lado{min-width:0}
+#app .tp-semana,#app .tp-aberto{display:none}
+#app[data-estado="1"] .tp-semana{display:block}
+#app[data-estado="2"] .tp-aberto{display:block}
+#app[data-estado="2"][data-trocou] .tp-aberto{animation:tp-entra var(--tp-t3) var(--tp-mola)}
+#app .tp-semana{padding:20px 22px}
+#app .tp-sec-cab{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+#app .tp-sec-cab h2,#app .tp-sec-cab h3{font:700 16px/1.25 var(--tp-num);letter-spacing:-.01em}
+#app .tp-sec-cab span{margin-left:auto;font-size:12.5px;color:var(--tp-fraco);white-space:nowrap}
+#app .tp-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:132px;padding-top:18px;position:relative}
+#app .tp-dia{display:grid;grid-template-rows:1fr auto auto;justify-items:center;gap:4px;height:100%;min-width:0}
+#app .tp-dia-barra{align-self:end;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--tp-barra);transform-origin:bottom}
+#app .tp-dia b{font:700 12.5px/1 var(--tp-num);font-variant-numeric:tabular-nums}
+#app .tp-dia span{font-size:11.5px;color:var(--tp-fraco);white-space:nowrap}
+#app .tp-dia[data-hoje] span{color:var(--tp-tinta);font-weight:700}
+#app .tp-dia-marca{position:absolute;top:0;font:600 10.5px/1 var(--tp-mono);color:var(--tp-suave);white-space:nowrap;transform:translateX(-50%)}
+#app .tp-bloco{margin-top:20px;padding-top:16px;border-top:1px solid var(--tp-fio)}
+#app .tp-linhas{display:grid;gap:4px}
+#app .tp-linha{position:relative;display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:9px;font-size:13.5px;z-index:0}
+#app .tp-linha i{position:absolute;left:0;bottom:2px;height:4px;border-radius:2px;background:var(--tp-barra);opacity:.55;z-index:-1}
+#app .tp-linha .tp-ic{width:16px;height:16px;color:var(--tp-suave)}
+#app .tp-linha b{margin-left:auto;font:700 13.5px/1 var(--tp-num);font-variant-numeric:tabular-nums}
+#app .tp-linha small{width:56px;text-align:right;font:600 12.5px/1 var(--tp-num);color:var(--tp-fram-t);white-space:nowrap}
+#app .tp-contou{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:13.5px;line-height:1.4}
+#app .tp-contou+.tp-contou{border-top:1px solid var(--tp-fio)}
+#app .tp-contou small{display:block;color:var(--tp-fraco);font-size:12.5px}
+
+#app .tp-aberto{padding:20px 22px 24px}
+#app .tp-ab-cab{display:flex;align-items:center;gap:10px;margin-bottom:16px;min-width:0}
+#app .tp-ab-volta{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px;margin-left:-6px;border-radius:10px;font-weight:650;color:var(--tp-suave)}
+#app .tp-ab-volta .tp-ic{width:18px;height:18px}
+#app .tp-ab-cab .tp-b-tipo{font-size:13px;font-weight:600;min-width:0}
+#app .tp-grande{position:relative;padding:22px 22px 18px;border-radius:4px 4px 16px 4px;background:var(--tp-bilhete);border:1px solid var(--tp-bilhete-fio);box-shadow:var(--tp-sombra-b);transform:rotate(-.6deg)}
+#app .tp-grande::before{content:"";position:absolute;top:-8px;left:28px;width:62px;height:16px;border-radius:2px;background:var(--tp-fita);transform:rotate(-3deg)}
+#app .tp-grande .tp-voz{margin:0 0 10px;font-size:24px;line-height:1.3}
+#app .tp-grande .tp-legenda{margin:0 0 14px;font-size:13.5px}
+#app .tp-grande .tp-b-pe{margin-top:4px}
+#app .tp-grande .tp-carimbo{font-size:13px}
+#app .tp-grande .tp-carimbo b{font-size:18px}
+#app .tp-grande .tp-b-num b{font-size:24px}
+#app .tp-acoes{display:grid;gap:12px;margin:22px 0 4px}
+#app .tp-quem{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#app .tp-quem>span{font-size:13px;font-weight:600;color:var(--tp-suave)}
+#app .tp-quem-btns{display:flex;gap:6px}
+#app .tp-quem-btns button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 8px;border-radius:12px;border:1.4px solid var(--tp-fio2);font-size:13px;font-weight:650;white-space:nowrap;transition:background-color var(--tp-t1),border-color var(--tp-t1)}
+#app .tp-quem-btns button[aria-pressed=true]{border-color:var(--tp-tinta);background:var(--tp-tingido2)}
+#app .tp-botoes{display:flex;gap:8px;flex-wrap:wrap}
+#app .tp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--tp-tingido2);font-weight:650;white-space:nowrap;transition:background-color var(--tp-t1),transform var(--tp-t1)}
+#app .tp-btn .tp-ic{width:18px;height:18px}
+#app .tp-btn:active{transform:scale(.97)}
+#app .tp-btn[aria-pressed=true]{background:var(--tp-tinta);color:var(--tp-mural)}
+#app .tp-btn-pri{background:var(--tp-botao);color:var(--tp-botao-t)}
+#app .tp-btn-borda{background:transparent;border:1.4px solid var(--tp-fio2)}
+#app .tp-secoes{display:grid;gap:0;margin-top:18px}
+#app .tp-sec{padding:18px 0;border-top:1px solid var(--tp-fio)}
+#app .tp-sec>.tp-olho{display:block;margin-bottom:10px}
+#app .tp-sec p{font-size:14px;line-height:1.5;color:var(--tp-suave)}
+#app .tp-sec p b{color:var(--tp-tinta)}
+#app .tp-caminho{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#app .tp-passo{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:9px;background:var(--tp-tingido2);font:500 12.5px/1.2 var(--tp-mono);white-space:nowrap}
+#app .tp-passo[data-tipo=tropeco]{background:var(--tp-fram-claro);color:var(--tp-fram-t);font-weight:700;box-shadow:inset 0 0 0 1.4px var(--tp-fram-medio)}
+#app .tp-passo[data-tipo=saida]{background:transparent;box-shadow:inset 0 0 0 1.4px var(--tp-fio2);color:var(--tp-suave)}
+#app .tp-seta{color:var(--tp-fraco)}
+#app .tp-seta .tp-ic{width:14px;height:14px}
+#app .tp-caminho-pe{margin-top:10px;font-size:13px;color:var(--tp-fraco)}
+#app .tp-erro{padding:12px 14px;border-radius:10px;background:var(--tp-tingido);border:1px solid var(--tp-fio);font:500 12.5px/1.55 var(--tp-mono);color:var(--tp-tinta);white-space:pre-wrap;overflow-wrap:anywhere}
+#app .tp-erro em{font-style:normal;color:var(--tp-volta);font-weight:700}
+#app .tp-aparelhos{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--tp-tingido2);gap:2px}
+#app .tp-aparelhos i{display:block;height:100%}
+#app .tp-aparelhos i:nth-child(1){background:var(--tp-tinta)}
+#app .tp-aparelhos i:nth-child(2){background:var(--tp-suave);opacity:.6}
+#app .tp-aparelhos i:nth-child(3){background:var(--tp-fraco);opacity:.35}
+#app .tp-ap-leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:9px;font-size:13px;color:var(--tp-suave)}
+#app .tp-ap-leg b{font:700 13px/1 var(--tp-num);color:var(--tp-tinta)}
+#app .tp-sec .tp-ap-grande{font:750 28px/1 var(--tp-num);letter-spacing:-.02em;margin-bottom:10px}
+#app .tp-sec .tp-ap-grande small{font:500 14px/1 var(--tp-sans);letter-spacing:0;color:var(--tp-suave);margin-left:6px}
+#app .tp-viz{display:grid;gap:10px}
+#app .tp-viz li{display:flex;gap:10px;font-size:13.5px;line-height:1.45;color:var(--tp-suave)}
+#app .tp-viz li b{color:var(--tp-tinta)}
+#app .tp-viz .tp-ic{width:18px;height:18px;margin-top:1px;color:var(--tp-tinta)}
+
+/* gráfico por hora (aberto e vigia) */
+#app .tp-graf{position:relative;margin-top:4px;border-radius:10px;touch-action:pan-y}
+#app .tp-graf svg{width:100%;height:auto;overflow:visible}
+#app .tp-graf .tp-g-barra{fill:currentColor;color:var(--tp-barra)}
+#app .tp-graf .tp-g-zero{fill:currentColor;color:var(--tp-fio2)}
+#app .tp-graf .tp-g-eixo{stroke:currentColor;color:var(--tp-fio2);stroke-width:1}
+#app .tp-graf .tp-g-marca{stroke:currentColor;color:var(--tp-tinta);stroke-width:1.4;stroke-dasharray:3 3}
+#app .tp-graf .tp-g-agora{stroke:currentColor;color:var(--tp-tinta);stroke-width:1.6}
+#app .tp-graf .tp-g-vigia{fill:currentColor;color:var(--tp-ok);opacity:.1}
+#app .tp-graf .tp-g-vigia-feita{fill:currentColor;color:var(--tp-ok);opacity:.2}
+#app .tp-graf .tp-g-cursor{stroke:currentColor;color:var(--tp-tinta);stroke-width:1;opacity:.5}
+#app .tp-graf text{fill:currentColor;color:var(--tp-fraco);font:500 10.5px var(--tp-mono)}
+#app .tp-graf .tp-g-rot{color:var(--tp-tinta);font-weight:700}
+#app .tp-graf-area{position:relative;margin-top:20px}
+#app .tp-graf-area svg{width:100%;height:100%}
+#app .tp-g-mrot{position:absolute;top:-19px;transform:translateX(-50%);padding:1px 5px;border-radius:5px;background:var(--tp-papel);font:600 10.5px/1.3 var(--tp-mono);color:var(--tp-tinta);white-space:nowrap;pointer-events:none}
+#app .tp-g-mrot-agora{top:4px;transform:translateX(5px);color:var(--tp-tinta)}
+#app .tp-g-mrot-agora[data-esq]{transform:translateX(calc(-100% - 5px))}
+#app .tp-g-mrot[hidden]{display:none}
+#app .tp-graf-eixo{position:relative;height:18px;margin-top:4px;border-top:0}
+#app .tp-graf-eixo span{position:absolute;top:0;padding-left:3px;border-left:1px solid var(--tp-fio2);font:500 10.5px/1.6 var(--tp-mono);color:var(--tp-fraco);white-space:nowrap}
+#app .tp-dica{position:absolute;top:-6px;z-index:3;padding:6px 9px;border-radius:9px;background:var(--tp-tinta);color:var(--tp-mural);font:600 12px/1.3 var(--tp-sans);white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-100%);transition:opacity var(--tp-t1)}
+#app .tp-dica[data-vis]{opacity:1}
+#app .tp-graf-pe{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12.5px;color:var(--tp-fraco)}
+#app .tp-graf-pe i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px;vertical-align:-1px;background:var(--tp-barra)}
+#app .tp-graf-pe i[data-k=vigia]{background:var(--tp-ok);opacity:.35}
+
+/* conserto: a vigia de 48 horas */
+#app .tp-conserto-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+#app .tp-vigias{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0}
+#app .tp-vigia{padding:22px 24px}
+#app .tp-vigia[data-trocou]{animation:tp-entra var(--tp-t3) var(--tp-mola)}
+#app .tp-vigia-topo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;margin:4px 0 18px}
+#app .tp-anel{position:relative;width:132px;height:132px}
+#app .tp-anel svg{width:132px;height:132px;transform:rotate(-90deg)}
+#app .tp-anel .tp-a-trilho{fill:none;stroke:currentColor;color:var(--tp-tingido2);stroke-width:10}
+#app .tp-anel .tp-a-volta{fill:none;stroke:currentColor;color:var(--tp-ok);stroke-width:10;stroke-linecap:round}
+#app .tp-anel-txt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#app .tp-anel-txt b{font:750 25px/1 var(--tp-num);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#app .tp-anel-txt span{margin-top:4px;font-size:11.5px;color:var(--tp-fraco)}
+#app .tp-anel-txt .tp-ic{width:34px;height:34px;color:var(--tp-ok);stroke-width:2.4;margin:0 auto 4px}
+#app .tp-vigia-voz{font:italic 400 21px/1.32 var(--tp-serifa);text-wrap:pretty}
+#app .tp-vigia-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13px;color:var(--tp-suave)}
+#app .tp-vigia-meta b{color:var(--tp-tinta)}
+#app .tp-prova{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--tp-ok-claro);color:var(--tp-ok);font-size:13.5px;line-height:1.45;font-weight:600}
+#app .tp-prova .tp-ic{width:18px;height:18px;margin-top:1px}
+#app .tp-vigia .tp-botoes{margin-top:16px}
+#app .tp-mini-vigia{display:flex;align-items:center;gap:14px;padding:14px 16px}
+#app .tp-mini-vigia .tp-voz{margin:0;font-size:16px}
+#app .tp-lado3{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0}
+#app .tp-reaberto{padding:20px 22px;border-color:var(--tp-volta-claro)}
+#app .tp-reaberto .tp-voz{font-size:19px;margin:10px 0 12px}
+#app .tp-linha-tempo{position:relative;margin:16px 0 6px;padding-left:18px}
+#app .tp-linha-tempo::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--tp-fio2);border-radius:2px}
+#app .tp-lt{position:relative;padding:0 0 12px;font-size:13px;line-height:1.4;color:var(--tp-suave)}
+#app .tp-lt::before{content:"";position:absolute;left:-17px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--tp-papel);border:2px solid var(--tp-fraco)}
+#app .tp-lt[data-k=ok]::before{border-color:var(--tp-ok);background:var(--tp-ok)}
+#app .tp-lt[data-k=volta]::before{border-color:var(--tp-volta);background:var(--tp-volta)}
+#app .tp-lt b{color:var(--tp-tinta)}
+#app .tp-lt span{display:block;font:500 12px/1.3 var(--tp-mono);color:var(--tp-fraco)}
+#app .tp-fechados{padding:20px 22px}
+#app .tp-fechado{display:flex;gap:12px;align-items:flex-start;padding:12px 0}
+#app .tp-fechado+.tp-fechado{border-top:1px solid var(--tp-fio)}
+#app .tp-fechado .tp-ic{width:20px;height:20px;color:var(--tp-ok);margin-top:2px}
+#app .tp-fechado q{display:block;font:italic 400 15.5px/1.35 var(--tp-serifa);quotes:"\201C" "\201D"}
+#app .tp-fechado small{display:block;margin-top:4px;font-size:12.5px;color:var(--tp-fraco)}
+#app .tp-fechado[data-novo]{animation:tp-entra var(--tp-t3) var(--tp-mola)}
+#app .tp-vazio-vigia{padding:30px 24px;text-align:center;display:grid;justify-items:center;gap:8px}
+#app .tp-vazio-vigia svg{width:56px;height:56px;color:var(--tp-ok)}
+#app .tp-vazio-vigia strong{font:italic 500 21px/1.3 var(--tp-serifa)}
+#app .tp-vazio-vigia span{color:var(--tp-suave);max-width:44ch}
+
+/* rodapé do módulo */
+#app .tp-rodape{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:30px;padding-top:16px;border-top:1px solid var(--tp-fio);font-size:12.5px;color:var(--tp-fraco)}
+#app .tp-rodape .tp-selo{margin-left:0}
+#app .tp-rodape-acoes{display:flex;gap:6px;margin-left:auto}
+#app .tp-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:9px;font-weight:650;color:var(--tp-suave)}
+#app .tp-link .tp-ic{width:16px;height:16px}
+
+/* véu, folha "De onde vêm os dados", aviso e balão */
+#app .tp-veu{position:absolute;inset:0;z-index:40;background:var(--tp-veu);opacity:0;pointer-events:none;transition:opacity var(--tp-t2)}
+#app[data-folha] .tp-veu{opacity:1;pointer-events:auto}
+#app .tp-folha{position:absolute;left:0;right:0;bottom:0;z-index:41;max-height:92%;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px calc(22px + env(safe-area-inset-bottom));
+  background:var(--tp-papel);border-radius:26px 26px 0 0;box-shadow:var(--tp-sombra-folha);transform:translateY(105%);visibility:hidden;transition:transform var(--tp-t2) var(--tp-sai),visibility 0s var(--tp-t2)}
+#app[data-folha] .tp-folha{transform:none;visibility:visible;transition:transform var(--tp-t3) var(--tp-mola),visibility 0s}
+#app .tp-puxador{display:block;width:40px;height:5px;margin:2px auto 10px;border-radius:99px;background:var(--tp-fio2)}
+#app .tp-folha-topo{position:sticky;top:-8px;z-index:2;display:flex;align-items:center;gap:10px;margin:0 -20px 4px;padding:6px 20px 10px;background:var(--tp-papel);touch-action:none}
+#app .tp-folha-topo h2{flex:1;font:700 20px/1.2 var(--tp-num);letter-spacing:-.02em}
+#app .tp-fechar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--tp-tingido2);color:var(--tp-suave);flex:none}
+#app .tp-fechar .tp-ic{width:17px;height:17px;stroke-width:2.4}
+#app .tp-folha .tp-olho{display:block;margin:18px 0 8px}
+#app .tp-fonte{display:flex;gap:12px;padding:11px 0}
+#app .tp-fonte+.tp-fonte{border-top:1px solid var(--tp-fio)}
+#app .tp-fonte-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--tp-tingido2);flex:none}
+#app .tp-fonte-ic .tp-ic{width:18px;height:18px}
+#app .tp-fonte b{display:block;font-weight:650}
+#app .tp-fonte p{font-size:13.5px;line-height:1.45;color:var(--tp-suave)}
+#app .tp-fonte small{display:block;margin-top:3px;font:500 12px/1.3 var(--tp-mono);color:var(--tp-fraco)}
+#app .tp-nunca{padding:14px 16px;border-radius:14px;background:var(--tp-tingido);font-size:14px;line-height:1.5;color:var(--tp-suave)}
+#app .tp-nunca b{color:var(--tp-tinta)}
+#app .tp-azulejo{display:grid;gap:10px;width:100%;max-width:330px;padding:16px;border-radius:18px;background:var(--tp-mural);border:1px solid var(--tp-fio2);box-shadow:var(--tp-sombra)}
+#app .tp-az-cab{display:flex;align-items:center;gap:9px;font:700 15px/1 var(--tp-num)}
+#app .tp-az-cab .tp-glifo{width:28px;height:28px;border-radius:8px}
+#app .tp-az-cab .tp-glifo .tp-ic{width:17px;height:17px}
+#app .tp-az-num{font:700 21px/1.2 var(--tp-num);letter-spacing:-.02em}
+#app .tp-az-num .tp-az-teto{display:block;margin-top:3px;font:500 13px/1.3 var(--tp-sans);letter-spacing:0;color:var(--tp-suave)}
+#app .tp-az-link{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:44px;margin:-8px 0 -10px;padding:0 2px;border-radius:8px;font-weight:650;font-size:13.5px;color:var(--tp-tinta)}
+#app .tp-az-link .tp-ic{width:16px;height:16px}
+#app .tp-az-pe{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--tp-fraco)}
+#app .tp-az-estado{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 7px;border-radius:99px;background:var(--tp-tingido2);color:var(--tp-tinta);font-weight:700;font-size:12px}
+#app .tp-az-estado .tp-ic{width:14px;height:14px}
+#app .tp-troca{margin-top:12px;font-size:13.5px;line-height:1.5;color:var(--tp-suave)}
+#app .tp-troca b{color:var(--tp-tinta)}
+#app .tp-aviso{position:absolute;left:50%;bottom:22px;z-index:50;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 28px);min-height:54px;padding:4px 5px 4px 18px;border-radius:27px;
+  background:var(--tp-botao);color:var(--tp-botao-t);font-size:14.5px;font-weight:600;box-shadow:var(--tp-sombra-folha);opacity:0;transform:translate(-50%,14px);pointer-events:none;transition:opacity var(--tp-t2),transform var(--tp-t2) var(--tp-sai)}
+#app .tp-aviso[data-vis]{opacity:1;transform:translate(-50%,0);pointer-events:auto;transition:opacity var(--tp-t2),transform var(--tp-t3) var(--tp-mola)}
+#app .tp-aviso span{padding:8px 4px 8px 0;line-height:1.3}
+#app .tp-aviso button{min-height:44px;padding:0 16px;border-radius:999px;font-weight:750;color:inherit;background:rgba(127,127,127,.22);white-space:nowrap}
+#app .tp-aviso button[hidden]{display:none}
+#app .tp-balao{position:absolute;z-index:45;width:min(300px,calc(100% - 24px));padding:12px 14px;border-radius:14px;background:var(--tp-botao);color:var(--tp-botao-t);font-size:13px;line-height:1.45;box-shadow:var(--tp-sombra-folha);animation:tp-sobe var(--tp-t2) var(--tp-mola)}
+#app .tp-balao b{display:block;margin-bottom:3px;font-size:13.5px}
+#app .tp-balao[hidden]{display:none}
+
+@keyframes tp-sobe{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes tp-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tp-carimbo{0%{transform:rotate(-4deg) scale(1.35);opacity:0}60%{opacity:1}100%{transform:rotate(-4deg) scale(1)}}
+
+@media (hover:hover) and (pointer:fine){
+  #app .tp-volta:hover,#app .tp-link:hover,#app .tp-ab-volta:hover{color:var(--tp-tinta);background:var(--tp-tingido2)}
+  #app .tp-escopo-btn:hover,#app .tp-menu button:hover{background:var(--tp-tingido2)}
+  #app .tp-nav button:hover,#app .tp-seg button:hover{color:var(--tp-tinta)}
+  #app .tp-tipo:hover{border-color:var(--tp-suave)}
+  #app .tp-bilhete:hover{transform:rotate(0) translateY(-2px);box-shadow:0 1px 0 rgba(120,80,30,.1),0 20px 30px -18px rgba(70,30,30,.5)}
+  #app .tp-bilhete[aria-current=true]:hover{box-shadow:0 0 0 2.5px var(--tp-fram),var(--tp-sombra-b)}
+  #app .tp-btn:hover{background:var(--tp-fio2)}
+  #app .tp-btn-pri:hover{background:var(--tp-botao);opacity:.88}
+  #app .tp-btn[aria-pressed=true]:hover{background:var(--tp-tinta);opacity:.88}
+  #app .tp-fontes-btn:hover{border-color:var(--tp-suave)}
+  #app .tp-quem-btns button:hover{border-color:var(--tp-suave)}
+  #app .tp-fechar:hover{background:var(--tp-fio2)}
+  #app .tp-q:hover{border-color:var(--tp-suave);color:var(--tp-tinta)}
+}
+
+/* ===== celular (até 699): uma coluna, navegação compacta ===== */
+@container app (max-width:699px){
+  #app .tp-larg{padding-left:16px;padding-right:16px}
+  #app .tp-volta{min-height:44px}
+  #app .tp-topo-in{flex-wrap:wrap;gap:8px;min-height:0;padding-top:8px}
+  #app .tp-marca>span:last-child{display:none}
+  #app .tp-escopo{flex:1;min-width:0}
+  #app .tp-escopo-btn{max-width:100%}
+  #app .tp-escopo-nome{max-width:none;min-width:0}
+  #app .tp-menu{left:-42px;min-width:0;width:calc(100cqw - 32px);max-width:340px}
+  #app .tp-escopo-btn>.tp-escopo-num{display:none}
+  #app .tp-fontes-btn{padding:0 12px;gap:6px}
+  #app .tp-nav{order:5;flex:1 1 100%;margin:2px 0 10px}
+  #app .tp-nav button{flex:1;min-height:44px}
+  #app .tp-pagina{padding-top:18px}
+  #app .tp-filtro h1{font-size:22px}
+  #app .tp-filtro h1 small{display:block;margin:4px 0 0}
+  #app .tp-tela-bilhetes .tp-filtro h1 small{display:none}
+  /* no celular o título da semana repete a aba «Bilhetes»: fica só para o leitor de tela, e o primeiro bilhete sobe */
+  #app .tp-tela-bilhetes .tp-filtro{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #app .tp-frase-larga{display:none}
+  #app .tp-frase-curta{display:block}
+  #app .tp-filtro .tp-selo{display:none}
+  #app .tp-placar{padding:16px 18px 14px}
+  #app .tp-placar-pe{margin-top:10px;padding-top:0;border-top:0}
+  #app .tp-frase{font-size:20.5px}
+  #app .tp-placar-nums{display:none}
+  #app .tp-so-largo{display:none}
+  #app .tp-pn{flex:1;min-width:0;padding:0 10px}
+  #app .tp-pn:first-child{padding-left:0;border-left:0}
+  #app .tp-pn b{font-size:20px}
+  #app .tp-pn span{white-space:normal}
+  #app .tp-controles{gap:10px}
+  #app .tp-seg{display:flex;width:100%}
+  #app .tp-seg button{flex:1;min-height:44px;padding:0 8px}
+  #app .tp-tipos{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none;width:calc(100% + 32px)}
+  #app .tp-tipos::-webkit-scrollbar{display:none}
+  #app .tp-tipo{min-height:44px}
+  #app .tp-voz{font-size:19px}
+  #app .tp-link{min-height:44px}
+  #app .tp-rodape-acoes{margin-left:0}
+  #app[data-estado="2"] .tp-col-mural{display:none}
+  /* o aberto em folha inteira: o cromo do módulo sai e a volta é o «← Bilhetes» do próprio bilhete */
+  #app[data-estado="2"] .tp-volta-linha,#app[data-estado="2"] .tp-topo{display:none}
+  #app .tp-aberto{padding:6px 16px 22px;margin:0 -6px}
+  #app .tp-grande{padding:20px 18px 16px}
+  #app .tp-grande .tp-voz{font-size:22px}
+  #app .tp-quem-btns{width:100%}
+  #app .tp-quem-btns button{flex:1;justify-content:center;padding:0 6px}
+  #app .tp-botoes .tp-btn{flex:1}
+  #app .tp-vigia{padding:18px}
+  #app .tp-vigia-topo{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+  #app .tp-vigia-meta{justify-content:center}
+  #app .tp-reaberto,#app .tp-fechados,#app .tp-semana{padding:18px}
+  #app .tp-dias{gap:5px}
+  #app .tp-aviso{bottom:16px}
+}
+/* ===== celular estreito (até 359): o valor em jogo desce para baixo do carimbo; a cabeça do aberto fica só com o ícone ===== */
+@container app (max-width:359px){
+  #app .tp-b-pe{flex-wrap:wrap}
+  #app .tp-ab-cab .tp-b-tipo .tp-olho{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #app .tp-fontes-btn{width:44px;padding:0;justify-content:center}
+  #app .tp-fontes-btn span{display:none}
+}
+/* ===== até 1099: o bilhete aberto ocupa a página, sem o título da semana por cima ===== */
+@container app (max-width:1099px){
+  #app[data-estado="2"] .tp-tela-bilhetes .tp-filtro{display:none}
+}
+/* ===== tablet (700 em diante): duas colunas ===== */
+@container app (min-width:700px){
+  #app .tp-larg{padding-left:28px;padding-right:28px}
+  #app .tp-mural{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 20px}
+  #app[data-estado="2"] .tp-col-mural{display:none}
+  #app .tp-semana-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+  #app .tp-semana-in .tp-bloco:first-of-type{margin-top:0;padding-top:0;border-top:0}
+  #app .tp-secoes{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+  #app .tp-sec[data-largo]{grid-column:1/-1}
+  #app .tp-ab-volta{display:inline-flex}
+  #app .tp-folha{left:auto;top:0;bottom:0;right:0;width:min(480px,100%);max-height:none;border-radius:22px 0 0 22px;padding:14px 24px 28px;transform:translateX(104%)}
+  #app .tp-puxador{display:none}
+  #app .tp-folha-topo{top:-14px;margin:0 -24px 4px;padding:12px 24px 12px}
+  #app .tp-conserto-grade{grid-template-columns:minmax(0,1fr)}
+  #app .tp-lado3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* ===== tela ampla (1100 em diante): mural de duas colunas e o lado à direita ===== */
+@container app (min-width:1100px){
+  #app .tp-larg{padding-left:32px;padding-right:32px}
+  #app .tp-grade{grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:auto auto auto 1fr;align-items:start;row-gap:0}
+  /* placar e controles atravessam a largura toda (mais baixos); o mural sobe e fica no centro, o lado ao lado dele */
+  #app .tp-col-mural,#app[data-estado="2"] .tp-col-mural{display:contents}
+  #app .tp-placar,#app .tp-controles{grid-column:1/-1}
+  #app .tp-legenda{grid-column:1;grid-row:3}
+  #app .tp-mural{grid-column:1;grid-row:4}
+  #app .tp-lado{grid-column:2;grid-row:3/span 2}
+  #app .tp-semana-in{display:block}
+  #app .tp-semana-in .tp-bloco:first-of-type{margin-top:20px;padding-top:16px;border-top:1px solid var(--tp-fio)}
+  #app .tp-secoes{grid-template-columns:minmax(0,1fr)}
+  #app .tp-lado{position:sticky;top:84px}
+  #app[data-estado="2"] .tp-lado{position:static}
+  #app .tp-conserto-grade{grid-template-columns:minmax(0,1fr) 400px}
+  #app .tp-lado3{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  #app *,#app *::before,#app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
+<style>html,body{margin:0}</style>
+<script>document.documentElement.dataset.tema = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";</script>
+<script>matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) { document.documentElement.dataset.tema = e.matches ? "escuro" : "claro"; });</script>
+</head>
+<body>
+<main id="app" data-estado="1">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="tp-i-nota" viewBox="0 0 24 24"><path d="M4.5 8.2l11.2-3.4 3.8 11-11.2 3.4zM8.4 10.6l6.1-1.9M9.3 13.6l4.2-1.3"/></symbol>
+  <symbol id="tp-i-esq" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="tp-i-desce" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="tp-i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="tp-i-fontes" viewBox="0 0 24 24"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="tp-i-escudo" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9 12l2 2 4-4"/></symbol>
+  <symbol id="tp-i-pagina" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9.5 12.5l5 5M14.5 12.5l-5 5"/></symbol>
+  <symbol id="tp-i-botao" viewBox="0 0 24 24"><path d="M3 9a1 1 0 011-1h16a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1zM6 19L18 5"/></symbol>
+  <symbol id="tp-i-toques" viewBox="0 0 24 24"><path d="M12 10a2 2 0 110 4 2 2 0 010-4zM8.2 8a5.6 5.6 0 000 8M15.8 8a5.6 5.6 0 010 8M5.2 5a9.8 9.8 0 000 14M18.8 5a9.8 9.8 0 010 14"/></symbol>
+  <symbol id="tp-i-campo" viewBox="0 0 24 24"><path d="M3 8h18v8H3zM7 10.5v3M3 20h7"/></symbol>
+  <symbol id="tp-i-script" viewBox="0 0 24 24"><path d="M9 4C7 4 7 5.5 7 7s-1 3.5-3 5c2 1.5 3 3.5 3 5s0 3 2 3M15 4c2 0 2 1.5 2 3s1 3.5 3 5c-2 1.5-3 3.5-3 5s0 3-2 3M12 8.5v4M12 15.5v.01"/></symbol>
+  <symbol id="tp-i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="tp-i-olho" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5z"/></symbol>
+  <symbol id="tp-i-vigia" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 4 8 5 8 9s-8 5-8 9M16 3c0 4-8 5-8 9s8 5 8 9"/></symbol>
+  <symbol id="tp-i-volta" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.6M20 4v4h-4"/></symbol>
+  <symbol id="tp-i-relogio" viewBox="0 0 24 24"><path d="M12 3a9 9 0 110 18 9 9 0 010-18zM12 7v5l3 2"/></symbol>
+  <symbol id="tp-i-avancar" viewBox="0 0 24 24"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></symbol>
+  <symbol id="tp-i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="tp-i-celular" viewBox="0 0 24 24"><path d="M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></symbol>
+  <symbol id="tp-i-raio" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
+  <symbol id="tp-i-sino" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1112 0v5l1.5 2h-15zM10 20a2 2 0 004 0"/></symbol>
+  <symbol id="tp-i-farol" viewBox="0 0 24 24"><path d="M10 21l1-12h2l1 12zM9 9h6M12 5v2M16 6l3-2M8 6L5 4"/></symbol>
+  <symbol id="tp-i-grafico" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16V9"/></symbol>
+  <symbol id="tp-i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="tp-i-ajuda" viewBox="0 0 24 24"><path d="M12 3a9 9 0 110 18 9 9 0 010-18zM9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17v.01"/></symbol>
+  <symbol id="tp-i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="tp-i-trilha" viewBox="0 0 24 24"><path d="M5 4v16M5 5h11l-2 3.5 2 3.5H5"/></symbol>
+  <symbol id="tp-i-alerta" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></symbol>
+  <symbol id="tp-i-caminho" viewBox="0 0 24 24"><path d="M6 19a2 2 0 110-4 2 2 0 010 4zM18 9a2 2 0 110-4 2 2 0 010 4zM8 17h7a3 3 0 000-6H9a3 3 0 010-6h7"/></symbol>
+</defs></svg>
+<div class="tp-casca">
+  <div class="tp-miolo" id="tp-miolo">
+    <div class="tp-larg tp-volta-linha"><button type="button" class="tp-volta" data-acao="painel"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-esq"/></svg>Painel administrativo</button></div>
+    <header class="tp-topo">
+      <div class="tp-larg tp-topo-in">
+        <span class="tp-marca"><span class="tp-glifo" aria-hidden="true"><svg class="tp-ic"><use href="#tp-i-nota"/></svg></span><span>Tropeço</span></span>
+        <div class="tp-escopo" id="tp-escopo">
+          <button type="button" class="tp-escopo-btn" data-acao="escopo" aria-haspopup="menu" aria-expanded="false" aria-controls="tp-escopo-menu"><span class="tp-escopo-num" id="tp-escopo-num">3</span><span class="tp-escopo-nome" id="tp-escopo-nome">Os três sites</span><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-desce"/></svg></button>
+          <div class="tp-menu" role="menu" aria-label="Escolher o site" id="tp-escopo-menu"></div>
+        </div>
+        <nav class="tp-nav" aria-label="Seções do Tropeço">
+          <button type="button" data-acao="secao" data-secao="bilhetes">Bilhetes <b id="tp-nav-b">5</b></button>
+          <button type="button" data-acao="secao" data-secao="conserto">Conserto <b id="tp-nav-c">0</b></button>
+        </nav>
+        <button type="button" class="tp-fontes-btn" data-acao="fontes" aria-label="De onde vêm os dados"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-fontes"/></svg><span>Fontes</span></button>
+        <span class="tp-avatar" title="Lia Fernandes · Terra Ateliê" aria-label="Lia Fernandes">LF</span>
+      </div>
+    </header>
+
+    <div class="tp-larg tp-pagina">
+      <!-- 1 e 2 · bilhetes e bilhete aberto -->
+      <section class="tp-tela tp-tela-bilhetes" aria-labelledby="tp-t1">
+        <div class="tp-filtro">
+          <h1 id="tp-t1">Bilhetes da semana<small id="tp-periodo">21 a 27/11 · os três sites</small></h1>
+          <span class="tp-selo"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-escudo"/></svg>Nada do que se digita é guardado · sem gravar tela</span>
+        </div>
+        <div class="tp-grade">
+          <div class="tp-col-mural">
+            <div class="tp-cartao tp-placar" id="tp-placar" aria-live="polite"></div>
+            <div class="tp-controles">
+              <div class="tp-seg" role="group" aria-label="Ordenar bilhetes">
+                <button type="button" data-acao="ordem" data-ordem="gente" aria-pressed="false">Mais gente</button>
+                <button type="button" data-acao="ordem" data-ordem="jogo" aria-pressed="true">Mais em jogo</button>
+                <button type="button" data-acao="ordem" data-ordem="recente" aria-pressed="false">Mais recentes</button>
+              </div>
+              <div class="tp-tipos" role="group" aria-label="Filtrar por tipo de tropeço" id="tp-tipos"></div>
+            </div>
+            <p class="tp-legenda"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-nota"/></svg><span>Escritos pelo Tropeço a partir dos erros<span class="tp-so-largo">, na voz de quem tropeçou</span>.</span></p>
+            <ol class="tp-mural" id="tp-mural" aria-label="Bilhetes da semana"></ol>
+          </div>
+          <aside class="tp-lado">
+            <section class="tp-cartao tp-semana" id="tp-semana" aria-labelledby="tp-t-semana"></section>
+            <article class="tp-cartao tp-aberto" id="tp-aberto" aria-labelledby="tp-t-aberto"></article>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 3 · conserto -->
+      <section class="tp-tela tp-tela-conserto" aria-labelledby="tp-t3">
+        <div class="tp-filtro">
+          <h1 id="tp-t3">Conserto<small>48 horas de vigia antes de fechar com prova</small></h1>
+          <span class="tp-selo"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-vigia"/></svg>Um tropeço igual dentro do prazo reabre o bilhete</span>
+        </div>
+        <div class="tp-conserto-grade">
+          <div class="tp-vigias" id="tp-vigias"></div>
+          <div class="tp-lado3" id="tp-lado3"></div>
+        </div>
+      </section>
+
+      <footer class="tp-rodape">
+        <span class="tp-selo"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-escudo"/></svg>Do formulário, só o nome do campo onde a pessoa parou; nunca o que ela digitou.</span>
+        <span class="tp-mono">script do Contagem + 1 KB · atualizado às 11:40</span>
+        <span class="tp-rodape-acoes">
+          <button type="button" class="tp-link" data-acao="csv"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-baixar"/></svg>Exportar CSV</button>
+          <button type="button" class="tp-link" data-acao="como"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-ajuda"/></svg>Como funciona</button>
+        </span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="tp-veu" data-acao="fechar-folha"></div>
+  <section class="tp-folha" id="tp-folha" role="dialog" aria-modal="true" aria-labelledby="tp-t-fontes">
+    <span class="tp-puxador" aria-hidden="true"></span>
+    <div class="tp-folha-topo">
+      <h2 id="tp-t-fontes">De onde vêm os dados</h2>
+      <button type="button" class="tp-fechar" data-acao="fechar-folha" aria-label="Fechar"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-x"/></svg></button>
+    </div>
+    <span class="tp-olho">Fontes</span>
+    <ul>
+      <li class="tp-fonte"><span class="tp-fonte-ic"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-script"/></svg></span><div><b>Script do Contagem, com 1 KB a mais</b><p>Erros de script, a página de erro que avisa, toques repetidos no mesmo elemento em menos de um segundo e o nome do campo onde o formulário foi largado.</p><small>a cada visita</small></div></li>
+      <li class="tp-fonte"><span class="tp-fonte-ic"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-grafico"/></svg></span><div><b>Contagem</b><p>As metas (compra, inscrição) com o valor e a taxa habitual de cada etapa, e as origens: é daí que sai o teto em jogo.</p><small>a cada hora</small></div></li>
+      <li class="tp-fonte"><span class="tp-fonte-ic"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-raio"/></svg></span><div><b>Lacre</b><p>A hora de cada publicação, para dizer que um tropeço começou minutos depois de uma versão.</p><small>a cada publicação</small></div></li>
+      <li class="tp-fonte"><span class="tp-fonte-ic"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-farol"/></svg></span><div><b>Farol</b><p>Se o robô que percorre as jornadas também tropeçou no mesmo lugar.</p><small>a cada 15 min</small></div></li>
+      <li class="tp-fonte"><span class="tp-fonte-ic"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-msg"/></svg></span><div><b>Recado</b><p>Quem escreveu para o atendimento sobre o mesmo problema: é o «contaram» do carimbo.</p><small>a cada mensagem</small></div></li>
+    </ul>
+    <span class="tp-olho">O que não se guarda</span>
+    <p class="tp-nunca"><b>Nada do que a pessoa digita, e nenhuma gravação de tela.</b> Do formulário fica só o nome do campo onde ela parou; a sessão é anônima e expira em 24 h. O texto do bilhete é tradução do Tropeço, nunca citação de alguém.</p>
+    <span class="tp-olho">O azulejo</span>
+    <div class="tp-azulejo" aria-label="O azulejo do Tropeço na entrada do painel">
+      <div class="tp-az-cab"><span class="tp-glifo" aria-hidden="true"><svg class="tp-ic"><use href="#tp-i-nota"/></svg></span>Tropeço</div>
+      <div class="tp-az-num"><span class="tp-fr" id="tp-az-num">197 tropeçaram, 2 contaram</span><span class="tp-az-teto" id="tp-az-sub">até R$ 1.940 em jogo</span></div>
+      <div class="tp-az-pe"><span class="tp-az-estado"><svg class="tp-ic" aria-hidden="true"><use href="#tp-i-alerta"/></svg>Atenção</span><span id="tp-az-quando">mudou às 11:40</span></div>
+      <button type="button" class="tp-az-link" data-acao="azulejo">Abrir o Tropeço<svg class="tp-ic" aria-hidden="true"><use href="#tp-i-seta"/></svg></button>
+    </div>
+    <p class="tp-troca"><b>Troca com:</b> Contagem (lê metas e origens; devolve a marca na página), Lacre (a hora das publicações), Farol (o robô também tropeça?), Recado (quem contou), Sino (bilhete com mais de 20 pessoas) e a trilha do painel (quem consertou e quando).</p>
+  </section>
+  <div class="tp-balao" id="tp-balao" role="tooltip" hidden></div>
+  <div class="tp-aviso" id="tp-aviso" role="status" aria-live="polite"><span></span><button type="button" data-acao="desfazer" hidden>Desfazer</button></div>
+</div>
+</main>
+<script id="app-script">
+// Tropeço: o app sozinho. Tudo é local e fictício; os bilhetes vivem na memória e nada sai da página.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var calmo = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // ── ajudantes de DOM: nada de HTML em texto ──
+  function h(tag, attrs, filhos) {
+    var n = document.createElement(tag), k;
+    for (k in attrs || {}) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    [].concat(filhos || []).forEach(function (f) { if (f != null && f !== false) n.appendChild(typeof f === "string" || typeof f === "number" ? document.createTextNode(String(f)) : f); });
+    return n;
+  }
+  function ic(nome, classe) {
+    var s = document.createElementNS(SVGNS, "svg"), u = document.createElementNS(SVGNS, "use");
+    s.setAttribute("class", "tp-ic" + (classe ? " " + classe : "")); s.setAttribute("aria-hidden", "true");
+    u.setAttribute("href", "#tp-i-" + nome); s.appendChild(u);
+    return s;
+  }
+  function sv(tag, attrs) { var n = document.createElementNS(SVGNS, tag), k; for (k in attrs || {}) n.setAttribute(k, attrs[k]); return n; }
+  function $(sel, raiz) { return (raiz || app).querySelector(sel); }
+  function todos(sel, raiz) { return Array.prototype.slice.call((raiz || app).querySelectorAll(sel)); }
+  function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+
+  // ── números e horas. O relógio da maquete conta horas desde sábado, 21/11, 00:00; agora é sexta, 27/11, 11:40 ──
+  function hh(dia, hora, min) { return dia * 24 + hora + (min || 0) / 60; }
+  var AGORA = hh(6, 11, 40);
+  var SEM = ["sáb", "dom", "seg", "ter", "qua", "qui", "sex"];
+  function milhar(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function reais(v) { return "R$ " + milhar(v); }
+  function dois(n) { return (n < 10 ? "0" : "") + n; }
+  function hora(x) { var m = Math.round((x - Math.floor(x)) * 60), hr = Math.floor(x) % 24; if (m === 60) { m = 0; hr = (hr + 1) % 24; } return dois(hr) + ":" + dois(m); }
+  function data(x) { var d = 21 + Math.floor(x / 24); return d > 30 ? dois(d - 30) + "/12" : dois(d) + "/11"; }
+  function quando(x) { var d = Math.floor(x / 24); return (d === 6 ? "hoje" : d === 5 ? "ontem" : data(x)) + " às " + hora(x); }
+  function duracao(x) { x = Math.max(0, x); var t = Math.round(x * 2) / 2, hr = Math.floor(t); return hr + " h" + (t - hr ? " 30" : ""); }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+
+  // ── o universo: sites, pessoas da casa, tipos de tropeço e publicações (estas vêm do Lacre) ──
+  var SITES = [
+    {id: "terraatelie", dom: "terraatelie.com.br", fav: "T", cor: "#b4562f"},
+    {id: "cafecomprosa", dom: "cafecomprosa.com.br", fav: "C", cor: "#6b5a2e"},
+    {id: "oficinasdoterra", dom: "oficinasdoterra.com.br", fav: "O", cor: "#4f6b3a"}
+  ];
+  function site(id) { return SITES.filter(function (s) { return s.id === id; })[0]; }
+  var GENTE = {LF: "Lia", MC: "Marina", DR: "Davi"};
+  var TIPOS = {
+    pagina: {nome: "Página inexistente", ic: "pagina"},
+    botao: {nome: "Botão mudo", ic: "botao"},
+    campo: {nome: "Formulário largado", ic: "campo"},
+    toques: {nome: "Toques repetidos", ic: "toques"},
+    script: {nome: "Erro de script", ic: "script"}
+  };
+  var ORDEM_TIPOS = ["pagina", "botao", "campo", "toques", "script"];
+  var PUBS = [
+    {v: "v3.7.9", h: hh(2, 10, 20), site: "terraatelie", por: "Davi"},
+    {v: "v3.8", h: hh(3, 18, 56), site: "terraatelie", por: "Davi"},
+    {v: "v3.8.1", h: hh(6, 8, 10), site: "terraatelie", por: "Davi"}
+  ];
+  function pub(v) { return PUBS.filter(function (p) { return p.v === v; })[0]; }
+
+  // ── os bilhetes da semana (dias = pessoas por dia, de sáb 21 a sex 27; o resto se calcula daí) ──
+  var bilhetes = [
+    {id: "apostila", site: "terraatelie", tipo: "botao", pag: "/apostila",
+      voz: "Tentei pagar a apostila pelo celular e o botão Finalizar não fez nada.",
+      tec: "/apostila · Finalizar · TypeError: total is undefined · checkout.js:212",
+      dias: [0, 0, 0, 9, 12, 13, 4], inicio: hh(3, 19, 2), mortas: [[hh(6, 8, 0), 999]], depoisDe: "v3.8",
+      meta: {nome: "apostila comprada", valor: 30, taxa: 1, etapa: "já estavam no Finalizar"},
+      status: "aberto", quem: "", sugere: "DR",
+      caminho: [["busca «apostila esmaltação»"], ["/apostila"], ["Finalizar × 3", "tropeco"], ["saiu", "saida"]], caminhoN: 31,
+      erro: ["TypeError: ", "total is undefined", "\n    at finalizar (checkout.js:212)\n    at HTMLButtonElement.onclick (checkout.js:198)"], erroVezes: 214,
+      aparelhos: [["iPhone", 35], ["Android", 2], ["computador", 1]],
+      farol: "A jornada de compra passou em todas as rondas: o robô do Farol compra pelo computador, e quase todo mundo que tropeçou estava no iPhone.",
+      contou: []},
+    {id: "esmaltacao", site: "oficinasdoterra", tipo: "pagina", pag: "/turmas/esmaltacao-janiero",
+      voz: "Cliquei em Turma de esmaltação, janeiro, no boletim e caí numa página que não existe.",
+      tec: "/turmas/esmaltacao-janiero · página de erro 404 · vindo do boletim Café com Prosa de 25/11",
+      dias: [0, 0, 0, 0, 61, 34, 17], inicio: hh(4, 7, 4), mortas: [], origem: "Começou em 25/11 às 07:04, quatro minutos depois do envio do boletim Café com Prosa.",
+      meta: {nome: "inscrição na turma", valor: 200, taxa: .01, etapa: "taxa habitual do boletim até a inscrição"},
+      status: "aberto", quem: "MC", sugere: "MC",
+      caminho: [["boletim Café com Prosa"], ["/turmas/esmaltacao-janiero", "tropeco"], ["/turmas"], ["saiu", "saida"]], caminhoN: 74,
+      erro: ["GET /turmas/esmaltacao-janiero → ", "404", "\n    o endereço certo é /turmas/esmaltacao-janeiro\n    o link saiu no boletim de 25/11, às 07:00"], erroVezes: 131,
+      aparelhos: [["iPhone", 58], ["Android", 39], ["computador", 15]],
+      farol: "O Farol não passa pelo boletim: este link fica fora das jornadas que ele percorre.",
+      contou: [{quem: "Juliana Moura (Goiânia)", quando: "25/11 às 09:31"}]},
+    {id: "cpf", site: "oficinasdoterra", tipo: "campo", pag: "/inscricao/torno",
+      voz: "Travei no campo CPF da inscrição de torno e desisti.",
+      tec: "/inscricao/torno · campo cpf · recusa número com pontos e traço",
+      dias: [4, 3, 2, 3, 4, 3, 2], inicio: hh(0, 9, 15), mortas: [], origem: "Já acontecia antes desta semana: o campo recusa o CPF escrito com pontos e traço.",
+      meta: {nome: "inscrição de torno", valor: 320, taxa: .05, etapa: "taxa habitual do formulário até a inscrição"},
+      status: "sabemos", quem: "DR", sugere: "DR",
+      caminho: [["/oficinas/torno"], ["/inscricao/torno"], ["campo CPF", "tropeco"], ["saiu", "saida"]], caminhoN: 18,
+      erro: ["campo cpf: ", "«formato inválido»", " mostrado 3,4 vezes por pessoa\n    a máscara só aceita 11 dígitos seguidos"], erroVezes: 72,
+      aparelhos: [["iPhone", 9], ["Android", 8], ["computador", 4]],
+      farol: "O Farol está tropeçando hoje na jornada «inscrição nas oficinas»: pode ser o mesmo formulário.",
+      contou: [{quem: "Renata Duarte", quando: "23/11 às 16:12"}]},
+    {id: "frete", site: "terraatelie", tipo: "toques", pag: "/carrinho",
+      voz: "Toquei três vezes em Ver frete e nada aconteceu.",
+      tec: "/carrinho · botão «Ver frete» · 3 toques em menos de 1 s",
+      dias: [3, 2, 0, 3, 4, 3, 2], inicio: hh(0, 11, 40), mortas: [[hh(2, 10, 20), hh(3, 19, 0)]], depoisDe: "v3.8",
+      meta: {nome: "pedido da loja", valor: 120, taxa: .1, etapa: "taxa habitual do carrinho até o pedido"},
+      status: "reaberto", quem: "DR", sugere: "DR",
+      antes: {v: "v3.7.9", h: hh(2, 10, 20), por: "DR", volta: hh(3, 19, 22)},
+      caminho: [["/carrinho"], ["Ver frete × 3", "tropeco"], ["/carrinho"], ["saiu", "saida"]], caminhoN: 12,
+      erro: ["button.ver-frete: ", "sem resposta em 1,2 s", "\n    a consulta de frete demora de 4 a 9 s no 4G\n    o botão não mostra que está trabalhando"], erroVezes: 61,
+      aparelhos: [["iPhone", 11], ["Android", 6], ["computador", 0]],
+      farol: "O Farol consulta o frete pela rede da hospedagem, que responde em menos de 1 s: por isso o robô não tropeça.",
+      contou: []},
+    {id: "vaso", site: "terraatelie", tipo: "script", pag: "/vasos/cerrado",
+      voz: "A foto do vaso Cerrado não abre no meu celular antigo.",
+      tec: "/vasos/cerrado · TypeError: createImageBitmap is not a function · galeria.js:88",
+      dias: [1, 2, 1, 1, 2, 1, 1], inicio: hh(0, 20, 10), mortas: [], origem: "Acontece desde que a galeria nova entrou, em outubro, só em aparelhos com sistema de 2019 ou antes.",
+      meta: {nome: "vaso Cerrado vendido", valor: 160, taxa: .025, etapa: "taxa habitual da página do vaso até a compra"},
+      status: "aberto", quem: "", sugere: "DR",
+      caminho: [["rede social"], ["/vasos/cerrado"], ["foto em branco", "tropeco"], ["saiu", "saida"]], caminhoN: 7,
+      erro: ["TypeError: ", "createImageBitmap is not a function", "\n    at abrirFoto (galeria.js:88)"], erroVezes: 26,
+      aparelhos: [["iPhone", 6], ["Android", 3], ["computador", 0]],
+      farol: "O Farol usa um navegador novo e não vê este erro.",
+      contou: []}
+  ];
+  var HISTORICO = [
+    {voz: "Procurei caneca sem acento e a busca não achou nada.", fim: "19/11 às 14:30", por: "Davi", v: "v3.7.6", pessoas: 44, site: "terraatelie"},
+    {voz: "O cupom da feira não entrava pelo celular.", fim: "17/11 às 09:05", por: "Davi", v: "v3.7.4", pessoas: 29, site: "terraatelie"}
+  ];
+  function porId(id) { return bilhetes.filter(function (b) { return b.id === id; })[0]; }
+
+  // ── a série por hora sai dos dias: cada dia se reparte pelas horas com o jeito de uso da loja (mais à noite) ──
+  var PESO = [.15, .08, .05, .05, .05, .1, .3, .7, 1.1, 1.3, 1.3, 1.2, 1.3, 1.2, 1.1, 1.1, 1.2, 1.4, 1.8, 2.2, 2.4, 2, 1.3, .6];
+  function morta(b, x) {
+    if (x + 1 <= b.inicio) return true;
+    return b.mortas.some(function (j) { return x + 1 > j[0] && x < j[1]; });
+  }
+  for (var bi = 0; bi < bilhetes.length; bi++) {
+    var b = bilhetes[bi], serie = [], d, x;
+    for (x = 0; x < Math.ceil(AGORA); x++) serie.push(0);
+    for (d = 0; d < 7; d++) {
+      var horas = [], soma = 0, resto = b.dias[d], fatias = [];
+      for (x = d * 24; x < d * 24 + 24 && x < Math.ceil(AGORA); x++) if (!morta(b, x)) { horas.push(x); soma += PESO[x % 24]; }
+      if (!horas.length || !resto) continue;
+      horas.forEach(function (x2) { var q = b.dias[d] * PESO[x2 % 24] / soma; serie[x2] = Math.floor(q); resto -= Math.floor(q); fatias.push([q - Math.floor(q), x2]); });
+      fatias.sort(function (a, c) { return c[0] - a[0]; });
+      for (var r = 0; r < resto; r++) serie[fatias[r % fatias.length][1]]++;
+    }
+    b.serie = serie;
+  }
+  function pessoas(b) { return b.serie.reduce(function (a, c) { return a + c; }, 0); }
+  function contaram(b) { return b.contou.length; }
+  function teto(b) { return Math.round(pessoas(b) * b.meta.valor * b.meta.taxa); }
+  function ultimo(b) { for (var x = b.serie.length - 1; x >= 0; x--) if (b.serie[x]) return x; return -1; }
+  function depoisDe(b, x0) { return b.serie.reduce(function (a, c, x) { return a + (x >= Math.floor(x0) ? c : 0); }, 0); }
+  function aberto(b) { return b.status === "aberto" || b.status === "sabemos" || b.status === "reaberto"; }
+
+  // ── estado da interface ──
+  var ui = {secao: "bilhetes", aberto: null, site: null, tipo: null, ordem: "jogo", relogio: 0, desfazer: null, relogioAviso: 0, folhaDe: null, anima: 0, novoFechado: null};
+  function agora() { return AGORA + ui.relogio; }
+  function noEscopo(b) { return !ui.site || b.site === ui.site; }
+  function conta() {
+    var lista = bilhetes.filter(function (b) { return noEscopo(b) && aberto(b); });
+    var c = {bilhetes: lista.length, pessoas: 0, contaram: 0, teto: 0,
+      vigia: bilhetes.filter(function (b) { return noEscopo(b) && b.status === "vigia"; }).length,
+      reaberto: lista.filter(function (b) { return b.status === "reaberto"; }).length};
+    lista.forEach(function (b) { c.pessoas += pessoas(b); c.contaram += contaram(b); c.teto += teto(b); });
+    return c;
+  }
+  var EXPLICA = {
+    pessoas: ["Como se conta quem tropeçou", "Pessoas, não cliques: cada sessão anônima conta uma vez por bilhete, mesmo que tenha tocado dez vezes no mesmo botão. Só entram os bilhetes abertos."],
+    contaram: ["Como se conta quem contou", "Mensagens ao atendimento (pelo Recado) que falam do mesmo problema, na mesma semana. É o que chegaria até você sem o Tropeço."],
+    teto: ["Teto, nunca perda", "Pessoas × valor da meta do Contagem × taxa habitual daquela etapa. É o máximo que poderia ter entrado; parte dessas pessoas voltou depois ou não compraria de todo jeito."],
+    umem: ["Quantos contam", "Para cada pessoa que escreveu ao atendimento, quantas tropeçaram no mesmo lugar e foram embora caladas."]
+  };
+
+  // ── peças ──
+  function q(chave, rotulo) { return h("button", {type: "button", "class": "tp-q", "data-acao": "explica", "data-chave": chave, "aria-label": rotulo}, "?"); }
+  function statusPeca(b) {
+    var S = {aberto: ["Aberto", "nota"], sabemos: ["Já sabemos", "olho"], reaberto: ["Reaberto", "volta"], vigia: ["Em vigia", "vigia"], fechado: ["Fechado com prova", "check"]}[b.status];
+    return h("span", {"class": "tp-status", "data-s": b.status}, [ic(S[1]), S[0]]);
+  }
+  function carimbo(b) {
+    var n = pessoas(b), c = contaram(b);
+    return h("span", {"class": "tp-carimbo", "aria-label": n + " pessoas tropeçaram, " + c + " contaram"}, [h("b", {text: n + " pessoas"}), (c === 0 ? "0 contaram" : c === 1 ? "1 contou" : c + " contaram")]);
+  }
+  function avatar(p) { return h("span", {"class": "tp-av", "data-p": p || "", "aria-hidden": "true", text: p || "?"}); }
+  function tipoPeca(b, comSite) {
+    return [h("span", {"class": "tp-b-tipo"}, [ic(TIPOS[b.tipo].ic), h("span", {"class": "tp-olho", text: TIPOS[b.tipo].nome})]),
+      comSite ? h("span", {"class": "tp-b-site", text: site(b.site).dom}) : null];
+  }
+
+  // ── placar: a frase da semana, refeita a cada mudança ──
+  function desenharPlacar() {
+    var c = conta(), p = limpar($("#tp-placar")), frase;
+    if (c.pessoas) {
+      p.appendChild(h("p", {"class": "tp-frase tp-frase-curta"}, [h("b", {"class": "tp-fr", text: milhar(c.pessoas)}), " tropeçaram, ", h("b", {text: String(c.contaram)}), c.contaram === 1 ? " contou " : " contaram ", q("contaram", "Como se conta quem contou")]));
+      frase = h("p", {"class": "tp-frase tp-frase-larga"}, [h("b", {"class": "tp-fr", text: milhar(c.pessoas)}), c.pessoas === 1 ? " pessoa tropeçou " : " pessoas tropeçaram ", q("pessoas", "Como se conta quem tropeçou"),
+        " nesta semana; ", h("b", {text: String(c.contaram)}), c.contaram === 1 ? " escreveu" : " escreveram", " para o atendimento ", q("contaram", "Como se conta quem contou"), "."]);
+    } else frase = h("p", {"class": "tp-frase", text: ui.site ? "Nenhum bilhete aberto no " + site(ui.site).dom + " nesta semana." : "Nenhum bilhete aberto nesta semana."});
+    p.appendChild(frase);
+    var pe = h("div", {"class": "tp-placar-pe"});
+    p.appendChild(pe);
+    pe.appendChild(h("p", {"class": "tp-frase-pe"}, c.pessoas ? [h("span", {"class": "tp-frase-curta", text: "Nesta semana, até"}), h("span", {"class": "tp-frase-larga", text: "Até"}), h("b", {"class": "tp-fr", text: reais(c.teto)}), "em jogo nos " + c.bilhetes + (c.bilhetes === 1 ? " bilhete aberto" : " bilhetes abertos"), q("teto", "Como se calcula o valor em jogo")] : ["O que estiver em vigia ou fechado com prova não entra na conta."]));
+    pe.appendChild(h("div", {"class": "tp-placar-nums"}, [
+      h("div", {"class": "tp-pn"}, [h("b", {text: c.contaram ? "1 em " + Math.round(c.pessoas / c.contaram) : "ninguém"}), h("span", null, ["conta ao atendimento ", q("umem", "O que quer dizer 1 em tantos")])]),
+      h("div", {"class": "tp-pn"}, [h("b", {text: String(c.vigia)}), h("span", {text: "em vigia de 48 h"})]),
+      h("div", {"class": "tp-pn"}, [h("b", {text: String(c.reaberto)}), h("span", {text: c.reaberto === 1 ? "reaberto" : "reabertos"})])
+    ]));
+    $("#tp-az-num").textContent = milhar(c.pessoas) + " tropeçaram, " + c.contaram + (c.contaram === 1 ? " contou" : " contaram");
+    $("#tp-az-sub").textContent = "até " + reais(c.teto) + " em jogo";
+  }
+
+  // ── filtro por tipo ──
+  // o mural mostra o mesmo que o placar conta: os abertos (aberto, já sabemos, reaberto). Em vigia mora na tela Conserto.
+  function visiveis() { return bilhetes.filter(function (b) { return noEscopo(b) && aberto(b); }); }
+  function desenharTipos() {
+    var t = limpar($("#tp-tipos")), base = visiveis();
+    t.appendChild(h("button", {type: "button", "class": "tp-tipo", "data-acao": "tipo", "data-tipo": "", "aria-pressed": String(!ui.tipo)}, ["Todos", h("small", {text: String(base.length)})]));
+    ORDEM_TIPOS.forEach(function (k) {
+      var n = base.filter(function (b) { return b.tipo === k; }).length;
+      t.appendChild(h("button", {type: "button", "class": "tp-tipo", "data-acao": "tipo", "data-tipo": k, "aria-pressed": String(ui.tipo === k)}, [ic(TIPOS[k].ic), TIPOS[k].nome, h("small", {text: String(n)})]));
+    });
+  }
+
+  // ── o mural ──
+  function ordenados() {
+    var l = visiveis().filter(function (b) { return !ui.tipo || b.tipo === ui.tipo; });
+    var chave = {gente: pessoas, jogo: teto, recente: function (b) { return ultimo(b); }}[ui.ordem];
+    return l.sort(function (a, b) { return chave(b) - chave(a); });
+  }
+  function bilheteCartao(b) {
+    var quem = b.quem ? GENTE[b.quem] : "ninguém ainda";
+    return h("button", {type: "button", "class": "tp-bilhete", "data-acao": "abrir", "data-id": b.id, "aria-current": String(ui.aberto === b.id && app.getAttribute("data-estado") === "2"),
+      "data-s": b.status}, [
+      h("span", {"class": "tp-b-topo"}, tipoPeca(b, false).concat([statusPeca(b)])),
+      h("span", {"class": "tp-voz", text: "“" + b.voz + "”"}),
+      h("span", {"class": "tp-tec", text: b.tec}),
+      h("span", {"class": "tp-b-pe"}, [carimbo(b),
+        h("span", {"class": "tp-b-num"}, [h("b", {text: "até " + reais(teto(b))}), h("span", {text: "em jogo · desde " + data(b.inicio)})])]),
+      h("span", {"class": "tp-b-quem", style: "margin-top:10px"}, [avatar(b.quem), "Com " + quem + " · " + site(b.site).dom])
+    ]);
+  }
+  function desenharMural() {
+    var m = limpar($("#tp-mural")), l = ordenados();
+    if (!l.length) {
+      var s = sv("svg", {viewBox: "0 0 24 24", "class": "tp-ic"});
+      s.appendChild(sv("path", {d: "M4.5 8.2l11.2-3.4 3.8 11-11.2 3.4zM8.4 10.6l6.1-1.9M9.3 13.6l4.2-1.3"}));
+      m.appendChild(h("li", {style: "grid-column:1/-1"}, h("div", {"class": "tp-vazio"}, [s,
+        h("strong", {text: ui.site ? "Ninguém tropeçou no " + site(ui.site).dom + " nesta semana." : "Nenhum bilhete deste tipo nesta semana."}),
+        h("span", {text: "Quando alguém tropeçar, o bilhete aparece aqui, escrito na voz de quem tropeçou."}),
+        h("button", {type: "button", "class": "tp-btn tp-btn-borda", "data-acao": "limpar-filtro", text: "Ver todos os bilhetes"})])));
+      return;
+    }
+    l.forEach(function (b) { m.appendChild(h("li", null, bilheteCartao(b))); });
+  }
+
+  // ── a semana, dia a dia (estado 1, ao lado do mural) ──
+  function desenharSemana() {
+    var s = limpar($("#tp-semana")), base = visiveis(), porDia = [0, 0, 0, 0, 0, 0, 0], mx = 1;
+    base.forEach(function (b) { b.serie.forEach(function (v, x) { porDia[Math.floor(x / 24)] += v; }); });
+    porDia.forEach(function (v) { mx = Math.max(mx, v); });
+    s.appendChild(h("div", {"class": "tp-sec-cab"}, [h("h2", {id: "tp-t-semana", text: "A semana, dia a dia"}), h("span", {text: "pessoas por dia · bilhetes abertos"})]));
+    var inn = h("div", {"class": "tp-semana-in"});
+    var dias = h("div", {"class": "tp-dias", role: "img", "aria-label": "Pessoas que tropeçaram por dia: " + porDia.map(function (v, d) { return SEM[d] + " " + (21 + d) + ", " + v; }).join("; ")});
+    porDia.forEach(function (v, d) {
+      dias.appendChild(h("div", {"class": "tp-dia", "data-hoje": d === 6}, [h("i", {"class": "tp-dia-barra", style: "height:" + Math.max(3, Math.round(v / mx * 82)) + "px"}), h("b", {text: String(v)}), h("span", {text: d === 6 ? "hoje" : SEM[d] + " " + (21 + d)})]));
+    });
+    PUBS.filter(function (p) { return !ui.site || p.site === ui.site; }).forEach(function (p) {
+      dias.appendChild(h("span", {"class": "tp-dia-marca", style: "left:" + ((p.h / 24) / 7 * 100).toFixed(1) + "%", text: p.v}));
+    });
+    inn.appendChild(h("div", null, [dias, h("p", {"class": "tp-graf-pe", style: "margin-top:12px", text: "As marcas no alto são as publicações da loja, lidas do Lacre."})]));
+    var col = h("div");
+    var porTipo = ORDEM_TIPOS.map(function (k) { var l = base.filter(function (b) { return b.tipo === k; }); return {k: k, n: l.reduce(function (a, b) { return a + pessoas(b); }, 0), t: l.reduce(function (a, b) { return a + teto(b); }, 0)}; })
+      .filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; });
+    var tot = porTipo.reduce(function (a, x) { return a + x.n; }, 0) || 1;
+    col.appendChild(h("div", {"class": "tp-bloco"}, [h("div", {"class": "tp-sec-cab"}, [h("h3", {text: "Por tipo de tropeço"}), h("span", {text: "pessoas · teto"})]),
+      porTipo.length ? h("div", {"class": "tp-linhas"}, porTipo.map(function (x) {
+        return h("div", {"class": "tp-linha"}, [h("i", {style: "width:" + Math.max(2, pct(x.n, tot)) + "%"}), ic(TIPOS[x.k].ic), TIPOS[x.k].nome, h("b", {text: milhar(x.n)}), h("small", {text: reais(x.t)})]);
+      })) : h("p", {"class": "tp-graf-pe", text: "Nenhum tropeço neste site nesta semana."})]));
+    var contos = [];
+    base.forEach(function (b) { b.contou.forEach(function (c) { contos.push({b: b, c: c}); }); });
+    col.appendChild(h("div", {"class": "tp-bloco"}, [h("div", {"class": "tp-sec-cab"}, [h("h3", {text: "Quem contou"}), h("span", {text: "pelo Recado"})]),
+      contos.length ? h("div", null, contos.map(function (x) {
+        return h("div", {"class": "tp-contou"}, [ic("msg"), h("div", null, [x.c.quem + " escreveu sobre «" + TIPOS[x.b.tipo].nome.toLowerCase() + "»", h("small", {text: x.c.quando + " · " + site(x.b.site).dom})])]);
+      })) : h("p", {"class": "tp-graf-pe", text: "Ninguém escreveu ao atendimento sobre estes tropeços."})]));
+    inn.appendChild(col);
+    s.appendChild(inn);
+  }
+
+  // ── o bilhete aberto (estado 2) ──
+  function desenharAberto() {
+    var a = limpar($("#tp-aberto")), b = porId(ui.aberto) || bilhetes[0], n = pessoas(b), ult = ultimo(b);
+    a.appendChild(h("div", {"class": "tp-ab-cab"}, [h("button", {type: "button", "class": "tp-ab-volta", "data-acao": "fechar-aberto"}, [ic("esq"), "Bilhetes"])].concat(tipoPeca(b, false), [statusPeca(b)])));
+    var grande = h("div", {"class": "tp-grande", "data-s": b.status}, [
+      h("h2", {"class": "tp-voz", id: "tp-t-aberto", tabindex: "-1", text: "“" + b.voz + "”"}),
+      h("p", {"class": "tp-legenda"}, [ic("nota"), "escrito pelo Tropeço a partir dos erros"]),
+      h("span", {"class": "tp-tec", text: site(b.site).dom + b.pag}),
+      h("div", {"class": "tp-b-pe"}, [carimbo(b), h("div", {"class": "tp-b-num"}, [h("b", {text: "até " + reais(teto(b))}), h("span", null, ["em jogo ", q("teto-b", "Como se calcula o teto deste bilhete")])])])
+    ]);
+    if (ui.bateu === b.id) { grande.querySelector(".tp-carimbo").setAttribute("data-bateu", ""); ui.bateu = null; }
+    a.appendChild(grande);
+    if (b.id === "apostila" && aberto(b) && ult < PUBS[2].h) {
+      a.appendChild(h("p", {"class": "tp-dica-nova"}, [ic("check"), "Nenhum tropeço novo desde a v3.8.1, de hoje às 08:10. Se foi o conserto, marque como consertado: o Tropeço vigia 48 horas antes de fechar."]));
+    }
+    // ações
+    var quem = h("div", {"class": "tp-quem"}, [h("span", {text: "Quem cuida"}), h("div", {"class": "tp-quem-btns", role: "group", "aria-label": "Passar para alguém da casa"},
+      ["LF", "MC", "DR"].map(function (p) { return h("button", {type: "button", "data-acao": "quem", "data-p": p, "aria-pressed": String(b.quem === p)}, [avatar(p), GENTE[p]]); }))]);
+    var bts = h("div", {"class": "tp-botoes"});
+    if (aberto(b)) {
+      bts.appendChild(h("button", {type: "button", "class": "tp-btn", "data-acao": "sabemos", "aria-pressed": String(b.status === "sabemos")}, [ic("olho"), "Já sabemos"]));
+      bts.appendChild(h("button", {type: "button", "class": "tp-btn tp-btn-pri", "data-acao": "consertado"}, [ic("check"), "Consertado"]));
+    } else if (b.status === "vigia") {
+      bts.appendChild(h("button", {type: "button", "class": "tp-btn tp-btn-pri", "data-acao": "ver-vigia"}, [ic("vigia"), "Ver a vigia"]));
+      bts.appendChild(h("button", {type: "button", "class": "tp-btn", "data-acao": "reabrir"}, [ic("volta"), "Reabrir"]));
+    } else bts.appendChild(h("button", {type: "button", "class": "tp-btn", "data-acao": "reabrir"}, [ic("volta"), "Reabrir"]));
+    a.appendChild(h("div", {"class": "tp-acoes", "data-id": b.id}, [quem, bts]));
+    // evidência
+    var sec = h("div", {"class": "tp-secoes"});
+    var cam = h("ol", {"class": "tp-caminho", "aria-label": "Caminho comum das sessões"});
+    b.caminho.forEach(function (p, i) {
+      if (i) cam.appendChild(h("li", {"class": "tp-seta", "aria-hidden": "true"}, ic("seta")));
+      cam.appendChild(h("li", {"class": "tp-passo", "data-tipo": p[1] || "", text: p[0]}));
+    });
+    sec.appendChild(h("section", {"class": "tp-sec", "data-largo": true}, [h("span", {"class": "tp-olho", text: "O caminho comum"}), cam,
+      h("p", {"class": "tp-caminho-pe", text: b.caminhoN + " de " + n + " pessoas fizeram este caminho, em sessões anônimas que expiram em 24 h."})]));
+    sec.appendChild(h("section", {"class": "tp-sec"}, [h("span", {"class": "tp-olho", text: "O que o site registrou"}),
+      h("pre", {"class": "tp-erro"}, [b.erro[0], h("em", {text: b.erro[1]}), b.erro[2]]),
+      h("p", {"class": "tp-caminho-pe", text: "visto " + b.erroVezes + " vezes · a primeira em " + quando(b.inicio)})]));
+    var totAp = b.aparelhos.reduce(function (s2, x) { return s2 + x[1]; }, 0), barra = h("div", {"class": "tp-aparelhos", "aria-hidden": "true"});
+    b.aparelhos.forEach(function (x) { barra.appendChild(h("i", {style: "width:" + pct(x[1], totAp) + "%"})); });
+    sec.appendChild(h("section", {"class": "tp-sec"}, [h("span", {"class": "tp-olho", text: "Aparelhos"}),
+      h("p", {"class": "tp-ap-grande"}, [pct(b.aparelhos[0][1], totAp) + "%", h("small", {text: "em " + b.aparelhos[0][0]})]), barra,
+      h("p", {"class": "tp-ap-leg"}, b.aparelhos.map(function (x) { return h("span", null, [h("b", {text: String(x[1])}), " " + x[0]]); }))]));
+    var origem = b.origem, p0 = b.depoisDe && pub(b.depoisDe);
+    if (p0 && b.id === "apostila") origem = "Começou em " + quando(b.inicio) + ", " + Math.round((b.inicio - p0.h) * 60) + " minutos depois da " + p0.v + ", que o " + p0.por + " publicou às " + hora(p0.h) + " (registro do Lacre).";
+    if (b.antes) origem = "Tinha sido consertado em " + quando(b.antes.h) + " (" + b.antes.v + ") e voltou em " + quando(b.antes.volta) + ", " + Math.round((b.antes.volta - p0.h) * 60) + " minutos depois da " + p0.v + ".";
+    var de = Math.max(0, Math.floor(b.inicio) - 4), graf = grafHoras({b: b, de: Math.max(de, Math.ceil(AGORA) - 120), ate: Math.ceil(AGORA), alto: 120});
+    sec.appendChild(h("section", {"class": "tp-sec", "data-largo": true}, [h("span", {"class": "tp-olho", text: "Quando começou"}), h("p", {style: "margin-bottom:10px", text: origem}), graf,
+      h("p", {"class": "tp-graf-pe"}, [h("span", null, [h("i"), "pessoas por hora"]), h("span", {text: "linhas tracejadas: publicações (Lacre)"})])]));
+    var viz = h("ul", {"class": "tp-viz"}, [
+      h("li", null, [ic("farol"), h("span", null, [h("b", {text: "Farol. "}), b.farol])]),
+      h("li", null, [ic("sino"), h("span", null, [h("b", {text: "Sino. "}), n > 20 ? "Passou de 20 pessoas: o Sino recebeu o bilhete e decide quem avisar." : "Com menos de 20 pessoas, o Sino não é chamado."])]),
+      h("li", null, [ic("grafico"), h("span", null, [h("b", {text: "Contagem. "}), "A página " + b.pag + " ganhou a marca do Tropeço no gráfico de visitas."])]),
+      h("li", null, [ic("msg"), h("span", null, [h("b", {text: "Recado. "}), b.contou.length ? b.contou.map(function (c) { return c.quem + " escreveu em " + c.quando; }).join("; ") + "." : "Ninguém escreveu ao atendimento sobre isto."])])
+    ]);
+    sec.appendChild(h("section", {"class": "tp-sec", "data-largo": true}, [h("span", {"class": "tp-olho", text: "O que os vizinhos dizem"}), viz]));
+    a.appendChild(sec);
+  }
+
+  // ── gráfico por hora: barras em SVG esticado, rótulos em HTML (legíveis em qualquer largura) ──
+  function grafHoras(o) {
+    var b = o.b, de = o.de, ate = o.ate, n = ate - de, vmax = 3, x;
+    for (x = de; x < Math.min(ate, b.serie.length); x++) vmax = Math.max(vmax, b.serie[x]);
+    var pc = function (hx) { return ((hx - de) / n * 100).toFixed(2) + "%"; };
+    var s = sv("svg", {viewBox: "0 0 " + n + " " + vmax, preserveAspectRatio: "none", "aria-hidden": "true"});
+    var feita = null, linha;
+    if (o.vigia) {
+      s.appendChild(sv("rect", {"class": "tp-g-vigia", x: o.vigia.de - de, y: 0, width: Math.max(0, Math.min(ate, o.vigia.ate) - o.vigia.de), height: vmax}));
+      feita = sv("rect", {"class": "tp-g-vigia-feita", x: o.vigia.de - de, y: 0, width: 0, height: vmax});
+      s.appendChild(feita);
+    }
+    s.appendChild(sv("line", {"class": "tp-g-eixo", x1: 0, x2: n, y1: vmax, y2: vmax, "vector-effect": "non-scaling-stroke"}));
+    for (x = de; x < Math.min(ate, b.serie.length); x++) {
+      var v = b.serie[x];
+      if (v) s.appendChild(sv("rect", {"class": "tp-g-barra", x: x - de + .14, y: vmax - v, width: .72, height: v}));
+      else if (o.vigia && x >= Math.floor(o.vigia.de)) s.appendChild(sv("rect", {"class": "tp-g-zero", x: x - de + .14, y: vmax - vmax * .025, width: .72, height: vmax * .025}));
+    }
+    var cursor = sv("line", {"class": "tp-g-cursor", x1: 0, x2: 0, y1: 0, y2: vmax, "vector-effect": "non-scaling-stroke", visibility: "hidden"});
+    s.appendChild(cursor);
+    var area = h("div", {"class": "tp-graf-area", style: "height:" + (o.alto || 120) + "px"}, s);
+    PUBS.filter(function (p) { return p.site === b.site && p.h >= de && p.h <= ate; }).forEach(function (p) {
+      s.appendChild(sv("line", {"class": "tp-g-marca", x1: p.h - de, x2: p.h - de, y1: 0, y2: vmax, "vector-effect": "non-scaling-stroke"}));
+      area.appendChild(h("span", {"class": "tp-g-mrot", style: "left:" + pc(p.h), text: p.v}));
+    });
+    linha = sv("line", {"class": "tp-g-agora", x1: 0, x2: 0, y1: 0, y2: vmax, "vector-effect": "non-scaling-stroke"});
+    s.appendChild(linha);
+    var rotAgora = h("span", {"class": "tp-g-mrot tp-g-mrot-agora", text: "agora"});
+    area.appendChild(rotAgora);
+    var eixo = h("div", {"class": "tp-graf-eixo", "aria-hidden": "true"});
+    for (x = Math.ceil(de / 24) * 24; x < ate; x += 24) if ((x - de) / n < .93) eixo.appendChild(h("span", {style: "left:" + pc(x), text: SEM[(x / 24) % 7] + " " + data(x)}));
+    var dica = h("div", {"class": "tp-dica", "aria-hidden": "true"}), voz = h("span", {"class": "tp-oculto", "aria-live": "polite"});
+    var g = h("div", {"class": "tp-graf", tabindex: "0", role: "group", "aria-label": "Pessoas por hora, de " + quando(de) + " a " + quando(ate) + ". Use as setas para ler hora a hora."}, [area, eixo, dica, voz]);
+    var idx = null;
+    function mostrar(i, comVoz) {
+      idx = Math.max(de, Math.min(Math.min(ate, Math.ceil(agora())) - 1, i));
+      var v2 = idx < b.serie.length ? b.serie[idx] : 0, t = data(idx) + " · " + dois(idx % 24) + "h · " + (v2 === 1 ? "1 pessoa" : v2 + " pessoas");
+      cursor.setAttribute("x1", idx - de + .5); cursor.setAttribute("x2", idx - de + .5); cursor.setAttribute("visibility", "visible");
+      dica.textContent = t; dica.setAttribute("data-vis", "");
+      // a dica fica presa dentro do cartão: o centro anda entre meia dica e a largura do gráfico menos meia dica
+      var gw = g.clientWidth, dw = dica.offsetWidth, cx = (idx + .5 - de) / n * gw;
+      dica.style.left = Math.max(dw / 2, Math.min(gw - dw / 2, cx)) + "px";
+      if (comVoz) voz.textContent = t;
+    }
+    function esconder() { cursor.setAttribute("visibility", "hidden"); dica.removeAttribute("data-vis"); }
+    area.addEventListener("pointermove", function (e) { var r = area.getBoundingClientRect(); mostrar(de + Math.floor((e.clientX - r.left) / r.width * n)); });
+    area.addEventListener("pointerleave", esconder);
+    g.addEventListener("blur", esconder);
+    g.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home" && e.key !== "End") return;
+      e.preventDefault();
+      var fim = Math.min(ate, Math.ceil(agora())) - 1;
+      if (idx === null) idx = fim + (e.key === "ArrowLeft" ? 1 : 0);
+      mostrar(e.key === "Home" ? de : e.key === "End" ? fim : idx + (e.key === "ArrowLeft" ? -1 : 1), true);
+    });
+    g._agora = function () {
+      var ag = agora(), dentro = ag >= de && ag <= ate;
+      linha.setAttribute("x1", ag - de); linha.setAttribute("x2", ag - de); linha.setAttribute("visibility", dentro ? "visible" : "hidden");
+      rotAgora.style.left = pc(Math.min(ag, ate)); rotAgora.hidden = !dentro; rotAgora.toggleAttribute("data-esq", (ag - de) / n > .8);
+      if (feita) feita.setAttribute("width", Math.max(0, Math.min(ag, o.vigia.ate) - o.vigia.de));
+    };
+    g._agora();
+    return g;
+  }
+
+  // ── conserto: a vigia de 48 horas ──
+  var VOLTA = 2 * Math.PI * 56;
+  function anel(b) {
+    var s = sv("svg", {viewBox: "0 0 132 132", "aria-hidden": "true"});
+    s.appendChild(sv("circle", {"class": "tp-a-trilho", cx: 66, cy: 66, r: 56}));
+    var c = sv("circle", {"class": "tp-a-volta", cx: 66, cy: 66, r: 56, "stroke-dasharray": VOLTA.toFixed(1)});
+    s.appendChild(c);
+    var txt = h("div", {"class": "tp-anel-txt"});
+    var el = h("div", {"class": "tp-anel", role: "img"}, [s, txt]);
+    el._pintar = function () {
+      var passou = Math.max(0, Math.min(48, agora() - b.conserto.h));
+      c.setAttribute("stroke-dashoffset", (VOLTA * (1 - passou / 48)).toFixed(1));
+      limpar(txt).appendChild(h("b", {text: duracao(passou)}));
+      txt.appendChild(h("span", {text: "de 48 h limpas"}));
+      el.setAttribute("aria-label", duracao(passou) + " de 48 horas sem nenhum tropeço igual");
+    };
+    el._pintar();
+    return el;
+  }
+  function vigiaCartao(b) {
+    var c = b.conserto, an = anel(b), prova = h("p", {"class": "tp-prova"});
+    var gr = grafHoras({b: b, de: Math.max(0, Math.floor(c.h) - 66), ate: Math.ceil(c.h + 48), vigia: {de: c.h, ate: c.h + 48}, alto: 132});
+    function pintarProva() {
+      var passou = Math.max(0, Math.min(48, agora() - c.h));
+      limpar(prova).appendChild(ic("check"));
+      prova.appendChild(h("span", {text: "Desde " + quando(c.h) + ", nenhum tropeço igual em " + duracao(passou) + ". " + (passou >= 48 ? "Prazo cumprido." : "Faltam " + duracao(48 - passou) + " para fechar com prova.")}));
+    }
+    pintarProva();
+    var cartao = h("article", {"class": "tp-cartao tp-vigia", "data-id": b.id, "data-trocou": ui.trocouVigia === b.id, "aria-label": "Vigia do bilhete"}, [
+      h("div", {"class": "tp-b-topo"}, tipoPeca(b, true).concat([statusPeca(b)])),
+      h("div", {"class": "tp-vigia-topo"}, [an, h("div", null, [
+        h("p", {"class": "tp-vigia-voz", text: "“" + b.voz + "”"}),
+        h("p", {"class": "tp-vigia-meta"}, [h("span", null, ["Consertado por ", h("b", {text: GENTE[c.por] || "Lia"})]),
+          h("span", {"class": "tp-mono", text: (c.v ? c.v + " · " : "sem publicação nova · ") + quando(c.h)}),
+          h("span", null, ["fecha com prova em ", h("b", {text: quando(c.h + 48).replace("hoje", "27/11")})])])])]),
+      h("span", {"class": "tp-olho", text: "Pessoas por hora, antes e depois do conserto"}), gr,
+      h("p", {"class": "tp-graf-pe"}, [h("span", null, [h("i"), "pessoas por hora"]), h("span", null, [h("i", {"data-k": "vigia"}), "as 48 h de vigia"]), h("span", {text: c.v ? "tracejado: publicações (Lacre)" : "a vigia conta de quando foi marcado"})]),
+      prova,
+      h("div", {"class": "tp-botoes"}, [
+        h("button", {type: "button", "class": "tp-btn tp-btn-pri", "data-acao": "avancar"}, [ic("avancar"), "Avançar o relógio"]),
+        h("button", {type: "button", "class": "tp-btn", "data-acao": "abrir"}, [ic("nota"), "Abrir o bilhete"]),
+        h("button", {type: "button", "class": "tp-btn", "data-acao": "reabrir"}, [ic("volta"), "Reabrir"])]),
+      h("p", {"class": "tp-caminho-pe", text: "«Avançar o relógio» é só da demonstração: corre as 48 horas para mostrar o fechamento."})
+    ]);
+    cartao._pintar = function () { an._pintar(); gr._agora(); pintarProva(); };
+    return cartao;
+  }
+  function reabertoCartao(b) {
+    var lt = h("div", {"class": "tp-linha-tempo"}), p0 = pub("v3.8");
+    if (b.antes) {
+      lt.appendChild(h("div", {"class": "tp-lt", "data-k": "ok"}, [h("b", {text: "Consertado pelo " + GENTE[b.antes.por]}), h("span", {text: quando(b.antes.h) + " · " + b.antes.v})]));
+      lt.appendChild(h("div", {"class": "tp-lt"}, ["A vigia de 48 h começou", h("span", {text: "iria até " + quando(b.antes.h + 48)})]));
+      lt.appendChild(h("div", {"class": "tp-lt", "data-k": "volta"}, [h("b", {text: "Voltou antes do prazo"}), h("span", {text: quando(b.antes.volta) + " · " + Math.round((b.antes.volta - p0.h) * 60) + " min depois da v3.8"})]));
+      lt.appendChild(h("div", {"class": "tp-lt"}, ["Desde então, " + depoisDe(b, b.antes.volta) + " pessoas tropeçaram", h("span", {text: "o bilhete voltou para o mural"})]));
+    } else lt.appendChild(h("div", {"class": "tp-lt", "data-k": "volta"}, [h("b", {text: "Reaberto na vigia"}), h("span", {text: "voltou para o mural com " + pessoas(b) + " pessoas"})]));
+    return h("article", {"class": "tp-cartao tp-reaberto", "data-id": b.id}, [
+      h("div", {"class": "tp-b-topo"}, tipoPeca(b, true).concat([statusPeca(b)])),
+      h("p", {"class": "tp-voz", text: "“" + b.voz + "”"}),
+      h("div", {"class": "tp-b-pe"}, [carimbo(b), h("span", {"class": "tp-b-num"}, [h("b", {text: "até " + reais(teto(b))}), h("span", {text: "em jogo"})])]),
+      lt,
+      h("div", {"class": "tp-botoes"}, [h("button", {type: "button", "class": "tp-btn", "data-acao": "abrir"}, [ic("nota"), "Abrir o bilhete"]),
+        h("button", {type: "button", "class": "tp-btn tp-btn-pri", "data-acao": "consertado"}, [ic("check"), "Consertado de novo"])])
+    ]);
+  }
+  function desenharConserto() {
+    var v = limpar($("#tp-vigias")), l = limpar($("#tp-lado3"));
+    var vig = bilhetes.filter(function (b) { return noEscopo(b) && b.status === "vigia"; });
+    if (ui.relogio > 0) v.appendChild(h("div", {"class": "tp-cartao tp-mini-vigia"}, [ic("relogio") , h("span", {style: "flex:1", text: "Relógio de demonstração adiantado em " + duracao(ui.relogio) + ": é como se fosse " + quando(agora()) + "."}),
+      h("button", {type: "button", "class": "tp-btn tp-btn-borda", "data-acao": "agora", text: "Voltar ao agora"})]));
+    vig.forEach(function (b) { v.appendChild(vigiaCartao(b)); });
+    if (!vig.length) {
+      var s = sv("svg", {viewBox: "0 0 24 24", "class": "tp-ic"}); s.appendChild(sv("path", {d: "M7 3h10M7 21h10M8 3c0 4 8 5 8 9s-8 5-8 9M16 3c0 4-8 5-8 9s8 5 8 9"}));
+      var novo = ui.novoFechado && porId(ui.novoFechado);
+      v.appendChild(h("div", {"class": "tp-cartao tp-vazio-vigia"}, [s, h("strong", {text: novo ? "Fechado com prova." : ui.site ? "Nada em vigia no " + site(ui.site).dom + "." : "Nada em vigia agora."}),
+        h("span", {text: novo ? "O bilhete «" + novo.voz + "» passou 48 horas sem nenhum tropeço igual e saiu do mural. " + (novo.conserto.por === "LF" ? "Você aparece" : (novo.conserto.por === "MC" ? "A " : "O ") + GENTE[novo.conserto.por] + " aparece") + " na trilha do painel como quem consertou." : "Quando um bilhete é marcado como consertado, o Tropeço vigia 48 horas e só fecha se ninguém tropeçar no mesmo lugar."}),
+        h("button", {type: "button", "class": "tp-btn tp-btn-borda", "data-acao": "secao", "data-secao": "bilhetes", text: "Voltar aos bilhetes"})]));
+    }
+    var reab = bilhetes.filter(function (b) { return noEscopo(b) && b.status === "reaberto"; });
+    reab.forEach(function (b) { l.appendChild(reabertoCartao(b)); });
+    var fechados = bilhetes.filter(function (b) { return noEscopo(b) && b.status === "fechado"; }), hist = HISTORICO.filter(noEscopo);
+    var lista = h("div", {"class": "tp-cartao tp-fechados"}, [h("div", {"class": "tp-sec-cab"}, [h("h3", {text: "Fechados com prova"}), h("span", {text: (fechados.length + hist.length) + " no mês"})])]);
+    if (!fechados.length && !hist.length) lista.appendChild(h("p", {"class": "tp-graf-pe", text: "Nenhum bilhete deste site fechou com prova neste mês."}));
+    fechados.forEach(function (b) {
+      lista.appendChild(h("div", {"class": "tp-fechado", "data-novo": ui.novoFechado === b.id}, [ic("check"), h("div", null, [h("q", {text: b.voz}),
+        h("small", {text: "fechado em " + quando(b.conserto.h + 48).replace("hoje", "27/11") + " · " + GENTE[b.conserto.por] + (b.conserto.v ? " · " + b.conserto.v : "") + " · " + pessoas(b) + " pessoas antes"})])]));
+    });
+    hist.forEach(function (x) {
+      lista.appendChild(h("div", {"class": "tp-fechado"}, [ic("check"), h("div", null, [h("q", {text: x.voz}), h("small", {text: "fechado em " + x.fim + " · " + x.por + " · " + x.v + " · " + x.pessoas + " pessoas antes"})])]));
+    });
+    l.appendChild(lista);
+    ui.trocouVigia = null;
+  }
+
+  // ── desenhar tudo, guardando o foco ──
+  function chaveFoco(el) {
+    if (!el || !app.contains(el) || !el.getAttribute) return null;
+    var dono = el.closest("[data-id]");
+    return ["data-acao", "data-tipo", "data-ordem", "data-p", "data-secao", "data-site"].map(function (k) { return el.getAttribute(k) || ""; }).join("|") + "|" + (dono ? dono.getAttribute("data-id") : "");
+  }
+  function desenhar() {
+    var foco = chaveFoco(document.activeElement);
+    desenharPlacar(); desenharTipos(); desenharMural(); desenharSemana(); desenharAberto(); desenharConserto();
+    var e = parseInt(app.getAttribute("data-estado"), 10) || 1;
+    todos(".tp-nav button").forEach(function (b2) { var s2 = b2.getAttribute("data-secao") === "conserto" ? 3 : 1; b2.setAttribute("aria-current", (s2 === 3) === (estadoDaTela() === 3) ? "page" : "false"); });
+    $("#tp-nav-b").textContent = String(visiveis().length);
+    $("#tp-nav-c").textContent = String(bilhetes.filter(function (b) { return noEscopo(b) && b.status === "vigia"; }).length);
+    $("#tp-escopo-nome").textContent = ui.site ? site(ui.site).dom : "Os três sites";
+    $("#tp-escopo-num").textContent = ui.site ? site(ui.site).fav : "3";
+    $("#tp-periodo").textContent = "21 a 27/11 · " + (ui.site ? site(ui.site).dom : "os três sites");
+    montarMenu();
+    if (foco) {
+      var alvo = todos("[data-acao]").filter(function (n) { return chaveFoco(n) === foco && n.offsetParent !== null; })[0];
+      if (alvo) alvo.focus({preventScroll: true});
+    }
+    return e;
+  }
+  function montarMenu() {
+    var m = limpar($("#tp-escopo-menu"));
+    [null].concat(SITES.map(function (s) { return s.id; })).forEach(function (id, i) {
+      var n = bilhetes.filter(function (b) { return (!id || b.site === id) && aberto(b); }).length;
+      if (i === 1) m.appendChild(h("hr"));
+      m.appendChild(h("button", {type: "button", role: "menuitemradio", "data-acao": "site", "data-site": id || "", "aria-checked": String(ui.site === id)},
+        [id ? h("span", {"class": "tp-escopo-num", style: "background:" + site(id).cor + ";color:#fff", text: site(id).fav}) : h("span", {"class": "tp-escopo-num", text: "3"}), id ? site(id).dom : "Os três sites", h("small", {text: n + (n === 1 ? " bilhete" : " bilhetes")})]));
+    });
+    m.appendChild(h("hr"));
+    m.appendChild(h("p", {"class": "tp-menu-nota", role: "note", text: "O app Terra Oficinas ainda não manda tropeços: o script do Contagem só roda nos três sites."}));
+  }
+
+  // ── aviso com desfazer ──
+  function avisar(texto, desfazer) {
+    var a = $("#tp-aviso");
+    a.firstChild.textContent = texto;
+    a.lastChild.hidden = !desfazer;
+    ui.desfazer = desfazer || null;
+    a.setAttribute("data-vis", "");
+    clearTimeout(ui.relogioAviso);
+    ui.relogioAviso = setTimeout(function () { a.removeAttribute("data-vis"); ui.desfazer = null; }, 5600);
+  }
+  function foto(b) { return {status: b.status, quem: b.quem, conserto: b.conserto}; }
+  function volta(b, f, uiAntes) { b.status = f.status; b.quem = f.quem; b.conserto = f.conserto; if (uiAntes) { ui.secao = uiAntes.secao; ui.aberto = uiAntes.aberto; ui.relogio = uiAntes.relogio; } sincronizar(); desenhar(); }
+  function fotoUi() { return {secao: ui.secao, aberto: ui.aberto, relogio: ui.relogio}; }
+
+  // ── ações sobre os bilhetes ──
+  function atribuir(b, p) {
+    var f = foto(b), u = fotoUi();
+    b.quem = b.quem === p ? "" : p;
+    desenhar();
+    avisar(b.quem ? "Passado para " + (b.quem === "LF" ? "você" : "o " + GENTE[b.quem]).replace("o Marina", "a Marina") : "Sem ninguém cuidando", function () { volta(b, f, u); });
+  }
+  function sabemos(b) {
+    var f = foto(b), u = fotoUi();
+    b.status = b.status === "sabemos" ? "aberto" : "sabemos";
+    ui.bateu = b.id;
+    desenhar();
+    avisar(b.status === "sabemos" ? "Marcado: já sabemos" : "Voltou a aberto", function () { volta(b, f, u); });
+  }
+  function marcarConserto(b) {
+    b.status = "vigia";
+    b.conserto = b.id === "apostila" ? {h: PUBS[2].h, v: "v3.8.1", por: "DR"} : {h: agora(), v: null, por: b.quem || "LF"};
+    if (!b.quem) b.quem = b.conserto.por;
+  }
+  function consertado(b) {
+    var f = foto(b), u = fotoUi();
+    marcarConserto(b);
+    ui.trocouVigia = b.id; ui.secao = "conserto"; ui.novoFechado = null;
+    trocarTela(function () { var av = $(".tp-vigia[data-id=\"" + b.id + "\"] [data-acao=avancar]"); if (av) av.focus({preventScroll: true}); });
+    avisar("Consertado: a vigia de 48 h começou", function () { volta(b, f, u); });
+  }
+  function reabrir(b) {
+    var f = foto(b), u = fotoUi();
+    b.status = "aberto"; b.conserto = null;
+    ui.bateu = b.id;
+    sincronizar(); desenhar();
+    avisar("Reaberto: o bilhete voltou ao mural", function () { volta(b, f, u); });
+  }
+  function fecharComProva(b, relogioAntes) {
+    var f = foto(b);
+    b.status = "fechado"; ui.novoFechado = b.id;
+    desenhar();
+    var alvo = $("[data-acao=secao][data-secao=bilhetes]", $("#tp-vigias")) || $(".tp-nav button");
+    if (alvo) alvo.focus({preventScroll: true});
+    avisar("Fechado com prova: 48 h sem nenhum tropeço igual", function () { b.status = f.status; ui.relogio = relogioAntes; ui.novoFechado = null; desenhar(); });
+  }
+  function avancar(b, botao) {
+    if (ui.anima) return;
+    var de = ui.relogio, ate = b.conserto.h + 48 - AGORA + .01, cartao = botao.closest(".tp-vigia");
+    if (ate <= de || calmo) { ui.relogio = Math.max(de, ate); fecharComProva(b, de); return; }
+    botao.disabled = true;
+    var t0 = 0, DUR = 480;
+    function passo(t) {
+      if (!t0) t0 = t;
+      var k = Math.min(1, (t - t0) / DUR), e = 1 - Math.pow(1 - k, 3);
+      ui.relogio = de + (ate - de) * e;
+      if (cartao && cartao.isConnected) cartao._pintar();
+      if (k < 1 && cartao.isConnected) ui.anima = requestAnimationFrame(passo);
+      else { ui.anima = 0; fecharComProva(b, de); }
+    }
+    ui.anima = requestAnimationFrame(passo);
+  }
+
+  // ── os três estados do stand: 1 Bilhetes · 2 Bilhete aberto · 3 Conserto ──
+  function estadoDaTela() { return ui.secao === "conserto" ? 3 : ui.aberto ? 2 : 1; }
+  function sincronizar() { var n = String(estadoDaTela()); if (app.getAttribute("data-estado") !== n) app.setAttribute("data-estado", n); }
+  function trocarTela(depois) {
+    var antes = app.getAttribute("data-estado");
+    sincronizar();
+    desenhar();
+    if (antes !== app.getAttribute("data-estado")) {
+      app.setAttribute("data-trocou", "");
+      clearTimeout(ui.relogioTroca);
+      ui.relogioTroca = setTimeout(function () { app.removeAttribute("data-trocou"); }, 400);
+      var m = $("#tp-miolo"), alvo = estadoDaTela() === 2 ? $("#tp-aberto") : $(".tp-pagina");
+      var topo = alvo.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - ($(".tp-topo").offsetHeight + 12);
+      if (estadoDaTela() !== 2 || alvo.getBoundingClientRect().top < m.getBoundingClientRect().top + 60 || alvo.getBoundingClientRect().top > m.getBoundingClientRect().bottom - 120) m.scrollTop = Math.max(0, topo);
+    }
+    if (depois) depois();
+  }
+  // o estado do stand é sempre o mesmo retrato: parte da cópia original dos bilhetes; só as ações da pessoa mudam o dado
+  var ORIGINAL = null;
+  function restaurar() {
+    if (ui.anima) { cancelAnimationFrame(ui.anima); ui.anima = 0; }
+    bilhetes.forEach(function (b, i) { b.status = ORIGINAL[i].status; b.quem = ORIGINAL[i].quem; b.conserto = ORIGINAL[i].conserto; });
+    ui.relogio = 0; ui.novoFechado = null; ui.desfazer = null; $("#tp-aviso").removeAttribute("data-vis");
+  }
+  function aplicarEstado(n) {
+    if (n === estadoDaTela()) return;
+    fecharMenus();
+    restaurar();
+    if (n === 1) { ui.secao = "bilhetes"; ui.aberto = null; }
+    else if (n === 2) { ui.secao = "bilhetes"; ui.aberto = ui.aberto || "apostila"; }
+    else { ui.secao = "conserto"; marcarConserto(porId("apostila")); }
+    trocarTela();
+  }
+  app.addEventListener("maquete:estado", function (e) { aplicarEstado(e.detail && +e.detail.estado); });
+  new MutationObserver(function () { aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1); }).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+
+  // ── folha "De onde vêm os dados" ──
+  function focaveis(raiz) { return todos("button:not([disabled]),a[href],[tabindex]:not([tabindex=\"-1\"])", raiz).filter(function (n) { return n instanceof HTMLElement && (n.offsetParent !== null || n === document.activeElement); }); }
+  function abrirFolha() {
+    fecharMenus();
+    ui.folhaDe = document.activeElement;
+    app.setAttribute("data-folha", "");
+    $("#tp-miolo").inert = true;
+    setTimeout(function () { $("#tp-folha .tp-fechar").focus({preventScroll: true}); }, calmo ? 0 : 60);
+  }
+  function fecharFolha() {
+    if (!app.hasAttribute("data-folha")) return;
+    app.removeAttribute("data-folha");
+    $("#tp-miolo").inert = false;
+    var f = $("#tp-folha"); f.style.transform = ""; f.style.transition = "";
+    if (ui.folhaDe && app.contains(ui.folhaDe) && ui.folhaDe.focus) ui.folhaDe.focus({preventScroll: true});
+  }
+  (function () {
+    var folha = $("#tp-folha"), y0 = null, dy = 0;
+    folha.addEventListener("pointerdown", function (e) {
+      if (app.clientWidth >= 700 || !e.target.closest(".tp-puxador,.tp-folha-topo") || e.target.closest("button")) return;
+      y0 = e.clientY; dy = 0; folha.setPointerCapture(e.pointerId); folha.style.transition = "none";
+    });
+    folha.addEventListener("pointermove", function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); folha.style.transform = "translateY(" + dy + "px)"; });
+    function soltar() { if (y0 === null) return; y0 = null; folha.style.transition = ""; folha.style.transform = ""; if (dy > 90) fecharFolha(); }
+    folha.addEventListener("pointerup", soltar);
+    folha.addEventListener("pointercancel", soltar);
+  })();
+
+  // ── balão "como se conta" e menu de site ──
+  function fecharBalao(devolver) {
+    var b = $("#tp-balao");
+    if (b.hidden) return false;
+    b.hidden = true;
+    if (devolver && ui.balaoDe && ui.balaoDe.isConnected) ui.balaoDe.focus({preventScroll: true});
+    return true;
+  }
+  function explicar(botao) {
+    var chave = botao.getAttribute("data-chave"), t = EXPLICA[chave], bal = $("#tp-balao");
+    if (ui.balaoDe === botao && !bal.hidden) { fecharBalao(); return; }
+    if (chave === "teto-b") {
+      var b = porId(ui.aberto) || bilhetes[0];
+      t = ["Teto, nunca perda", pessoas(b) + " pessoas × " + reais(b.meta.valor) + " (" + b.meta.nome + ") × " + String(Math.round(b.meta.taxa * 1000) / 10).replace(".", ",") + "% (" + b.meta.etapa + ", do Contagem) = até " + reais(teto(b)) + "."];
+    }
+    limpar(bal).appendChild(h("b", {text: t[0]}));
+    bal.appendChild(document.createTextNode(t[1]));
+    bal.hidden = false;
+    ui.balaoDe = botao;
+    var casca = $(".tp-casca").getBoundingClientRect(), r = botao.getBoundingClientRect(), w = bal.offsetWidth, hb = bal.offsetHeight;
+    var x = Math.min(Math.max(12, r.left - casca.left + r.width / 2 - w / 2), casca.width - w - 12), y = r.bottom - casca.top + 10;
+    if (y + hb > casca.height - 12) y = r.top - casca.top - hb - 10;
+    bal.style.left = x + "px"; bal.style.top = Math.max(8, y) + "px";
+  }
+  function fecharMenus() {
+    var e = $("#tp-escopo");
+    if (!e.hasAttribute("data-aberto")) return false;
+    e.removeAttribute("data-aberto"); $(".tp-escopo-btn").setAttribute("aria-expanded", "false");
+    return true;
+  }
+
+  // ── eventos ──
+  app.addEventListener("click", function (e) {
+    var bt = e.target.closest("[data-acao]");
+    if (!bt || !bt.closest(".tp-balao")) { if (!bt || bt.getAttribute("data-acao") !== "explica") fecharBalao(); }
+    if (!e.target.closest("#tp-escopo")) fecharMenus();
+    if (!bt || !app.contains(bt) || bt.disabled) return;
+    var acao = bt.getAttribute("data-acao"), dono = bt.closest("[data-id]"), b = dono ? porId(dono.getAttribute("data-id")) : null;
+    if (acao === "painel") avisar("Maquete: aqui se volta para a entrada do painel");
+    else if (acao === "escopo") { var es = $("#tp-escopo"), ab = !es.hasAttribute("data-aberto"); es.toggleAttribute("data-aberto", ab); bt.setAttribute("aria-expanded", String(ab)); if (ab) $("#tp-escopo-menu [aria-checked=true]").focus({preventScroll: true}); }
+    else if (acao === "site") { ui.site = bt.getAttribute("data-site") || null; fecharMenus(); desenhar(); $(".tp-escopo-btn").focus({preventScroll: true}); }
+    else if (acao === "secao") { ui.secao = bt.getAttribute("data-secao"); if (ui.secao === "bilhetes") ui.aberto = null; trocarTela(); }
+    else if (acao === "fontes" || acao === "como") abrirFolha();
+    else if (acao === "fechar-folha") fecharFolha();
+    else if (acao === "ordem") { ui.ordem = bt.getAttribute("data-ordem"); todos("[data-acao=ordem]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === bt)); }); desenharMural(); }
+    else if (acao === "tipo") { ui.tipo = bt.getAttribute("data-tipo") || null; desenhar(); }
+    else if (acao === "limpar-filtro") { ui.tipo = null; ui.site = null; desenhar(); }
+    else if (acao === "abrir" && b) { ui.aberto = b.id; ui.secao = "bilhetes"; trocarTela(function () { if (app.clientWidth < 1100 || !bt.classList.contains("tp-bilhete")) $("#tp-t-aberto").focus({preventScroll: true}); }); }
+    else if (acao === "fechar-aberto") { var id = ui.aberto; ui.aberto = null; trocarTela(function () { var c = $(".tp-bilhete[data-id=\"" + id + "\"]"); if (c) { c.focus({preventScroll: true}); c.scrollIntoView({block: "center"}); } }); }
+    else if (acao === "quem" && b) atribuir(b, bt.getAttribute("data-p"));
+    else if (acao === "sabemos" && b) sabemos(b);
+    else if (acao === "consertado" && b) consertado(b);
+    else if (acao === "ver-vigia") { ui.secao = "conserto"; trocarTela(); }
+    else if (acao === "reabrir" && b) reabrir(b);
+    else if (acao === "avancar" && b) avancar(b, bt);
+    else if (acao === "agora") {
+      // o que só existiu no relógio adiantado volta: o fechado antes do prazo real torna à vigia, e a vigia marcada "no futuro" começa agora
+      var voltou = 0;
+      ui.relogio = 0; ui.novoFechado = null;
+      bilhetes.forEach(function (x) {
+        if (!x.conserto) return;
+        if (x.conserto.h > AGORA) x.conserto = {h: AGORA, v: x.conserto.v, por: x.conserto.por};
+        if (x.status === "fechado" && x.conserto.h + 48 > AGORA) { x.status = "vigia"; voltou++; }
+      });
+      desenhar(); avisar(voltou ? "O relógio voltou para hoje, 11:40, e o bilhete voltou para a vigia" : "O relógio voltou para hoje, 11:40");
+    }
+    else if (acao === "explica") explicar(bt);
+    else if (acao === "azulejo") avisar("Maquete: na entrada do painel, este azulejo abre o Tropeço");
+    else if (acao === "csv") avisar("Maquete: o CSV dos bilhetes da semana sairia aqui");
+    else if (acao === "desfazer") { var d = ui.desfazer; $("#tp-aviso").removeAttribute("data-vis"); ui.desfazer = null; if (d) d(); }
+  });
+  app.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (fecharBalao(true)) { e.stopPropagation(); return; }
+      if (fecharMenus()) { e.stopPropagation(); $(".tp-escopo-btn").focus({preventScroll: true}); return; }
+      if (app.hasAttribute("data-folha")) { e.stopPropagation(); fecharFolha(); return; }
+      if (estadoDaTela() === 2) { e.stopPropagation(); $("[data-acao=fechar-aberto]").click(); }
+      return;
+    }
+    if (e.key === "Tab" && app.hasAttribute("data-folha")) {
+      var l = focaveis($("#tp-folha"));
+      if (!l.length) return;
+      if (e.shiftKey && document.activeElement === l[0]) { e.preventDefault(); l[l.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === l[l.length - 1]) { e.preventDefault(); l[0].focus(); }
+      else if (!$("#tp-folha").contains(document.activeElement)) { e.preventDefault(); l[0].focus(); }
+    }
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && e.target.closest("#tp-escopo-menu")) {
+      e.preventDefault();
+      var itens = todos("#tp-escopo-menu button"), i = itens.indexOf(e.target);
+      itens[(i + (e.key === "ArrowDown" ? 1 : -1) + itens.length) % itens.length].focus();
+    }
+  });
+  $("#tp-miolo").addEventListener("scroll", function () { fecharBalao(); }, {passive: true});
+  $(".tp-veu").addEventListener("wheel", function (e) { e.preventDefault(); }, {passive: false});
+  $(".tp-veu").addEventListener("touchmove", function (e) { e.preventDefault(); }, {passive: false});
+
+  ORIGINAL = bilhetes.map(foto);
+  desenhar();
+  aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1);
+})();
+</script>
+</body>
+</html>

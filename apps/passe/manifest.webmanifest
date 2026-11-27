@@ -1,0 +1,32 @@
+{
+  "name": "Passe",
+  "short_name": "Passe",
+  "description": "O livro de direitos dos clientes: cada compra que dá acesso a algo digital vira um passe preso à conta da pessoa, com prazo, limite de aparelhos e uso real. Responde em segundos ao \"troquei de celular e perdi tudo\" e mostra quando o mesmo link anda por cidades demais, com a mão para reenviar, liberar, desvincular, estender ou revogar, sempre com motivo e desfazer.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f4",
+  "theme_color": "#f3f5f4",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "gerado_por": "laboratorio/publicar.py"
+}

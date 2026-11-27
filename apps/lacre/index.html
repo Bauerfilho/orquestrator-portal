@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lacre</title>
+<meta name="description" content="Para quem tem mais de um site e mais de uma mão publicando, cada publicação dos sites e do app ganha um lacre de duas metades: a impressão do que foi construído e a do que a hospedagem serve. Na ronda do Farol, se as metades não batem, o lacre racha e mostra quais arquivos mudaram, quando e por onde.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lacre">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f3ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#15110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<style>:root[data-tema=claro]{background:#f6f3ee}:root[data-tema=escuro]{background:#15110f}</style>
+
+<style id="app-estilo">
+/* ===== Lacre ·
+   TESE VISUAL: cera de lacre sobre papel bom. Papel quase branco e quente, cartões finos de fio de um pixel e quase
+   nenhuma sombra; o bordô de cera é o único acento e mora só no lacre (metades, rachadura, glifo, contagem de
+   rompidos); títulos numa serifa do sistema, impressões e versões em monoespaçada em grupos de quatro; verde só para o
+   que fechou, e nenhum coral em lugar nenhum.
+   TESE DE INTERAÇÃO: o lacre é a única coisa que se move. As metades deslizam e encaixam em 460 ms com mola sem
+   quique; o toque responde em 120 ms; folhas entram em 320 ms e saem em 220 ms; o rompido racha e fica parado,
+   sem piscar, sem pulsar, sem vermelho de alarme; nenhuma animação de entrada se repete num redesenho. ===== */
+:root{
+  --lc-veu:#f6f3ee;--lc-papel:#fffdf9;--lc-papel2:#faf6f0;--lc-tinta:#1e1916;--lc-suave:#5a514b;--lc-fraco:#685f58;
+  --lc-fio:#e6dfd6;--lc-fio2:#d3c9bd;--lc-tingido:rgba(30,25,22,.035);--lc-tingido2:rgba(30,25,22,.07);
+  --lc-cera:#8a2232;--lc-cera-texto:#7e1d2c;--lc-cera-claro:rgba(138,34,50,.065);--lc-cera-medio:rgba(138,34,50,.24);
+  --lc-cera-btn:#8a2232;--lc-sobre-cera:#fff6f0;--lc-cera-1:#be5264;--lc-cera-2:#8a2232;--lc-cera-3:#5a1220;--lc-letra:rgba(255,236,228,.82);
+  --lc-ok:#1d6e46;--lc-ok-claro:rgba(29,110,70,.09);--lc-mais:rgba(29,110,70,.1);--lc-menos:rgba(30,25,22,.06);
+  --lc-barra:#d8cec2;--lc-barra-forte:#5a514b;--lc-avatar:#eedccb;--lc-avatar-tinta:#5b3416;--lc-mini-velho:#d8cec2;
+  --lc-sombra:0 1px 1px rgba(30,25,22,.03),0 12px 28px -20px rgba(30,25,22,.3);
+  --lc-sombra2:0 2px 6px rgba(30,25,22,.08),0 30px 70px -24px rgba(30,25,22,.45);
+  --lc-veu-folha:rgba(30,22,18,.36);--lc-vidro:rgba(246,243,238,.97);
+  --lc-serif:"New York",ui-serif,"Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --lc-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --lc-mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  --lc-t1:120ms;--lc-t2:220ms;--lc-t3:320ms;--lc-t4:460ms;
+  --lc-mola:cubic-bezier(.2,.8,.2,1);--lc-sai:cubic-bezier(.4,0,1,1);
+  color-scheme:light}
+:root[data-tema=escuro]{
+  --lc-veu:#15110f;--lc-papel:#1e1916;--lc-papel2:#241e1a;--lc-tinta:#f2eae1;--lc-suave:#c3b8ad;--lc-fraco:#ada198;
+  --lc-fio:#302823;--lc-fio2:#463c34;--lc-tingido:rgba(242,234,225,.04);--lc-tingido2:rgba(242,234,225,.085);
+  --lc-cera:#c4566a;--lc-cera-texto:#eba3ae;--lc-cera-claro:rgba(196,86,106,.1);--lc-cera-medio:rgba(196,86,106,.34);
+  --lc-cera-btn:#9a2a3c;--lc-sobre-cera:#fff6f0;--lc-cera-1:#b44e60;--lc-cera-2:#86232f;--lc-cera-3:#480e1a;--lc-letra:rgba(255,236,228,.86);
+  --lc-ok:#63cf98;--lc-ok-claro:rgba(99,207,152,.12);--lc-mais:rgba(99,207,152,.13);--lc-menos:rgba(242,234,225,.06);
+  --lc-barra:#4b4139;--lc-barra-forte:#cbbfb3;--lc-avatar:#4a3426;--lc-avatar-tinta:#f3dcc6;--lc-mini-velho:#74685e;
+  --lc-sombra:0 1px 1px rgba(0,0,0,.3),0 14px 30px -18px rgba(0,0,0,.7);
+  --lc-sombra2:0 2px 6px rgba(0,0,0,.4),0 30px 70px -24px rgba(0,0,0,.85);
+  --lc-veu-folha:rgba(4,2,1,.62);--lc-vidro:rgba(21,17,15,.97);
+  color-scheme:dark}
+html,body{margin:0}
+body{background:var(--lc-veu)}
+
+/* ===== base: a casca tem a altura da tela; quem rola é o miolo ===== */
+#app{container:app / inline-size;position:relative;height:100vh;height:calc(100dvh - var(--stand-barra,0px));min-height:520px;overflow:hidden;
+  background:var(--lc-veu);color:var(--lc-tinta);font:400 14.5px/1.5 var(--lc-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#app *,#app *::before,#app *::after{box-sizing:border-box}
+#app h1,#app h2,#app h3,#app h4,#app p,#app ol,#app ul,#app dl,#app dd,#app figure{margin:0}
+#app ol,#app ul{padding:0;list-style:none}
+#app button,#app input{font:inherit;color:inherit;letter-spacing:inherit;margin:0}
+#app button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;-webkit-tap-highlight-color:transparent}
+#app svg{flex:none}
+#app :focus-visible{outline:2px solid var(--lc-cera);outline-offset:2px}
+#app .lc-oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .lc-olho{font:700 10.5px/1.3 var(--lc-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--lc-fraco)}
+#app .lc-mono{font-family:var(--lc-mono);font-variant-ligatures:none}
+#app .lc-num{font-variant-numeric:tabular-nums}
+#app .lc-ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .lc-casca{position:relative;height:100%;overflow:hidden}
+#app .lc-miolo{position:relative;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background-image:repeating-linear-gradient(90deg,var(--lc-tingido) 0 1px,transparent 1px 7px);background-size:100% 100%}
+#app .lc-larg{max-width:1232px;margin:0 auto;padding:0 32px}
+
+/* ===== retorno ao painel e topo ===== */
+#app .lc-volta{display:flex;align-items:center;min-height:34px}
+#app .lc-volta-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;font-size:12.5px;font-weight:600;color:var(--lc-fraco);transition:color var(--lc-t1)}
+#app .lc-topo{position:sticky;top:0;z-index:10;background:var(--lc-vidro);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--lc-fio)}
+#app .lc-topo-in{display:flex;align-items:center;gap:14px;min-height:64px}
+#app .lc-marca{display:flex;align-items:center;gap:10px;font:600 21px/1 var(--lc-serif);letter-spacing:-.01em;white-space:nowrap}
+#app .lc-glifo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--lc-cera-btn);color:var(--lc-sobre-cera);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 2px rgba(90,18,32,.35);flex:none}
+#app .lc-glifo svg{width:20px;height:20px}
+#app .lc-escopo{position:relative;min-width:0}
+#app .lc-escopo-btn{display:flex;align-items:center;gap:9px;min-height:40px;max-width:100%;padding:0 10px 0 8px;border-radius:10px;font-weight:600;transition:background-color var(--lc-t1)}
+#app .lc-escopo-btn[aria-expanded=true]{background:var(--lc-tingido2)}
+#app .lc-escopo-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .lc-fav{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--lc-tinta);color:var(--lc-papel);font:700 11.5px/1 var(--lc-serif);flex:none}
+#app .lc-fav[data-site=app]{border-radius:7px;font:700 8.5px/1 var(--lc-sans);letter-spacing:.02em}
+#app .lc-fav[data-site=todos]{background:none;color:var(--lc-tinta);border:1.5px solid var(--lc-fio2)}
+#app .lc-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:20;width:340px;max-width:calc(100cqw - 32px);padding:6px;border-radius:12px;background:var(--lc-papel);border:1px solid var(--lc-fio2);box-shadow:var(--lc-sombra2);display:none}
+#app .lc-escopo[data-aberto] .lc-menu{display:block;animation:lc-sobe var(--lc-t2) var(--lc-mola)}
+#app .lc-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 10px;border-radius:8px;text-align:left;font-size:14px}
+#app .lc-menu button[aria-checked=true]{background:var(--lc-tingido2);font-weight:650}
+#app .lc-menu .lc-menu-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .lc-menu small{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--lc-fraco);white-space:nowrap}
+#app .lc-menu hr{border:0;border-top:1px solid var(--lc-fio);margin:5px 4px}
+#app .lc-nav{display:flex;gap:2px;margin-left:auto;padding:3px;border-radius:11px;background:var(--lc-tingido2)}
+#app .lc-nav button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 14px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--lc-suave);white-space:nowrap;transition:color var(--lc-t1),background-color var(--lc-t1)}
+#app .lc-nav button[aria-current=page]{background:var(--lc-papel);color:var(--lc-tinta);box-shadow:0 1px 2px rgba(30,25,22,.12)}
+#app .lc-cont{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--lc-cera-btn);color:var(--lc-sobre-cera);font:700 11px/1 var(--lc-sans)}
+#app .lc-cont[hidden]{display:none}
+#app .lc-fontes-btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--lc-fio2);background:var(--lc-papel);font-weight:600;font-size:13.5px;white-space:nowrap;transition:border-color var(--lc-t1)}
+#app .lc-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--lc-avatar);color:var(--lc-avatar-tinta);font:700 12.5px/1 var(--lc-sans);flex:none}
+
+/* ===== telas e linha de filtro ===== */
+#app .lc-tela{display:none;padding:26px 0 34px}
+#app[data-estado="1"] .lc-tela[data-tela="1"],#app[data-estado="2"] .lc-tela[data-tela="2"],#app[data-estado="3"] .lc-tela[data-tela="3"]{display:block}
+#app .lc-tela[data-entra]{animation:lc-entra var(--lc-t3) var(--lc-mola)}
+#app .lc-filtro{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;margin-bottom:18px}
+#app .lc-titulo{font:600 29px/1.1 var(--lc-serif);letter-spacing:-.015em;min-width:0;overflow-wrap:anywhere}
+#app .lc-titulo-sub{display:block;margin-top:7px;font:500 13.5px/1.35 var(--lc-sans);letter-spacing:0;color:var(--lc-fraco)}
+#app .lc-selo{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding-bottom:3px;font-size:12.5px;color:var(--lc-fraco);white-space:nowrap}
+#app .lc-selo .lc-ic{width:15px;height:15px}
+#app .lc-cartao{background:var(--lc-papel);border:1px solid var(--lc-fio);border-radius:16px;box-shadow:var(--lc-sombra)}
+#app .lc-cartao-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 10px}
+#app .lc-cartao-cab h2,#app .lc-cartao-cab h3{font:600 17px/1.25 var(--lc-serif);letter-spacing:-.005em}
+#app .lc-cartao-cab h2 span,#app .lc-cartao-cab h3 span{font:500 13px/1 var(--lc-sans);color:var(--lc-fraco);margin-left:6px}
+
+/* ===== números da semana, com o porquê ===== */
+#app .lc-numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+/* rótulo, número e frase em linhas comuns (subgrid): rótulo que quebra em duas linhas não desalinha os vizinhos */
+#app .lc-numero{position:relative;display:grid;grid-template-rows:subgrid;grid-row:span 3;align-content:start;padding:16px 20px 15px;border-left:1px solid var(--lc-fio);min-width:0}#app .lc-numero:first-child{border-left:0}
+#app .lc-numero b{display:flex;align-items:baseline;gap:6px;margin-top:8px;font:600 31px/1 var(--lc-serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#app .lc-numero b small{font:500 15px/1 var(--lc-serif);color:var(--lc-suave);letter-spacing:0}
+#app .lc-numero p{margin-top:7px;font-size:12.5px;line-height:1.35;color:var(--lc-fraco)}
+#app .lc-numero[data-tom=rompido] b{color:var(--lc-cera-texto)}
+#app .lc-porque{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;margin-left:5px;border-radius:50%;border:1px solid var(--lc-fio2);font:700 10.5px/1 var(--lc-sans);letter-spacing:0;color:var(--lc-fraco);vertical-align:1px;transition:border-color var(--lc-t1),color var(--lc-t1)}
+#app .lc-porque::after{content:"";position:absolute;left:-13px;top:-13px;right:-13px;bottom:-13px}
+#app .lc-porque[aria-expanded=true]{border-color:var(--lc-tinta);color:var(--lc-tinta)}
+#app .lc-balao{position:absolute;z-index:45;width:max-content;max-width:min(290px,calc(100% - 24px));padding:11px 13px;border-radius:11px;background:var(--lc-tinta);color:var(--lc-papel);font-size:13px;line-height:1.45;box-shadow:var(--lc-sombra2);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity var(--lc-t1),transform var(--lc-t2) var(--lc-mola),visibility 0s var(--lc-t2)}
+#app .lc-balao[data-visivel]{opacity:1;visibility:visible;transform:none;transition:opacity var(--lc-t1),transform var(--lc-t2) var(--lc-mola),visibility 0s}
+#app .lc-balao b{display:block;margin-bottom:3px;font:700 10.5px/1.3 var(--lc-sans);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+
+/* ===== a fileira de lacres ===== */
+#app .lc-fileira{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+#app .lc-lc{display:flex;flex-direction:column;min-width:0;padding:16px 18px 14px;transition:border-color var(--lc-t2)}
+#app .lc-lc[data-forma=rompido]{border-color:var(--lc-cera-medio)}
+#app .lc-lc-cab{display:flex;align-items:center;gap:8px;min-width:0}
+#app .lc-lc-dom{flex:1;min-width:0;font:600 13px/1.2 var(--lc-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .lc-lc-tipo{font-size:11.5px;color:var(--lc-fraco);white-space:nowrap}
+/* na fileira de quatro, o domínio fica com a linha inteira e o tipo desce para baixo dele */
+#app .lc-lc-cab{flex-wrap:wrap;row-gap:1px}
+#app .lc-lc-tipo{flex-basis:100%;padding-left:30px}
+#app .lc-lc-selo{display:grid;place-items:center;padding:14px 0 8px}
+#app .lc-lc-selo .lc-selo-svg{width:min(150px,100%)}
+#app .lc-lc-corpo{min-width:0}
+#app .lc-estado{display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:14px;color:var(--lc-suave)}
+#app .lc-estado .lc-ic{width:15px;height:15px;stroke-width:2}
+#app .lc-estado[data-tipo=fechado]{color:var(--lc-ok)}
+#app .lc-estado[data-tipo=rompido]{color:var(--lc-tinta)}
+#app .lc-estado[data-tipo=rompido] .lc-ic{color:var(--lc-cera)}
+#app .lc-lc-meta{margin-top:3px;font-size:12.5px;color:var(--lc-fraco)}
+#app .lc-lc-meta .lc-mono{color:var(--lc-tinta);font-size:12px}
+#app .lc-metades{display:grid;gap:3px;margin-top:11px;padding:9px 11px;border-radius:10px;background:var(--lc-tingido)}
+#app .lc-metade-lin{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+#app .lc-metade-lin span:first-child{font:700 10px/1.3 var(--lc-sans);letter-spacing:.09em;text-transform:uppercase;color:var(--lc-fraco);white-space:nowrap}
+#app .lc-imp{font:500 12px/1.5 var(--lc-mono);font-variant-ligatures:none;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .lc-imp i{font-style:normal}
+#app .lc-imp i+i{margin-left:.42em}
+#app .lc-imp i[data-difere]{color:var(--lc-cera-texto);box-shadow:inset 0 -1.5px 0 var(--lc-cera-medio)}
+#app .lc-imp[data-apagada]{color:var(--lc-fraco);letter-spacing:.12em}
+#app .lc-lc-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:13px}
+#app .lc-lc-acoes .lc-btn{flex:1 1 auto}
+#app .lc-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 13px;border-radius:10px;border:1px solid var(--lc-fio2);background:var(--lc-papel);font-weight:600;font-size:13.5px;white-space:nowrap;transition:transform var(--lc-t1),background-color var(--lc-t1),border-color var(--lc-t1)}
+#app .lc-btn:active{transform:scale(.97)}
+#app .lc-btn[hidden]{display:none}
+#app .lc-btn .lc-ic{width:15px;height:15px;stroke-width:2}
+#app .lc-btn-tinta{background:var(--lc-tinta);border-color:var(--lc-tinta);color:var(--lc-papel)}
+#app .lc-btn-leve{border-color:transparent;background:var(--lc-tingido2)}
+
+/* ===== o lacre (SVG) ===== */
+#app .lc-selo-svg{display:block;width:100%;height:auto;overflow:visible}
+#app .lc-selo-g{transform-box:fill-box;transform-origin:center}
+#app .lc-metade{transition:transform var(--lc-t4) var(--lc-mola),opacity var(--lc-t3) ease}
+#app .lc-sombra-selo{fill:var(--lc-tinta);opacity:.09}
+#app .lc-anel{fill:none;stroke:rgba(40,4,12,.3);stroke-width:1.6}
+#app .lc-anel2{fill:none;stroke:rgba(255,230,225,.2);stroke-width:1.2}
+#app .lc-letra{fill:var(--lc-letra);font:600 34px/1 var(--lc-serif);text-anchor:middle;dominant-baseline:central}
+#app .lc-letra-sombra{fill:rgba(40,4,12,.45);font:600 34px/1 var(--lc-serif);text-anchor:middle;dominant-baseline:central}
+#app .lc-letra[data-curta],#app .lc-letra-sombra[data-curta]{font-size:21px;letter-spacing:.02em}
+#app .lc-borda{fill:none;stroke:rgba(40,4,12,.55);stroke-width:1.1;stroke-linejoin:round}
+#app .lc-fantasma{fill:none;stroke:var(--lc-fio2);stroke-width:1.6;stroke-dasharray:4 4;opacity:0;transition:opacity var(--lc-t3)}
+#app .lc-racha{fill:none;stroke:rgba(40,4,12,.6);stroke-width:1;stroke-linecap:round;opacity:0;transition:opacity var(--lc-t3)}
+#app .lc-vao{fill:var(--lc-tinta);opacity:0;transition:opacity var(--lc-t3)}
+#app [data-forma=rompido] .lc-m-ar{transform:translate(8px,6px) rotate(8deg)}
+#app [data-forma=rompido] .lc-m-con{transform:translate(-2px,-1px) rotate(-3deg)}
+#app [data-forma=rompido] .lc-racha{opacity:1}
+#app [data-forma=rompido] .lc-vao{opacity:.07}
+#app [data-forma=revisao] .lc-m-ar{transform:translate(10px,0)}
+#app [data-forma=revisao] .lc-m-con{transform:translate(-3px,0)}
+#app [data-forma=conferindo] .lc-m-ar{opacity:0;transform:translate(16px,0)}
+#app [data-forma=conferindo] .lc-fantasma{opacity:1}
+#app [data-encaixe] .lc-selo-g{animation:lc-encaixe var(--lc-t3) var(--lc-mola) var(--lc-t1)}
+#app .lc-mini{display:block;width:20px;height:20px;overflow:visible}
+#app .lc-mini .lc-mini-m{fill:var(--lc-cera)}
+#app .lc-mini .lc-mini-f{fill:none;stroke:var(--lc-fraco);stroke-width:1.4;stroke-dasharray:2 2}
+#app .lc-mini .lc-mini-c{fill:none;stroke:rgba(40,4,12,.55);stroke-width:1.1;stroke-linejoin:round}
+#app .lc-mini[data-forma=velho] .lc-mini-m{fill:var(--lc-mini-velho)}
+#app .lc-mini[data-forma=velho] .lc-mini-c{stroke:var(--lc-papel);stroke-opacity:.7}
+
+@keyframes lc-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes lc-sobe{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes lc-encaixe{0%{transform:scale(1)}45%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes lc-marca{0%{background-color:var(--lc-cera-claro)}100%{background-color:transparent}}
+
+/* ===== balcão: livro da semana e ritmo ===== */
+#app .lc-baixo{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+#app .lc-livro-curto{display:flex;flex-direction:column}
+/* na tela ampla a coluna do Ritmo fecha junto com o livro da semana: ela estica até a altura da linha e o gráfico cresce */
+#app .lc-baixo-lado{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px;align-self:stretch;min-width:0}
+#app .lc-ritmo{display:flex;flex-direction:column}
+#app .lc-ritmo .lc-ritmo-graf{flex:1 0 auto}
+#app .lc-cartao-pe{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px 14px;border-top:1px solid var(--lc-fio);font-size:12.5px;color:var(--lc-fraco)}
+#app .lc-mais{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-weight:650;color:var(--lc-tinta)}
+#app .lc-ritmo{padding-bottom:6px}
+#app .lc-ritmo-graf{position:relative;margin:4px 14px 0;height:206px;touch-action:pan-y;border-radius:10px}
+#app .lc-ritmo-graf svg{display:block;width:100%;height:100%;overflow:visible}
+#app .lc-r-grade{stroke:var(--lc-fio);stroke-width:1}
+#app .lc-r-eixo{fill:var(--lc-fraco);font:500 10.5px/1 var(--lc-sans);font-variant-numeric:tabular-nums}
+#app .lc-r-barra{fill:var(--lc-barra);transition:fill var(--lc-t1)}
+#app .lc-r-barra[data-hoje]{fill:var(--lc-barra-forte)}
+#app .lc-r-barra[data-sel]{fill:var(--lc-tinta)}
+#app .lc-r-alvo{fill:transparent}
+#app .lc-r-fora{fill:var(--lc-cera)}
+#app .lc-r-fora-t{fill:var(--lc-tinta);font:650 10.5px/1 var(--lc-sans)}
+#app .lc-r-fora-l{stroke:var(--lc-cera);stroke-width:1;stroke-dasharray:2 3}
+#app .lc-dica{position:absolute;top:0;left:0;z-index:3;min-width:176px;padding:9px 11px;border-radius:10px;background:var(--lc-papel);border:1px solid var(--lc-fio2);box-shadow:var(--lc-sombra2);font-size:12.5px;pointer-events:none;opacity:0;transition:opacity var(--lc-t1)}
+#app .lc-dica[data-visivel]{opacity:1}
+#app .lc-dica b{display:block;font:650 12px/1.3 var(--lc-sans);color:var(--lc-fraco)}
+#app .lc-dica strong{display:block;margin-top:3px;font:600 18px/1.15 var(--lc-serif)}
+#app .lc-dica span{display:block;margin-top:4px;color:var(--lc-suave)}
+#app .lc-dica span[data-fora]{color:var(--lc-cera-texto);font-weight:600}
+#app .lc-ritmo-leg{display:flex;flex-wrap:wrap;gap:6px 16px;padding:6px 18px 12px;font-size:12px;color:var(--lc-fraco)}
+#app .lc-ritmo-leg span{display:inline-flex;align-items:center;gap:6px}
+#app .lc-ritmo-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--lc-barra)}
+#app .lc-ritmo-leg i[data-hoje]{background:var(--lc-barra-forte)}
+#app .lc-ritmo-leg i[data-fora]{width:8px;height:8px;border-radius:50%;background:var(--lc-cera)}
+
+/* ===== linha do livro (curto e inteiro) ===== */
+#app .lc-pubs{padding:0 6px 4px}
+#app .lc-pub{display:grid;grid-template-columns:50px 22px minmax(0,1fr) 156px 140px;grid-template-areas:"hora selo corpo farol acao";align-items:center;gap:0 12px;min-height:60px;padding:9px 12px;border-top:1px solid var(--lc-fio);border-radius:2px}
+#app .lc-pubs>.lc-pub:first-child,#app .lc-dia+.lc-pub{border-top-color:transparent}
+#app .lc-pub[data-nova]{animation:lc-marca var(--lc-t4) ease-out}
+#app .lc-pub-hora{grid-area:hora;font:500 12.5px/1 var(--lc-mono);color:var(--lc-suave)}
+#app .lc-pub-selo{grid-area:selo;display:grid;place-items:center}
+#app .lc-pub-corpo{grid-area:corpo;min-width:0}
+#app .lc-pub-msg{font-size:14.5px;font-weight:550;line-height:1.3;overflow-wrap:anywhere}
+#app .lc-pub-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:4px;font-size:12.5px;color:var(--lc-fraco)}
+#app .lc-pub-meta .lc-fav{width:18px;height:18px;border-radius:5px;font-size:10px}
+#app .lc-pub-meta .lc-fav[data-site=app]{font-size:7.5px}
+#app .lc-pub-meta .lc-mono{font-size:12px;color:var(--lc-suave)}
+#app .lc-pub-meta .lc-sep{color:var(--lc-fraco)}
+#app .lc-pub-par{display:inline-flex;align-items:center;gap:8px;min-width:0}
+#app .lc-pub-farol{grid-area:farol;display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;line-height:1.3;color:var(--lc-suave)}
+#app .lc-pub-farol .lc-ic{width:14px;height:14px;stroke-width:2}
+#app .lc-pub-farol[data-tipo=ok] .lc-ic{color:var(--lc-ok)}
+#app .lc-pub-farol[data-tipo=rompido]{color:var(--lc-tinta);font-weight:600}
+#app .lc-pub-farol[data-tipo=rompido] .lc-ic{color:var(--lc-cera)}
+#app .lc-pub-acao{grid-area:acao;justify-self:end}
+#app .lc-pub-acao .lc-btn{min-height:34px;padding:0 11px;font-size:13px}
+#app .lc-noar{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border-radius:999px;background:var(--lc-tingido2);font-size:12.5px;font-weight:650;white-space:nowrap}
+#app .lc-noar::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lc-ok)}
+#app .lc-noar[data-tipo=rompido]::before{background:var(--lc-cera)}
+#app .lc-noar[data-tipo=espera]::before{background:none;border:1.5px solid var(--lc-fraco)}
+#app .lc-fileira[data-um] .lc-lc{grid-column:1/-1}
+#app .lc-fileira .lc-lc[hidden]{display:none!important}
+/* a linha fora do lacre se marca pelo mini lacre rachado e por um fundo neutro; o bordô fica no lacre */
+#app .lc-pub[data-fora]{background:var(--lc-tingido2);border-radius:10px;border-top-color:transparent}
+#app .lc-pub[data-fora]+.lc-pub{border-top-color:transparent}
+#app .lc-nota-demo{padding:2px 18px 12px;font-size:12px;line-height:1.4;color:var(--lc-fraco)}
+#app .lc-dia{display:flex;align-items:baseline;gap:10px;padding:16px 12px 6px;font:600 15px/1.2 var(--lc-serif)}
+#app .lc-dia small{font:500 12px/1 var(--lc-sans);color:var(--lc-fraco)}
+#app .lc-dia:first-child{padding-top:6px}
+
+/* ===== lacre rompido ===== */
+#app .lc-voltar-balcao{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--lc-suave)}
+#app .lc-rh{display:grid;grid-template-columns:300px minmax(0,1fr);gap:36px;align-items:center;padding:28px 32px 26px}
+#app .lc-rh-selo{display:grid;justify-items:center;gap:12px}
+#app .lc-rh-selo .lc-selo-svg{width:min(260px,100%)}
+#app .lc-rh-rotulos{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;text-align:center}
+#app .lc-rh-rotulos b{display:block;font:700 10.5px/1.3 var(--lc-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--lc-fraco)}
+#app .lc-rh-rotulos span{display:block;margin-top:3px;font:500 12px/1.35 var(--lc-mono);color:var(--lc-suave)}
+#app .lc-rh-texto{min-width:0}
+#app .lc-rh-texto h2{margin-top:8px;font:600 27px/1.15 var(--lc-serif);letter-spacing:-.015em;max-width:24ch}
+#app .lc-rh-texto>p{margin-top:10px;max-width:62ch;color:var(--lc-suave);font-size:15px;line-height:1.55}
+#app .lc-imps{display:grid;gap:6px;margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--lc-tingido);max-width:640px}
+#app .lc-imps-lin{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:baseline;gap:10px}
+#app .lc-imps-lin .lc-imp{display:flex;flex-wrap:wrap;column-gap:.42em;font-size:13px;white-space:normal;overflow:visible}
+#app .lc-imps-lin .lc-imp i+i{margin-left:0}
+#app .lc-saidas{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
+#app .lc-saidas .lc-btn{min-height:44px;padding:0 16px;font-size:14.5px}
+#app .lc-demo{margin-top:9px;font-size:12px;color:var(--lc-fraco)}
+#app .lc-nota{display:flex;align-items:flex-start;gap:9px;margin-top:16px;padding:10px 12px;border-radius:10px;border:1px dashed var(--lc-fio2);font-size:12.5px;line-height:1.45;color:var(--lc-suave);max-width:640px}
+#app .lc-nota .lc-ic{margin-top:1px;color:var(--lc-fraco)}
+#app .lc-r-grade2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+#app .lc-arqs{padding:0 8px 8px}
+#app .lc-arq{border-top:1px solid var(--lc-fio)}
+#app .lc-arq:first-child{border-top:0}
+#app .lc-arq-btn{display:grid;grid-template-columns:20px minmax(0,1fr) auto 18px;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 10px;border-radius:10px;text-align:left;transition:background-color var(--lc-t1)}
+#app .lc-arq-btn code{font:600 13px/1.3 var(--lc-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .lc-arq-btn small{display:block;margin-top:3px;font-size:12px;color:var(--lc-fraco)}
+#app .lc-arq-conta{font:600 12px/1 var(--lc-mono);white-space:nowrap}
+#app .lc-arq-conta em{font-style:normal;color:var(--lc-ok)}
+#app .lc-arq-conta span{color:var(--lc-suave);margin-left:6px}
+#app .lc-arq-seta{transition:transform var(--lc-t2) var(--lc-mola);color:var(--lc-fraco)}
+#app .lc-arq-btn[aria-expanded=true] .lc-arq-seta{transform:rotate(90deg)}
+#app .lc-arq-ic{color:var(--lc-cera)}
+#app .lc-arq[data-igual] .lc-arq-ic{color:var(--lc-ok)}
+#app .lc-diff{margin:2px 10px 12px;border:1px solid var(--lc-fio);border-radius:10px;overflow-x:auto;background:var(--lc-papel2);font:500 12.5px/1.65 var(--lc-mono);font-variant-ligatures:none}
+#app .lc-diff-cab{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:1px solid var(--lc-fio);font:600 11.5px/1.3 var(--lc-sans);color:var(--lc-fraco)}
+#app .lc-dl{display:grid;grid-template-columns:34px 18px max-content;min-width:100%;white-space:pre;color:var(--lc-suave)}
+#app .lc-dl span:first-child{padding-right:8px;text-align:right;color:var(--lc-fraco);user-select:none}
+#app .lc-dl[data-t="+"]{background:var(--lc-mais);color:var(--lc-tinta)}
+#app .lc-dl[data-t="-"]{background:var(--lc-menos);color:var(--lc-fraco);text-decoration:line-through;text-decoration-color:var(--lc-fio2)}
+#app .lc-dl[data-t="+"] span:nth-child(2){color:var(--lc-ok);font-weight:700}
+#app .lc-dl[data-t="-"] span:nth-child(2){font-weight:700}
+#app .lc-dl span:nth-child(2){text-decoration:none}
+#app .lc-diff-nota{padding:8px 12px;border-top:1px solid var(--lc-fio);font:500 12px/1.45 var(--lc-sans);color:var(--lc-suave);white-space:normal}
+#app .lc-refeito{display:flex;align-items:center;gap:12px;margin:4px 10px 12px;padding:14px;border-radius:12px;background:var(--lc-ok-claro);font-size:13.5px;line-height:1.45}
+#app .lc-refeito .lc-ic{width:22px;height:22px;color:var(--lc-ok)}
+#app .lc-trilha{padding:4px 18px 16px}
+#app .lc-passo{position:relative;display:grid;grid-template-columns:78px minmax(0,1fr);gap:16px;padding:0 0 15px}
+#app .lc-passo::before{content:"";position:absolute;left:90px;top:16px;bottom:-2px;width:1px;background:var(--lc-fio2)}
+#app .lc-passo:last-child::before{display:none}
+#app .lc-passo-q{font:500 12px/1.35 var(--lc-mono);color:var(--lc-suave);text-align:right;padding-top:1px}
+#app .lc-passo-o{position:relative;padding-left:12px;font-size:13.5px;line-height:1.45}
+#app .lc-passo-o::before{content:"";position:absolute;left:-10px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--lc-papel);border:2px solid var(--lc-fio2)}
+#app .lc-passo[data-tipo=ok] .lc-passo-o::before{border-color:var(--lc-ok)}
+#app .lc-passo[data-tipo=fora] .lc-passo-o::before,#app .lc-passo[data-tipo=rompe] .lc-passo-o::before{border-color:var(--lc-cera);background:var(--lc-cera)}
+#app .lc-passo[data-novo]{animation:lc-entra var(--lc-t3) var(--lc-mola)}
+#app .lc-passo-o b{font-weight:650}
+#app .lc-passo-o small{display:block;margin-top:2px;font-size:12.5px;color:var(--lc-fraco)}
+#app .lc-passo-o q{display:block;margin-top:6px;padding:7px 10px;border-left:2px solid var(--lc-fio2);font-family:var(--lc-serif);font-style:italic;color:var(--lc-suave)}
+#app .lc-passo-o q::before,#app .lc-passo-o q::after{content:none}
+
+/* ===== livro ===== */
+#app .lc-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-bottom:14px}
+#app .lc-filtro-g{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#app .lc-filtro-g>.lc-olho{margin-right:4px}
+#app .lc-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--lc-fio2);background:var(--lc-papel);font-weight:600;font-size:13px;color:var(--lc-suave);white-space:nowrap;transition:background-color var(--lc-t1),color var(--lc-t1),border-color var(--lc-t1)}
+#app .lc-chip[aria-pressed=true]{background:var(--lc-tinta);border-color:var(--lc-tinta);color:var(--lc-papel)}
+#app .lc-chip small{font:600 11.5px/1 var(--lc-sans);font-variant-numeric:tabular-nums}
+#app .lc-l-grade{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+#app .lc-livro{padding:6px 6px 10px}
+#app .lc-lado{display:grid;gap:16px}
+#app .lc-pessoas{display:grid;gap:4px;padding:0 10px 12px}
+#app .lc-pessoa{display:grid;grid-template-columns:28px minmax(0,1fr) 56px 22px;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 10px 0 8px;border-radius:10px;text-align:left}
+#app .lc-pessoa-barra{display:block;height:4px;border-radius:2px;background:var(--lc-tingido2);overflow:hidden}
+#app .lc-pessoa-barra i{display:block;height:100%;border-radius:2px;background:var(--lc-barra);transition:transform var(--lc-t4) var(--lc-mola);transform-origin:left}
+#app .lc-pessoa[aria-pressed=true] .lc-pessoa-barra i{background:var(--lc-barra-forte)}
+#app .lc-pessoa[aria-pressed=true]{background:var(--lc-tingido2)}
+#app .lc-pessoa .lc-avatar{width:28px;height:28px;font-size:10.5px}
+#app .lc-pessoa b{font-size:14px;font-weight:600}
+#app .lc-pessoa small{display:block;font-size:12px;color:var(--lc-fraco)}
+#app .lc-pessoa em{font:600 14px/1 var(--lc-serif);font-style:normal;font-variant-numeric:tabular-nums;text-align:right}
+#app .lc-dados{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:0 14px 14px;border-radius:12px;overflow:hidden;background:var(--lc-fio)}
+#app .lc-dados div{padding:11px 12px;background:var(--lc-papel)}
+#app .lc-dados b{display:block;font:600 19px/1.1 var(--lc-serif);font-variant-numeric:tabular-nums}
+#app .lc-dados span{display:block;margin-top:3px;font-size:12px;line-height:1.3;color:var(--lc-fraco)}
+#app .lc-vazio{display:grid;justify-items:center;gap:8px;padding:44px 20px 40px;text-align:center}
+#app .lc-vazio svg{width:76px;height:76px;margin-bottom:6px}
+#app .lc-vazio strong{font:600 19px/1.25 var(--lc-serif)}
+#app .lc-vazio span{max-width:38ch;font-size:13.5px;color:var(--lc-suave)}
+#app .lc-vazio .lc-btn{margin-top:8px}
+
+/* ===== rodapé ===== */
+#app .lc-rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:14px 0 30px;border-top:1px solid var(--lc-fio);font-size:12.5px;color:var(--lc-fraco)}
+#app .lc-rodape-a,#app .lc-rodape-b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+#app .lc-rodape-a span{display:inline-flex;align-items:center;gap:6px}
+#app .lc-link{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-weight:650;color:var(--lc-suave);text-decoration:underline;text-decoration-color:var(--lc-fio2);text-underline-offset:3px}
+
+/* ===== véu, folha "De onde vêm os dados" e "Como funciona" ===== */
+#app .lc-veu{position:absolute;inset:0;z-index:50;background:var(--lc-veu-folha);opacity:0;pointer-events:none;transition:opacity var(--lc-t2)}
+#app[data-folha] .lc-veu{opacity:1;pointer-events:auto}
+#app .lc-folha{position:absolute;top:0;right:0;bottom:0;z-index:51;display:flex;flex-direction:column;width:min(450px,100%);background:var(--lc-papel);border-left:1px solid var(--lc-fio);box-shadow:var(--lc-sombra2);
+  transform:translateX(104%);visibility:hidden;transition:transform var(--lc-t2) var(--lc-sai),visibility 0s var(--lc-t2)}
+#app[data-folha] .lc-folha{transform:none;visibility:visible;transition:transform var(--lc-t3) var(--lc-mola),visibility 0s}
+#app .lc-puxador{display:none;width:38px;height:5px;margin:8px auto 0;border-radius:99px;background:var(--lc-fio2);flex:none}
+#app .lc-folha-cab{display:flex;align-items:center;gap:10px;padding:16px 16px 12px 22px;border-bottom:1px solid var(--lc-fio);touch-action:none}
+#app .lc-folha-cab h2{flex:1;font:600 21px/1.2 var(--lc-serif);letter-spacing:-.01em}
+#app .lc-fechar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--lc-suave);transition:background-color var(--lc-t1)}
+#app .lc-fechar .lc-ic{width:18px;height:18px;stroke-width:2.2}
+#app .lc-folha-corpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 22px 26px}
+#app .lc-folha-corpo:focus-visible{outline-offset:-3px;border-radius:6px}
+#app .lc-folha-parte[hidden]{display:none}
+#app .lc-folha h3{margin:18px 0 6px;font:700 10.5px/1.3 var(--lc-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--lc-fraco)}
+#app .lc-folha h3:first-child{margin-top:0}
+#app .lc-folha-intro{font-size:14px;line-height:1.5;color:var(--lc-suave)}
+#app .lc-fontes li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--lc-fio)}
+#app .lc-fontes li:first-child{border-top:0}
+#app .lc-fonte-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--lc-tingido2);color:var(--lc-suave)}
+#app .lc-fontes b{display:block;font-size:14px;font-weight:650}
+#app .lc-fontes li>div>span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--lc-suave)}
+#app .lc-fontes small{display:inline-block;margin-top:5px;font:500 11.5px/1.3 var(--lc-mono);color:var(--lc-fraco)}
+#app .lc-guarda{padding:12px 14px;border-radius:12px;background:var(--lc-tingido);font-size:13.5px;line-height:1.5;color:var(--lc-suave)}
+#app .lc-guarda b{color:var(--lc-tinta)}
+#app .lc-azulejo{display:grid;gap:10px;padding:14px 16px;border-radius:14px;border:1px solid var(--lc-fio2);background:var(--lc-papel2);box-shadow:var(--lc-sombra)}
+#app .lc-azulejo-cab{display:flex;align-items:center;gap:8px;font:600 14px/1 var(--lc-serif)}
+#app .lc-azulejo-cab .lc-glifo{width:24px;height:24px;border-radius:7px}
+#app .lc-azulejo-cab .lc-glifo svg{width:15px;height:15px}
+#app .lc-azulejo-cab small{margin-left:auto;font:500 11.5px/1 var(--lc-sans);color:var(--lc-fraco)}
+#app .lc-azulejo strong{font:600 19px/1.25 var(--lc-serif);letter-spacing:-.01em}
+#app .lc-azulejo-pe{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--lc-suave)}
+#app .lc-urg{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:999px;font-weight:650;font-size:12px;background:var(--lc-tingido2)}
+#app .lc-urg[data-tipo=urgente]{background:var(--lc-cera-claro);color:var(--lc-cera-texto);box-shadow:inset 0 0 0 1px var(--lc-cera-medio)}
+#app .lc-urg[data-tipo=calmo]{background:var(--lc-ok-claro);color:var(--lc-ok)}
+#app .lc-urg .lc-ic{width:13px;height:13px;stroke-width:2.2}
+#app .lc-troca{margin-top:10px;font-size:13px;line-height:1.5;color:var(--lc-suave)}
+#app .lc-troca li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--lc-fio)}
+#app .lc-troca li:first-child{border-top:0}
+#app .lc-troca b{color:var(--lc-tinta);font-weight:650}
+#app .lc-passos-como li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--lc-fio)}
+#app .lc-passos-como li:first-child{border-top:0}
+#app .lc-passos-como .lc-selo-svg{width:52px}
+#app .lc-passos-como b{display:block;font-size:14px;font-weight:650}
+#app .lc-passos-como span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--lc-suave)}
+
+/* ===== aviso com desfazer ===== */
+#app .lc-aviso{position:absolute;left:50%;bottom:22px;z-index:60;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 28px);min-height:50px;padding:3px 4px 3px 16px;border-radius:13px;
+  background:var(--lc-tinta);color:var(--lc-papel);font-size:13.5px;line-height:1.35;box-shadow:var(--lc-sombra2);opacity:0;visibility:hidden;transform:translate(-50%,12px);pointer-events:none;
+  transition:opacity var(--lc-t2),transform var(--lc-t2) var(--lc-sai),visibility 0s var(--lc-t2)}
+#app .lc-aviso[data-visivel]{opacity:1;visibility:visible;transform:translate(-50%,0);pointer-events:auto;transition:opacity var(--lc-t2),transform var(--lc-t3) var(--lc-mola),visibility 0s}
+#app .lc-aviso-t{flex:1;min-width:0;padding:6px 6px 6px 0}
+#app .lc-aviso button{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;font-weight:700;white-space:nowrap}
+#app .lc-aviso button[hidden]{display:none}
+#app .lc-aviso .lc-aviso-x{padding:0;opacity:.75}
+
+@media (hover:hover) and (pointer:fine){
+  #app .lc-volta-btn:hover,#app .lc-voltar-balcao:hover{color:var(--lc-tinta)}
+  #app .lc-escopo-btn:hover,#app .lc-menu button:hover{background:var(--lc-tingido2)}
+  #app .lc-nav button:hover{color:var(--lc-tinta)}
+  #app .lc-fontes-btn:hover,#app .lc-btn:hover,#app .lc-chip:hover{border-color:var(--lc-suave)}
+  #app .lc-btn-tinta:hover{border-color:var(--lc-tinta);background:color-mix(in srgb,var(--lc-tinta) 86%,var(--lc-papel))}
+  #app .lc-btn-leve:hover{border-color:transparent;background:var(--lc-fio2)}
+  #app .lc-chip[aria-pressed=true]:hover{border-color:var(--lc-tinta)}
+  #app .lc-porque:hover{border-color:var(--lc-tinta);color:var(--lc-tinta)}
+  #app .lc-arq-btn:hover,#app button.lc-pessoa:hover{background:var(--lc-tingido)}
+  #app .lc-mais:hover,#app .lc-link:hover{text-decoration:underline;text-underline-offset:3px;color:var(--lc-tinta)}
+  #app .lc-fechar:hover{background:var(--lc-tingido2)}
+  #app .lc-aviso button:hover{background:rgba(127,127,127,.22)}
+}
+
+/* ===== escopo de um site só, na tela ampla: o lacre ao lado do texto, em destaque ===== */
+@container app (min-width:1100px){
+  #app .lc-fileira[data-um] .lc-lc{display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-areas:"selo cab" "selo corpo" "selo met" "selo acoes";align-content:start;column-gap:30px;padding:20px 26px 18px}
+  #app .lc-fileira[data-um] .lc-lc-cab{grid-area:cab;align-self:end}
+  #app .lc-fileira[data-um] .lc-lc-selo{grid-area:selo;padding:6px 0}
+  #app .lc-fileira[data-um] .lc-lc-selo .lc-selo-svg{width:170px}
+  #app .lc-fileira[data-um] .lc-lc-corpo{grid-area:corpo;padding-top:10px}
+  #app .lc-fileira[data-um] .lc-lc>.lc-metades{grid-area:met;max-width:560px}
+  #app .lc-fileira[data-um] .lc-lc-acoes{grid-area:acoes;justify-content:flex-start}
+  #app .lc-fileira[data-um] .lc-lc-acoes .lc-btn{flex:0 0 auto}
+}
+
+/* ===== largura média: dois lacres por linha ===== */
+@container app (max-width:1099px){
+  #app .lc-fileira{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .lc-lc{display:grid;grid-template-columns:132px minmax(0,1fr);grid-template-areas:"cab cab" "selo corpo" "met met" "acoes acoes";column-gap:16px}
+  #app .lc-lc>.lc-metades{grid-area:met;margin-top:4px}
+  #app .lc-lc-cab{grid-area:cab;flex-wrap:nowrap}
+  #app .lc-lc-tipo{flex-basis:auto;padding-left:0}
+  #app .lc-lc-selo{grid-area:selo;padding:12px 0 4px}
+  #app .lc-lc-corpo{grid-area:corpo;align-self:center;padding-top:6px}
+  #app .lc-lc-acoes{grid-area:acoes}
+  #app .lc-baixo,#app .lc-r-grade2,#app .lc-l-grade{grid-template-columns:minmax(0,1fr)}
+  #app .lc-lado,#app .lc-baixo-lado{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  #app .lc-baixo-lado{grid-template-rows:none}
+  #app .lc-rh{grid-template-columns:230px minmax(0,1fr);gap:26px;padding:24px}
+  #app .lc-pub{grid-template-columns:50px 22px minmax(0,1fr) 140px;grid-template-areas:"hora selo corpo acao" ". . farol farol";row-gap:4px}
+  #app .lc-pub-farol{justify-self:start}
+  /* o selo de princípio desce para a linha de baixo do título, em vez de sumir */
+  #app .lc-filtro>.lc-selo{flex-basis:100%;margin-left:0;padding-bottom:0;white-space:normal}
+}
+
+/* ===== celular: uma coluna, navegação compacta, folha que sobe de baixo ===== */
+@container app (max-width:680px){
+  #app{font-size:15px}
+  #app .lc-larg{padding:0 16px}
+  #app .lc-volta-btn{min-height:44px}
+  #app .lc-topo-in{flex-wrap:wrap;gap:6px 8px;padding-top:8px;padding-bottom:10px}
+  #app .lc-marca{font-size:19px}
+  #app .lc-marca-nome{display:none}
+  #app .lc-escopo{flex:1}
+  #app .lc-escopo-btn{min-height:44px}
+  #app .lc-fontes-btn{min-height:44px;min-width:44px;justify-content:center;padding:0 11px}
+  #app .lc-fontes-btn .lc-fontes-t{display:none}
+  #app .lc-topo .lc-avatar{display:none}
+  #app .lc-nav{order:5;flex-basis:100%;margin-left:0}
+  #app .lc-nav button{flex:1;min-height:44px;padding:0 8px;font-size:14px}
+  #app .lc-tela{padding:18px 0 26px}
+  #app .lc-titulo{font-size:25px}
+  #app .lc-filtro{margin-bottom:14px}
+  #app .lc-balcao{display:flex;flex-direction:column}
+  #app .lc-balcao>.lc-filtro{order:0}
+  #app .lc-balcao>.lc-fileira{order:1;margin-top:0}
+  #app .lc-balcao>.lc-numeros{order:2;margin-top:12px}
+  #app .lc-balcao>.lc-baixo{order:3}
+  #app .lc-numeros{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .lc-numero{padding:14px 15px 13px}
+  #app .lc-numero:nth-child(odd){border-left:0}
+  #app .lc-numero:nth-child(n+3){border-top:1px solid var(--lc-fio)}
+  #app .lc-numero b{font-size:27px}
+  #app .lc-fileira{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+  #app .lc-lc{grid-template-columns:104px minmax(0,1fr);column-gap:14px;padding:14px 14px 12px}
+  #app .lc-lc-selo{padding:8px 0 2px}
+  #app .lc-lc-acoes .lc-btn,#app .lc-btn{min-height:44px}
+  #app .lc-metades{padding:8px 10px}
+  #app .lc-baixo{gap:12px;margin-top:12px}
+  #app .lc-pubs{padding:0 2px 4px}
+  #app .lc-pub{grid-template-columns:22px minmax(0,1fr) auto auto;grid-template-areas:"selo corpo corpo hora" ". farol acao acao";gap:6px 10px;padding:11px 10px}
+  #app .lc-pub-selo{align-self:start;padding-top:1px}
+  #app .lc-pub-hora{align-self:start;padding-top:3px}
+  #app .lc-pub-msg{white-space:normal;font-size:15px}
+  #app .lc-pub-acao .lc-btn,#app .lc-noar{min-height:44px}
+  #app .lc-pub-farol{white-space:normal}
+  #app .lc-mais{min-height:44px}
+  #app .lc-ritmo-graf{height:180px;margin:4px 8px 0}
+  #app .lc-rh{grid-template-columns:minmax(0,1fr);gap:18px;padding:20px 16px 18px}
+  #app .lc-rh-selo .lc-selo-svg{width:200px}
+  #app .lc-rh-texto h2{font-size:23px}
+  #app .lc-rh-texto>p{font-size:15px}
+  #app .lc-imps-lin{grid-template-columns:minmax(0,1fr);gap:0}
+  #app .lc-saidas .lc-btn{flex:1 1 100%}
+  #app .lc-voltar-balcao{min-height:44px}
+  #app .lc-arqs{padding:0 4px 6px}
+  #app .lc-arq-btn{grid-template-columns:20px minmax(0,1fr) 18px;grid-template-areas:"ic cam seta" ". conta seta"}
+  #app .lc-arq-btn>.lc-arq-ic{grid-area:ic}
+  #app .lc-arq-btn>.lc-arq-cam{grid-area:cam;min-width:0}
+  #app .lc-arq-btn>.lc-arq-conta{grid-area:conta}
+  #app .lc-arq-btn>.lc-arq-seta{grid-area:seta}
+  #app .lc-diff{margin:2px 4px 12px}
+  #app .lc-passo{grid-template-columns:62px minmax(0,1fr);gap:14px}
+  #app .lc-passo::before{left:72px}
+  #app .lc-filtros{gap:10px}
+  #app .lc-filtro-g{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none;width:calc(100% + 32px)}
+  #app .lc-filtro-g::-webkit-scrollbar{display:none}
+  #app .lc-chip{min-height:44px;padding:0 14px}
+  #app .lc-lado,#app .lc-baixo-lado{grid-template-columns:minmax(0,1fr)}
+  #app .lc-baixo-lado{gap:12px}
+  #app .lc-livro{padding:4px 2px 8px}
+  #app .lc-dia{padding:14px 10px 4px}
+  #app .lc-rodape{flex-direction:column;align-items:flex-start}
+  #app .lc-link{min-height:44px}
+  #app .lc-folha{top:auto;left:0;width:100%;max-height:88%;border-left:0;border-radius:22px 22px 0 0;transform:translateY(104%)}
+  #app .lc-puxador{display:block}
+  #app .lc-folha-cab{padding:8px 10px 10px 20px}
+  #app .lc-folha-corpo{padding:14px 20px 26px}
+  #app .lc-aviso{bottom:16px;width:calc(100% - 24px)}
+}
+@container app (max-width:360px){
+  #app .lc-lc{grid-template-columns:88px minmax(0,1fr)}
+  #app .lc-nav button{font-size:13px;padding:0 6px}
+  #app .lc-numero b{font-size:24px}
+  #app .lc-filtro>.lc-selo{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  #app *,#app *::before,#app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
+<style>html,body{margin:0}</style>
+<script>document.documentElement.dataset.tema = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";</script>
+<script>matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) { document.documentElement.dataset.tema = e.matches ? "escuro" : "claro"; });</script>
+</head>
+<body>
+<main id="app" data-estado="1">
+  <svg class="lc-oculto" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="lc-i-marca" viewBox="0 0 24 24"><path d="M11.4 3.5l-1.3 3.6 1.7 3-1.7 3.4 1.7 3.4-.9 3.5A8.5 8.5 0 0 1 11.4 3.5z" fill="currentColor" stroke="none"/><path d="M13.3 3.6l-1 3.5 1.7 3-1.7 3.4 1.7 3.4-.8 3.5A8.5 8.5 0 0 0 13.3 3.6z" fill="currentColor" stroke="none" opacity=".82"/></symbol>
+      <symbol id="lc-i-volta" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+      <symbol id="lc-i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="lc-i-seta" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="lc-i-ir" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="lc-i-fontes" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/></symbol>
+      <symbol id="lc-i-digital" viewBox="0 0 24 24"><path d="M7.5 19.5c1-1.8 1.5-4.2 1.5-7.5a3 3 0 0 1 6 0c0 2.6-.3 4.7-.9 6.5"/><path d="M4.6 15.5c.6-1.2.9-2.4.9-3.5a6.5 6.5 0 0 1 13 0c0 1.8-.1 3.4-.4 4.8"/><path d="M12 12c0 3.3-.6 6-1.8 8.4"/></symbol>
+      <symbol id="lc-i-fechado" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.5 2.5 5-5.3"/></symbol>
+      <symbol id="lc-i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="lc-i-espera" viewBox="0 0 24 24"><path d="M7 3.5h10M7 20.5h10M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5M16 3.5c0 2-1.3 3.3-2.6 4.3M8 20.5c0-1.8 1.8-3 4-3s4 1.2 4 3"/></symbol>
+      <symbol id="lc-i-rompido" viewBox="0 0 24 24"><path d="M11 3.6A8.5 8.5 0 0 0 9.6 20.2l1.6-3.6-1.8-2.9 1.8-3.3-1.4-3.2z"/><path d="M14.3 4.2a8.5 8.5 0 0 1 .4 16.3l-1.3-3.5 1.7-3-1.7-3.3 1.6-3.1z"/></symbol>
+      <symbol id="lc-i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="lc-i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="lc-i-arquivo" viewBox="0 0 24 24"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9.5 13h5M9.5 16.5h5"/></symbol>
+      <symbol id="lc-i-hosp" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="6" rx="2"/><rect x="4" y="13.5" width="16" height="6" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></symbol>
+      <symbol id="lc-i-farol" viewBox="0 0 24 24"><path d="M10 9.5h4l1 11H9z"/><path d="M9.5 9.5l.8-4h3.4l.8 4M12 3v2.5M15.5 6.5l5-2.5M15.5 8.5l5 1.5"/></symbol>
+      <symbol id="lc-i-pessoa" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></symbol>
+      <symbol id="lc-i-loja" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="4"/><path d="M9 15.5l3-7 3 7M10 13.2h4"/></symbol>
+      <symbol id="lc-i-construir" viewBox="0 0 24 24"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.8 7.9L12 12l7.2-4.1M12 12v8.3"/></symbol>
+      <symbol id="lc-i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.2"/></symbol>
+      <symbol id="lc-i-csv" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+      <symbol id="lc-i-livro" viewBox="0 0 24 24"><path d="M5 4.5h10.5a3 3 0 0 1 3 3v12h-10.5a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10.5M9 8.5h5.5"/></symbol>
+      <symbol id="lc-i-rascunho" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></symbol>
+    </defs>
+  </svg>
+  <div class="lc-casca">
+    <div class="lc-miolo">
+      <div class="lc-larg lc-volta"><button type="button" class="lc-volta-btn" data-acao="painel"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-volta"/></svg>Painel administrativo</button></div>
+      <header class="lc-topo">
+        <div class="lc-larg lc-topo-in">
+          <span class="lc-marca"><span class="lc-glifo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#lc-i-marca"/></svg></span><span class="lc-marca-nome">Lacre</span></span>
+          <div class="lc-escopo">
+            <button type="button" class="lc-escopo-btn" data-acao="escopo" aria-haspopup="menu" aria-expanded="false"><span class="lc-fav" data-site="todos" data-escopo-fav>4</span><span class="lc-escopo-nome" data-escopo-nome>3 sites e o app</span><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-chev"/></svg></button>
+            <div class="lc-menu" role="menu" aria-label="Escopo"></div>
+          </div>
+          <nav class="lc-nav" aria-label="Seções do Lacre">
+            <button type="button" data-ir="1">Balcão</button>
+            <button type="button" data-ir="2">Rompido<span class="lc-cont" data-cont-rompidos>1</span></button>
+            <button type="button" data-ir="3">Livro</button>
+          </nav>
+          <button type="button" class="lc-fontes-btn" data-acao="fontes" aria-label="De onde vêm os dados"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-fontes"/></svg><span class="lc-fontes-t">Fontes</span></button>
+          <span class="lc-avatar" title="Lia Fernandes · Terra Ateliê">LF</span>
+        </div>
+      </header>
+
+      <!-- 1 · balcão -->
+      <section class="lc-tela" data-tela="1" aria-labelledby="lc-t1">
+        <div class="lc-larg lc-balcao">
+          <div class="lc-filtro">
+            <h1 class="lc-titulo" id="lc-t1" tabindex="-1">Balcão<span class="lc-titulo-sub" data-sub-balcao>sexta, 27/11 · ronda do Farol das 09:15</span></h1>
+            <button type="button" class="lc-btn lc-btn-leve" data-acao="escopo-todos" data-foco="b-todos" data-escopo-aviso hidden>Ver os 3 sites e o app</button>
+            <span class="lc-selo"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-digital"/></svg>Guarda só impressões · conferência, não antivírus</span>
+          </div>
+          <div class="lc-cartao lc-numeros" data-numeros role="group" aria-label="Números da semana"></div>
+          <div class="lc-fileira" data-fileira></div>
+          <div class="lc-baixo">
+            <article class="lc-cartao lc-livro-curto">
+              <div class="lc-cartao-cab"><h2>Publicações desta semana<span data-semana-n>de 23/11 a hoje</span></h2></div>
+              <ol class="lc-pubs" data-livro-curto></ol>
+              <p class="lc-nota-demo">«Voltar para esta» é demonstração: nada é publicado.</p>
+              <div class="lc-cartao-pe"><span data-livro-curto-pe>11 publicações e 1 edição fora do lacre</span><button type="button" class="lc-mais" data-ir="3">Ver o livro inteiro<svg class="lc-ic" aria-hidden="true"><use href="#lc-i-ir"/></svg></button></div>
+            </article>
+            <div class="lc-baixo-lado">
+            <article class="lc-cartao lc-ritmo">
+              <div class="lc-cartao-cab"><h2>Ritmo<span>publicações por dia · 14 dias</span></h2></div>
+              <div class="lc-ritmo-graf" data-ritmo tabindex="0" role="img" aria-label="Publicações por dia nos últimos 14 dias. Use as setas para percorrer os dias."><div class="lc-dica" aria-hidden="true"></div></div>
+              <span class="lc-oculto" data-ritmo-voz aria-live="polite"></span>
+              <div class="lc-ritmo-leg"><span><i aria-hidden="true"></i>publicações</span><span><i data-hoje aria-hidden="true"></i>hoje</span><span><i data-fora aria-hidden="true"></i>edição fora do lacre</span></div>
+            </article>
+            <article class="lc-cartao">
+              <div class="lc-cartao-cab"><h2>Quem publicou<span data-semana-quem-n>nesta semana</span></h2></div>
+              <div class="lc-pessoas" data-semana-quem></div>
+            </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · lacre rompido -->
+      <section class="lc-tela" data-tela="2" aria-labelledby="lc-t2">
+        <div class="lc-larg">
+          <button type="button" class="lc-voltar-balcao" data-ir="1"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-volta"/></svg>Balcão</button>
+          <div data-r-cheio>
+          <div class="lc-filtro">
+            <h1 class="lc-titulo" id="lc-t2" tabindex="-1"><span class="lc-mono" style="font-size:.78em;letter-spacing:-.02em">oficinasdoterra.com.br</span><span class="lc-titulo-sub" data-sub-rompido>lacre rompido às 06:45 de 27/11, na ronda do Farol</span></h1>
+            <span class="lc-selo"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-digital"/></svg>Guarda só impressões · conferência, não antivírus</span>
+          </div>
+          <article class="lc-cartao lc-rh" data-rh></article>
+          <div class="lc-r-grade2">
+            <article class="lc-cartao">
+              <div class="lc-cartao-cab"><h2 data-arqs-titulo>Arquivos que diferem</h2></div>
+              <ul class="lc-arqs" data-arqs></ul>
+            </article>
+            <article class="lc-cartao">
+              <div class="lc-cartao-cab"><h2>Por onde entrou<span>trilha da hospedagem</span></h2></div>
+              <ol class="lc-trilha" data-trilha></ol>
+            </article>
+          </div>
+          </div>
+          <div data-r-vazio hidden>
+            <div class="lc-filtro">
+              <h1 class="lc-titulo" id="lc-t2b" tabindex="-1">Lacre rompido<span class="lc-titulo-sub" data-r-vazio-sub></span></h1>
+            </div>
+            <article class="lc-cartao"><div class="lc-vazio" data-r-vazio-corpo></div></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 · livro de publicações -->
+      <section class="lc-tela" data-tela="3" aria-labelledby="lc-t3">
+        <div class="lc-larg">
+          <div class="lc-filtro">
+            <h1 class="lc-titulo" id="lc-t3" tabindex="-1">Livro de publicações<span class="lc-titulo-sub" data-sub-livro>as últimas 30 · de 10/11 a hoje</span></h1>
+            <span class="lc-selo"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-digital"/></svg>Guarda só impressões · conferência, não antivírus</span>
+          </div>
+          <div class="lc-filtros">
+            <div class="lc-filtro-g" role="group" aria-label="Filtrar por site" data-filtro-site></div>
+            <div class="lc-filtro-g" role="group" aria-label="Filtrar por pessoa" data-filtro-pessoa></div>
+          </div>
+          <div class="lc-l-grade">
+            <article class="lc-cartao"><ol class="lc-livro" data-livro aria-live="polite"></ol><p class="lc-nota-demo">«Voltar para esta» é demonstração: nada é publicado.</p></article>
+            <div class="lc-lado">
+              <article class="lc-cartao">
+                <div class="lc-cartao-cab"><h2>Quem publicou<span data-pessoas-n>nas 30</span></h2></div>
+                <div class="lc-pessoas" data-pessoas></div>
+              </article>
+              <article class="lc-cartao">
+                <div class="lc-cartao-cab"><h2>Construção<span>no filtro</span></h2></div>
+                <div class="lc-dados" data-dados></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="lc-larg">
+        <div class="lc-rodape">
+          <div class="lc-rodape-a">
+            <span><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-digital"/></svg>Guarda só impressões · conferência, não antivírus</span>
+            <span class="lc-mono">atualizado às <span data-hora>09:15</span></span>
+          </div>
+          <div class="lc-rodape-b">
+            <button type="button" class="lc-link" data-acao="csv"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-csv"/></svg>Exportar CSV</button>
+            <button type="button" class="lc-link" data-acao="como">Como funciona</button>
+            <button type="button" class="lc-link" data-acao="fontes">De onde vêm os dados</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <div class="lc-balao" role="tooltip" id="lc-balao"><b></b><span></span></div>
+    <div class="lc-veu" data-acao="fechar"></div>
+    <section class="lc-folha" role="dialog" aria-modal="true" aria-labelledby="lc-folha-t">
+      <div class="lc-puxador" aria-hidden="true"></div>
+      <div class="lc-folha-cab">
+        <h2 id="lc-folha-t">De onde vêm os dados</h2>
+        <button type="button" class="lc-fechar" data-acao="fechar" aria-label="Fechar"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-x"/></svg></button>
+      </div>
+      <div class="lc-folha-corpo" tabindex="0" role="region" aria-labelledby="lc-folha-t">
+        <div class="lc-folha-parte" data-parte="fontes">
+          <h3>Fontes</h3>
+          <ul class="lc-fontes">
+            <li><span class="lc-fonte-ic"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-construir"/></svg></span><div><b>A construção de cada site</b><span>Grava o arquivo de lacre: a impressão de cada arquivo do pacote construído. É a metade «construído».</span><small>a cada publicação</small></div></li>
+            <li><span class="lc-fonte-ic"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-farol"/></svg></span><div><b>Farol</b><span>Lê, em cada site, o arquivo de lacre servido e as impressões do que está no ar. É a metade «no ar».</span><small>a cada 15 min e logo após publicar</small></div></li>
+            <li><span class="lc-fonte-ic"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-hosp"/></svg></span><div><b>Hospedagem</b><span>A lista de publicações e a trilha de edições: quem mexeu, onde e quando, inclusive por fora da construção.</span><small>a cada ronda</small></div></li>
+            <li><span class="lc-fonte-ic"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-pessoa"/></svg></span><div><b>Acessos</b><span>Quem estava na conta que publicou, para o livro dizer o nome e não o número da conta.</span><small>na hora da publicação</small></div></li>
+            <li><span class="lc-fonte-ic"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-loja"/></svg></span><div><b>Loja de apps</b><span>As versões do Terra Oficinas em revisão e no ar.</span><small>a cada hora</small></div></li>
+          </ul>
+          <h3>O que não se guarda</h3>
+          <p class="lc-guarda"><b>O conteúdo dos arquivos nunca é copiado.</b> O Lacre guarda só a impressão de cada um, um resumo de 64 caracteres que muda se uma vírgula mudar. Não é antivírus nem prova de invasão: diz o que mudou e por onde.</p>
+          <h3>O azulejo</h3>
+          <div class="lc-azulejo" aria-label="Como o Lacre aparece na entrada do painel">
+            <div class="lc-azulejo-cab"><span class="lc-glifo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#lc-i-marca"/></svg></span>Lacre<small data-azulejo-hora>mudou às 06:45</small></div>
+            <strong data-azulejo-frase>1 lacre rompido · oficinasdoterra</strong>
+            <div class="lc-azulejo-pe"><span class="lc-urg" data-azulejo-estado data-tipo="urgente"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-rompido"/></svg><span>Urgente</span></span><span>Abrir o Lacre</span></div>
+          </div>
+          <ul class="lc-troca">
+            <li><b>Lê do</b><span>Farol, a impressão do que está no ar; dos Acessos, quem publicou.</span></li>
+            <li><b>Escreve no</b><span>Contagem, a marca de publicação no gráfico; no Tropeço, a hora de cada publicação.</span></li>
+            <li><b>Avisa o</b><span>Sino, quando um lacre rompe; e anota na trilha do painel quem republicou ou adotou.</span></li>
+          </ul>
+        </div>
+        <div class="lc-folha-parte" data-parte="como" hidden>
+          <p class="lc-folha-intro">Toda publicação ganha um lacre de duas metades. Se as duas impressões batem, o lacre fecha; se não, ele racha e mostra o vão.</p>
+          <ol class="lc-passos-como">
+            <li><span data-selo-como="conferindo"></span><div><b>1 · A construção grava a sua metade</b><span>O pacote construído leva um arquivo de lacre com a impressão de cada arquivo.</span></div></li>
+            <li><span data-selo-como="fechado"></span><div><b>2 · O Farol lê a metade do ar</b><span>Na ronda de 15 minutos, o Farol calcula as impressões do que a hospedagem serve. Batendo, as metades se encaixam.</span></div></li>
+            <li><span data-selo-como="rompido"></span><div><b>3 · Não bateu, o lacre racha</b><span>O Lacre aponta os arquivos, a hora e, pela trilha da hospedagem, a conta. Você republica o lacrado ou adota a mudança.</span></div></li>
+          </ol>
+          <h3>O que ele não é</h3>
+          <p class="lc-guarda">Não é antivírus nem prova de invasão. É conferência de integridade: responde se o que está no ar é o que foi construído, e desde quando não é.</p>
+        </div>
+      </div>
+    </section>
+    <div class="lc-aviso" role="status" aria-live="polite"><span class="lc-aviso-t"></span><button type="button" data-acao="desfazer">Desfazer</button><button type="button" class="lc-aviso-x" data-acao="fechar-aviso" aria-label="Fechar aviso"><svg class="lc-ic" aria-hidden="true"><use href="#lc-i-x"/></svg></button></div>
+  </div>
+</main>
+<script id="app-script">
+// Lacre: o que está no ar é o que foi construído? App autossuficiente, dados fictícios do universo Terra Ateliê.
+// O estado vive em #app[data-estado]: 1 balcão, 2 lacre rompido, 3 livro de publicações. Nada sai da página.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var calmo = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // a duração mais longa do arquivo vem da variável do CSS (--lc-t4): os relógios do script não têm número próprio
+  function tLongo() { return parseFloat(getComputedStyle(app).getPropertyValue("--lc-t4")) || 460; }
+
+  // ── ajudantes de DOM: texto entra sempre por textContent ──
+  function h(tag, attrs, filhos) {
+    var n = document.createElement(tag), k;
+    for (k in attrs || {}) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    [].concat(filhos == null ? [] : filhos).forEach(function (f) { if (f != null && f !== false) n.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+    return n;
+  }
+  function s(tag, attrs, filhos) {
+    var n = document.createElementNS(SVGNS, tag), k;
+    for (k in attrs || {}) if (attrs[k] != null) n.setAttribute(k, attrs[k]);
+    [].concat(filhos || []).forEach(function (f) { if (f) n.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+    return n;
+  }
+  function ic(nome, classe) {
+    var e = s("svg", {"class": "lc-ic" + (classe ? " " + classe : ""), "aria-hidden": "true"});
+    e.appendChild(s("use", {href: "#lc-i-" + nome}));
+    return e;
+  }
+  function $(sel, raiz) { return (raiz || app).querySelector(sel); }
+  function todos(sel, raiz) { return Array.prototype.slice.call((raiz || app).querySelectorAll(sel)); }
+  function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function milhar(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function dur(seg) { if (seg == null) return ""; var m = Math.floor(seg / 60), r = seg % 60; return (m ? m + "min " : "") + (r < 10 && m ? "0" : "") + r + "s"; }
+  function plural(n, um, varios) { return n + " " + (n === 1 ? um : varios); }
+
+  // ── o calendário: hoje é sexta, 27/11/2026; tudo é novembro ──
+  var HOJE = 27, AGORA = "09:15";
+  var SEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  var SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  function diaSem(d) { return ((d - HOJE) % 7 + 7 + 5) % 7; }
+  function rotuloDia(d) { return d === HOJE ? "hoje" : d === HOJE - 1 ? "ontem" : SEM[diaSem(d)] + ", " + d + "/11"; }
+  function proximaRonda(hora) {
+    var p = hora.split(":"), m = +p[0] * 60 + +p[1], r = Math.ceil((m + 1) / 15) * 15;
+    return (r / 60 < 10 ? "0" : "") + Math.floor(r / 60) + ":" + (r % 60 < 10 ? "0" : "") + r % 60;
+  }
+
+  // ── impressões digitais fictícias, mas estáveis: 16 grupos de 4, como número de série ──
+  function impressao(semente) {
+    var a = 0x811c9dc5, b = 0x9e3779b9, i, out = [];
+    for (i = 0; i < semente.length; i++) { a = Math.imul(a ^ semente.charCodeAt(i), 16777619); b = Math.imul(b + semente.charCodeAt(i), 2246822519) ^ (b >>> 13); }
+    for (i = 0; i < 16; i++) {
+      a = Math.imul(a ^ (a >>> 15), 2246822507) ^ b; b = Math.imul(b ^ (b >>> 13), 3266489909) + i;
+      out.push(("0000" + ((a ^ b) >>> 0).toString(16).toUpperCase()).slice(-4));
+    }
+    return out;
+  }
+
+  // ── dados fictícios: os três sites e o app ──
+  var SITES = {
+    ofic: {dom: "oficinasdoterra.com.br", curto: "oficinasdoterra", letra: "O", tipo: "oficinas", arquivos: 48},
+    cafe: {dom: "cafecomprosa.com.br", curto: "cafecomprosa", letra: "C", tipo: "blog e boletim", arquivos: 63},
+    app: {dom: "Terra Oficinas", curto: "app Terra Oficinas", letra: "TO", tipo: "app de iPhone"},
+    loja: {dom: "terraatelie.com.br", curto: "terraatelie", letra: "T", tipo: "loja", arquivos: 212}
+  };
+  var CHAVES = ["ofic", "cafe", "app", "loja"];
+  var PESSOAS = {Davi: {ini: "DR", nome: "Davi Reis"}, Lia: {ini: "LF", nome: "Lia Fernandes"}, Marina: {ini: "MC", nome: "Marina Couto"}};
+  var seq = 0;
+  function P(dia, hora, site, v, autor, msg, seg, extra) {
+    var p = {id: "p" + (++seq), dia: dia, hora: hora, site: site, v: v, autor: autor, msg: msg, dur: seg};
+    for (var k in extra || {}) p[k] = extra[k];
+    return p;
+  }
+  // as 30 publicações (a mais nova primeiro)
+  var PUBS = [
+    P(27, "09:12", "cafe", "v1.9.14", "Lia", "post: esmalte de cinza de bananeira", 41, {editor: true}),
+    P(27, "08:10", "loja", "v3.8.1", "Davi", "conserta o botão Finalizar da apostila", 112),
+    P(26, "10:40", "app", "2.4.1", "Davi", "corrige o aviso de turma cheia", 378, {loja: "em revisão na loja"}),
+    P(26, "09:30", "cafe", "v1.9.13", "Davi", "boletim: chamada da sexta", 38),
+    P(25, "17:05", "cafe", "v1.9.12", "Davi", "corrige o link do boletim antigo", 36),
+    P(25, "11:20", "cafe", "v1.9.11", "Davi", "imagens menores na capa", 44),
+    P(24, "18:56", "loja", "v3.8", "Davi", "checkout novo da apostila", 151),
+    P(24, "16:02", "ofic", "v2.1.4", "Marina", "turmas de janeiro", 68),
+    P(24, "10:15", "cafe", "v1.9.10", "Davi", "receita de engobe no blog", 40),
+    P(23, "21:40", "loja", "v3.7.9", "Lia", "banner da sexta de descontos", 107, {editor: true}),
+    P(23, "15:02", "ofic", "v2.1.3", "Davi", "formulário de inscrição mais curto", 72),
+    P(22, "11:30", "cafe", "v1.9.9", "Davi", "rodapé com o endereço novo", 39),
+    P(21, "19:20", "ofic", "v2.1.2", "Marina", "turma aos sábados", 65),
+    P(20, "14:44", "loja", "v3.7.8", "Davi", "foto nova da caneca Serra", 122),
+    P(20, "09:58", "cafe", "v1.9.8", "Davi", "boletim: inscrição pelo rodapé", 37),
+    P(19, "16:30", "loja", "v3.7.7", "Davi", "corrige frete para Goiânia", 118),
+    P(18, "11:05", "app", "2.4.0", "Davi", "fotos da turma no app", 354, {loja: "aprovada em 19/11"}),
+    P(18, "09:40", "ofic", "v2.1.1", "Davi", "mapa do ateliê na página de contato", 69),
+    P(17, "17:12", "cafe", "v1.9.7", "Davi", "categoria Queima no blog", 42),
+    P(17, "10:03", "loja", "v3.7.6", "Davi", "cartaz da Feira de novembro sai do topo", 115),
+    P(16, "20:15", "ofic", "v2.1.0", "Marina", "página de turmas nova", 91),
+    P(15, "12:20", "loja", "v3.7.5", "Davi", "estoque das canecas da feira", 109),
+    P(14, "08:30", "loja", "v3.7.4", "Davi", "QR do cartaz da feira", 110),
+    P(13, "18:44", "cafe", "v1.9.6", "Davi", "post: preparando a feira", 39),
+    P(13, "10:12", "ofic", "v2.0.9", "Davi", "corrige o horário da turma de torno", 64),
+    P(12, "16:25", "loja", "v3.7.3", "Davi", "parcelamento na apostila", 127),
+    P(12, "09:50", "app", "2.3.9", "Davi", "lembrete um dia antes da aula", 340, {loja: "aprovada em 13/11"}),
+    P(11, "15:30", "cafe", "v1.9.5", "Davi", "boletim: nova assinatura", 41),
+    P(11, "09:15", "loja", "v3.7.2", "Davi", "selo de frete grátis acima de R$ 250", 112),
+    P(10, "17:40", "ofic", "v2.0.8", "Davi", "galeria de peças dos alunos", 63)
+  ];
+  var ARQS = [
+    {cam: "/inscricao/index.html", antes: 18412, depois: 18459, linhas: [
+      [212, " ", "<section class=\"turma\" id=\"torno\">"],
+      [213, " ", "  <h3>Torno para iniciantes · janeiro</h3>"],
+      [214, "-", "  <p class=\"preco\">R$ 380 · 4 encontros</p>"],
+      [214, "+", "  <p class=\"preco\">R$ 340 · 4 encontros</p>"],
+      [215, "+", "  <p class=\"nota\">valor corrigido em 26/11</p>"],
+      [216, " ", "  <a class=\"botao\" href=\"/inscricao/torno\">Quero me inscrever</a>"]
+    ]},
+    {cam: "/assets/precos.js", antes: 2108, depois: 2108, linhas: [
+      [3, " ", "export const turmas = {"],
+      [4, "-", "  torno: {preco: 380, vagas: 8},"],
+      [4, "+", "  torno: {preco: 340, vagas: 8},"],
+      [5, " ", "  esmaltacao: {preco: 290, vagas: 10},"]
+    ]}
+  ];
+  // contagens de uma fonte só: arquivos do pacote do oficinasdoterra e arquivos que diferem
+  var NARQ = SITES.ofic.arquivos, NDIF = ARQS.length;
+  // a mudança que entrou por fora do lacre (vem da trilha da hospedagem, não é publicação)
+  var FORA = [{id: "f1", dia: 26, hora: "23:12", site: "ofic", autor: "Davi", msg: "edição direta na hospedagem · " + plural(NDIF, "arquivo", "arquivos"), fora: true}];
+
+  // ── estado da interface ──
+  var ui = {
+    estado: 0, escopo: "todos", fPessoa: "todos",
+    cafe: "conferindo", ofic: "rompido", agora: AGORA, aberto: "/inscricao/index.html",
+    rFoco: -1, desfazer: null, relogioAviso: 0, relogioCafe: 0, origemFolha: null, balaoDe: null
+  };
+
+  function atual(site) { for (var i = 0; i < PUBS.length; i++) if (PUBS[i].site === site) return PUBS[i]; return null; }
+  function anterior(site, p) { var achou = false; for (var i = 0; i < PUBS.length; i++) { if (PUBS[i] === p) { achou = true; continue; } if (achou && PUBS[i].site === site) return PUBS[i]; } return null; }
+  function forma(site) {
+    if (site === "app") return "revisao";
+    if (site === "cafe") return ui.cafe;
+    if (site === "ofic") return ui.ofic === "rompido" ? "rompido" : "fechado";
+    return "fechado";
+  }
+  // só o rompido sobe para a frente; os outros guardam o lugar, para o encaixe acontecer onde o lacre está
+  var RANK = {rompido: 0, conferindo: 1, revisao: 1, fechado: 1};
+
+  // ── o lacre: duas metades de cera que se encaixam pela costura em zigue-zague ──
+  var nSelo = 0;
+  var COSTURA = [[0, -66], [3.2, -44], [-2.6, -26], [3, -9], [-3, 8], [2.8, 25], [-2.6, 42], [0.8, 66]];
+  function contorno(fase) {
+    var pts = [], i, t, r;
+    for (i = 0; i < 120; i++) {
+      t = i / 120 * Math.PI * 2;
+      r = 50 + 1.7 * Math.sin(5 * t + fase) + 1.1 * Math.sin(11 * t + fase * 2.3) + 0.55 * Math.sin(23 * t + 1);
+      pts.push((Math.cos(t) * r).toFixed(1) + " " + (Math.sin(t) * r).toFixed(1));
+    }
+    return "M" + pts.join("L") + "Z";
+  }
+  function poligono(lado) {
+    var x = lado * 72, pts = [[x, -72]].concat(COSTURA).concat([[x, 72]]);
+    return pts.map(function (p) { return p[0] + "," + p[1]; }).join(" ");
+  }
+  function selo(opc) {
+    var n = ++nSelo, fase = (opc.letra || "x").charCodeAt(0) / 9, caminho = contorno(fase);
+    var idL = "lc-cl-" + n, idR = "lc-cr-" + n, idG = "lc-cg-" + n;
+    var curta = (opc.letra || "").length > 1;
+    var raiz = s("svg", {"class": "lc-selo-svg", viewBox: "-66 -66 132 140", "data-forma": opc.forma, role: "img", "aria-label": opc.rotulo || "Lacre"});
+    var grad = s("radialGradient", {id: idG, cx: ".36", cy: ".3", r: ".85"}, [
+      s("stop", {offset: "0", style: "stop-color:var(--lc-cera-1)"}),
+      s("stop", {offset: ".58", style: "stop-color:var(--lc-cera-2)"}),
+      s("stop", {offset: "1", style: "stop-color:var(--lc-cera-3)"})
+    ]);
+    raiz.appendChild(s("defs", null, [grad,
+      s("clipPath", {id: idL}, s("polygon", {points: poligono(-1)})),
+      s("clipPath", {id: idR}, s("polygon", {points: poligono(1)})),
+      s("clipPath", {id: idL + "b"}, s("path", {d: caminho}))]));
+    raiz.appendChild(s("ellipse", {"class": "lc-sombra-selo", cx: "2", cy: "60", rx: "40", ry: "5"}));
+    var costura = [[2.3, -50]].concat(COSTURA.slice(1, -1)).concat([[-1.5, 50]]).map(function (p) { return p.join(","); }).join(" ");
+    var g = s("g", {"class": "lc-selo-g"});
+    g.appendChild(s("path", {"class": "lc-vao", d: "M" + COSTURA.map(function (p) { return (p[0] - 2) + " " + p[1]; }).join("L") + "L" + COSTURA.slice().reverse().map(function (p) { return (p[0] + 9) + " " + (p[1] + 5); }).join("L") + "Z", "clip-path": "url(#" + idL + "b)"}));
+    g.appendChild(s("g", {"clip-path": "url(#" + idR + ")"}, s("path", {"class": "lc-fantasma", d: caminho})));
+    function metade(classe, clip) {
+      var m = s("g", {"class": "lc-metade " + classe});
+      var dentro = s("g", {"clip-path": "url(#" + clip + ")"});
+      dentro.appendChild(s("path", {d: caminho, style: "fill:url(#" + idG + ")"}));
+      dentro.appendChild(s("circle", {"class": "lc-anel", cx: "0", cy: "0", r: "37"}));
+      dentro.appendChild(s("circle", {"class": "lc-anel2", cx: "0", cy: "0", r: "38.6"}));
+      dentro.appendChild(s("text", {"class": "lc-letra-sombra", x: "0.9", y: "1.8", "data-curta": curta ? "" : null}, opc.letra));
+      dentro.appendChild(s("text", {"class": "lc-letra", x: "0", y: "0", "data-curta": curta ? "" : null}, opc.letra));
+      dentro.appendChild(s("polyline", {"class": "lc-borda", points: costura}));
+      m.appendChild(dentro);
+      if (classe === "lc-m-con") m.appendChild(s("path", {"class": "lc-racha", d: "M-2.6 -24l-9 5-5 10M-11.6 -19l-8-2M-3 8l-8 6-2 9M-11 14l-7 1"}));
+      return m;
+    }
+    g.appendChild(metade("lc-m-con", idL));
+    g.appendChild(metade("lc-m-ar", idR));
+    raiz.appendChild(g);
+    return raiz;
+  }
+  // o mesmo lacre em miniatura, para as linhas do livro e o menu
+  function miniSelo(f) {
+    // a forma é o sinal: fechado (e antigo) é um disco inteiro com a costura; em revisão, duas metades retas
+    // afastadas; rompido, a metade do ar rachada e torta; em conferência, a metade do ar ainda tracejada
+    var m = s("svg", {"class": "lc-mini", viewBox: "-11 -11 22 22", "data-forma": f, "aria-hidden": "true"});
+    if (f === "fechado" || f === "velho") {
+      m.appendChild(s("circle", {"class": "lc-mini-m", r: "9.5"}));
+      m.appendChild(s("polyline", {"class": "lc-mini-c", points: "0,-9.5 .7,-6.4 -.7,-3.8 .7,-1.2 -.7,1.4 .7,4.1 -.7,6.5 0,9.5"}));
+      return m;
+    }
+    if (f === "revisao") {
+      m.appendChild(s("path", {"class": "lc-mini-m", d: "M-1.5-9.4A9.5 9.5 0 0 0-1.5 9.4z"}));
+      m.appendChild(s("path", {"class": "lc-mini-m", d: "M1.5-9.4A9.5 9.5 0 0 1 1.5 9.4z"}));
+      return m;
+    }
+    m.appendChild(s("path", {"class": "lc-mini-m", d: "M-.4-9.5A9.5 9.5 0 0 0-.4 9.5l1-3-1.3-2.4 1.3-2.7-1.3-2.6 1.3-2.6z"}));
+    if (f === "conferindo") m.appendChild(s("path", {"class": "lc-mini-f", d: "M1.4-9.4A9.5 9.5 0 0 1 1.4 9.4"}));
+    else m.appendChild(s("path", {"class": "lc-mini-m", d: "M.5-9.5A9.5 9.5 0 0 1 .5 9.5l-1-3 1.3-2.4-1.3-2.7 1.3-2.6-1.3-2.6z", transform: "translate(2.6 1.8) rotate(18)"}));
+    return m;
+  }
+  function grupos(lista, quantos, difere) {
+    var e = h("span", {"class": "lc-imp"});
+    lista.slice(0, quantos).forEach(function (g) { e.appendChild(h("i", {"data-difere": difere ? "" : null, text: g})); });
+    return e;
+  }
+  function apagada(quantos) {
+    var e = h("span", {"class": "lc-imp", "data-apagada": ""});
+    for (var i = 0; i < quantos; i++) e.appendChild(h("i", {text: "····"}));
+    return e;
+  }
+  function fav(site) { return h("span", {"class": "lc-fav", "data-site": site, "aria-hidden": "true", text: site === "todos" ? "4" : site === "app" ? "APP" : SITES[site].letra}); }
+
+  // ── foco: quem redesenha devolve o foco ao controle que a pessoa acabou de tocar ──
+  function chaveFoco() { var a = document.activeElement; return a && app.contains(a) && a.getAttribute ? a.getAttribute("data-foco") : null; }
+  function devolverFoco(k) { if (!k) return false; var n = $('[data-foco="' + k + '"]'); if (n && n.offsetParent) { n.focus({preventScroll: true}); return true; } return false; }
+  // troca de tela por um botão de conteúdo (que some com a tela velha): o foco vai para o título da tela nova
+  function focarTela() { var t = todos('.lc-tela[data-tela="' + ui.estado + '"] .lc-titulo').filter(function (n) { return n.offsetParent; })[0]; if (t) t.focus({preventScroll: true}); }
+
+  // ── leitura de cada lacre ──
+  function infoSite(k) {
+    var p = atual(k), f = forma(k), base = impressao(k + p.v), i = {forma: f, p: p};
+    if (k === "app") {
+      var ar = PUBS.filter(function (x) { return x.site === "app" && x.v === "2.4.0"; })[0];
+      i.estado = {tipo: "revisao", icone: "espera", texto: "À espera da loja"};
+      i.meta = [h("span", {"class": "lc-mono", text: "2.4.1"}), " enviada por Davi · 26/11"];
+      i.linhas = [["2.4.1 · revisão", grupos(base, 3)], ["2.4.0 · no ar", grupos(impressao("app" + ar.v), 3)]];
+      return i;
+    }
+    if (f === "conferindo") {
+      i.estado = {tipo: "conferindo", icone: "relogio", texto: "Em conferência"};
+      i.meta = [h("span", {"class": "lc-mono", text: p.v}), " · " + p.autor + " · publicado há\u00a03\u00a0min"];
+      i.linhas = [["construído", grupos(base, 3)], ["no ar", apagada(3)]];
+      return i;
+    }
+    if (f === "rompido") {
+      i.estado = {tipo: "rompido", icone: "rompido", texto: "Rompido"};
+      // quem publicou não é quem mexeu por fora: a frase separa os dois
+      var porFora = FORA.filter(function (f) { return f.site === k; })[0];
+      i.meta = [h("span", {"class": "lc-mono", text: p.v}), " da " + p.autor + (porFora ? " · editado por fora pelo " + porFora.autor + " às\u00a0" + porFora.hora : " · rompido às\u00a006:45")];
+      i.linhas = [["construído", grupos(base, 3)], ["no ar", grupos(impressao(k + p.v + "ar"), 3, true)]];
+      return i;
+    }
+    i.estado = {tipo: "fechado", icone: "fechado", texto: k === "ofic" && ui.ofic === "republicado" ? "Fechado de novo" : "Fechado"};
+    var quando = k === "cafe" ? " · conferido às 09:15" : k === "ofic" ? (ui.ofic === "republicado" ? " · republicada às " : " · lacrada às ") + p.hora : " · " + rotuloDia(p.dia) + " " + p.hora;
+    i.meta = [h("span", {"class": "lc-mono", text: p.v}), " · " + p.autor + quando];
+    i.linhas = [["construído", grupos(base, 3)], ["no ar", grupos(base, 3)]];
+    return i;
+  }
+
+  // ── 1 · balcão ──
+  var cartoes = {};
+  function montarFileira() {
+    var raiz = limpar($("[data-fileira]"));
+    CHAVES.forEach(function (k, ordem) {
+      var c = {};
+      c.svg = selo({letra: SITES[k].letra, forma: forma(k), rotulo: "Lacre de " + SITES[k].dom});
+      c.estado = h("p", {"class": "lc-estado"});
+      c.meta = h("p", {"class": "lc-lc-meta"});
+      c.metades = h("div", {"class": "lc-metades"});
+      c.acoes = h("div", {"class": "lc-lc-acoes"});
+      c.el = h("article", {"class": "lc-cartao lc-lc", "data-site": k, "aria-label": SITES[k].dom}, [
+        h("div", {"class": "lc-lc-cab"}, [fav(k), h("span", {"class": "lc-lc-dom", text: SITES[k].dom}), h("span", {"class": "lc-lc-tipo", text: SITES[k].tipo})]),
+        h("div", {"class": "lc-lc-selo"}, c.svg),
+        h("div", {"class": "lc-lc-corpo"}, [c.estado, c.meta]),
+        c.metades,
+        c.acoes
+      ]);
+      c.fixa = ordem;
+      cartoes[k] = c;
+      raiz.appendChild(c.el);
+    });
+  }
+  function atualizarCartao(k) {
+    var c = cartoes[k], i = infoSite(k), foco = chaveFoco();
+    c.el.setAttribute("data-forma", i.forma);
+    c.svg.setAttribute("data-forma", i.forma);
+    c.svg.setAttribute("aria-label", "Lacre de " + SITES[k].dom + ": " + i.estado.texto.toLowerCase());
+    c.el.style.order = String(RANK[i.forma] * 10 + c.fixa);
+    c.el.hidden = ui.escopo !== "todos" && ui.escopo !== k;
+    limpar(c.estado).setAttribute("data-tipo", i.estado.tipo);
+    c.estado.appendChild(ic(i.estado.icone));
+    c.estado.appendChild(document.createTextNode(i.estado.texto));
+    limpar(c.meta);
+    i.meta.forEach(function (x) { c.meta.appendChild(typeof x === "string" ? document.createTextNode(x) : x); });
+    limpar(c.metades);
+    i.linhas.forEach(function (l) { c.metades.appendChild(h("div", {"class": "lc-metade-lin"}, [h("span", {text: l[0]}), l[1]])); });
+    limpar(c.acoes);
+    if (i.forma === "rompido") c.acoes.appendChild(h("button", {type: "button", "class": "lc-btn lc-btn-tinta", "data-ir": "2", "data-foco": "abrir-" + k}, ["Ver o que mudou", ic("ir")]));
+    else if (k === "ofic") c.acoes.appendChild(h("button", {type: "button", "class": "lc-btn", "data-ir": "2", "data-foco": "abrir-" + k, text: "Ver o lacre refeito"}));
+    c.acoes.appendChild(h("button", {type: "button", "class": "lc-btn lc-btn-leve", "data-acao": "livro-site", "data-site": k, "data-foco": "livro-" + k}, [ic("livro"), "Ver no livro"]));
+    if (k === "cafe" && i.forma === "fechado") c.acoes.appendChild(h("button", {type: "button", "class": "lc-btn lc-btn-leve", "data-acao": "rever", "data-foco": "rever", text: "Rever o encaixe"}));
+    devolverFoco(foco);
+  }
+  function atualizarFileira() {
+    CHAVES.forEach(atualizarCartao);
+    $("[data-fileira]").toggleAttribute("data-um", ui.escopo !== "todos");
+  }
+
+  // a conferência do cafecomprosa: a metade do ar acende sozinha e o lacre fecha com o encaixe
+  function conferirCafe(atraso) {
+    clearTimeout(ui.relogioCafe);
+    ui.cafe = "conferindo";
+    tudo();
+    ui.relogioCafe = setTimeout(function () {
+      ui.cafe = "fechado";
+      var svg = cartoes.cafe.svg;
+      svg.setAttribute("data-encaixe", "");
+      setTimeout(function () { svg.removeAttribute("data-encaixe"); }, tLongo());
+      tudo();
+    }, atraso);
+  }
+
+  function numeros() {
+    var raiz = limpar($("[data-numeros]"));
+    // a faixa obedece ao escopo, como o livro curto e o ritmo: uma fonte só para a mesma pergunta
+    var esc = ui.escopo, noEsc = function (k) { return esc === "todos" || k === esc; };
+    var sites = ["loja", "cafe", "ofic"].filter(noEsc), lacrados = sites.filter(function (k) { return forma(k) === "fechado"; }).length;
+    var rompidos = CHAVES.filter(function (k) { return noEsc(k) && forma(k) === "rompido"; });
+    var semana = PUBS.filter(function (p) { return p.dia >= 23 && noEsc(p.site); }), fora = FORA.filter(function (f) { return f.dia >= 23 && noEsc(f.site); });
+    var porPessoa = Object.keys(PESSOAS).map(function (n) { return [n, semana.filter(function (p) { return p.autor === n; }).length]; }).filter(function (x) { return x[1]; })
+      .sort(function (a, b) { return b[1] - a[1]; }).map(function (x) { return x[0] + " " + x[1]; }).join(" · ");
+    var aqui = esc === "app" ? "no app" : "neste site";
+    // a frase nasce dos sites que não fecharam: diz quem falta e por quê
+    var faltam = sites.filter(function (k) { return forma(k) !== "fechado"; }).map(function (k) { return SITES[k].curto + (forma(k) === "rompido" ? " rompido" : " em conferência"); });
+    var subLacrados = esc === "todos" ? (faltam.length ? faltam.join(", ") : "os três batem") + "; o app espera a loja"
+      : esc === "app" ? "o app não tem lacre de site: espera a loja" : forma(esc) === "fechado" ? "as duas metades batem" : forma(esc) === "conferindo" ? "em conferência: o Farol está lendo" : "as metades não batem";
+    var itens = [
+      ["lacrados", "Sites lacrados", esc === "app" ? ["—"] : [String(lacrados), h("small", {text: "de " + sites.length})], subLacrados, null],
+      ["rompidos", "Lacres rompidos", [String(rompidos.length)], rompidos.length ? SITES[rompidos[0]].curto + ", desde\u00a006:45" : esc === "todos" ? "nenhum: o ar é o construído" : "nenhum " + aqui, rompidos.length ? "rompido" : null],
+      ["semana", "Publicações na semana", [String(semana.length)], porPessoa || "nenhuma " + aqui, null],
+      ["fora", "Fora do lacre", [String(fora.length)], fora.length ? "edição direta em\u00a026/11,\u00a023:12" : "nenhuma mudança por fora", null]
+    ];
+    itens.forEach(function (x) {
+      raiz.appendChild(h("div", {"class": "lc-numero", "data-tom": x[4]}, [
+        h("span", {"class": "lc-olho"}, [x[1], h("button", {type: "button", "class": "lc-porque", "data-acao": "porque", "data-porque": x[0], "data-foco": "porque-" + x[0], "aria-label": "Como se conta: " + x[1].toLowerCase(), "aria-expanded": "false", "aria-describedby": "lc-balao", text: "?"})]),
+        h("b", {"class": "lc-num"}, x[2]),
+        h("p", {text: x[3]})
+      ]));
+    });
+  }
+  var PORQUE = {
+    lacrados: ["Sites lacrados", "Conta os três sites cujas duas metades batem na última leitura do Farol. Em conferência ainda não conta. O app tem lacre próprio, pela loja de apps."],
+    rompidos: ["Lacres rompidos", "Um lacre rompe quando a impressão de pelo menos um arquivo no ar difere da que a construção gravou, na ronda de 15 minutos."],
+    semana: ["Publicações na semana", "Publicações da hospedagem e envios à loja de apps desde segunda, 23/11. Republicar também conta: é uma publicação."],
+    fora: ["Fora do lacre", "Mudanças que chegaram ao ar sem passar pela construção, vistas na trilha da hospedagem: edição direta, envio manual de arquivo."],
+    media: ["Média de construção", "Tempo de construção das publicações no filtro, do início ao lacre gravado. Os sites constroem em segundos e o app em minutos: com o app no filtro, a média sobe."],
+    conferidas: ["Conferidas", "Publicações cujas metades o Farol viu bater, mais as versões do app aprovadas na loja. Não contam a que está no ar com o lacre rompido, a que o Farol ainda está lendo e a versão do app em revisão."]
+  };
+
+  // ── linha do livro (curto e inteiro) ──
+  function formaDaPub(p) {
+    if (p.fora) return "rompido";
+    if (p.site === "app") return p.v === "2.4.1" ? "revisao" : p.v === "2.4.0" ? "fechado" : "velho";
+    return atual(p.site) === p ? forma(p.site) : "velho";
+  }
+  function farolDaPub(p) {
+    // número e unidade presos por espaço inseparável: a célula quebra no «·» ou entre palavras, nunca antes da hora
+    if (p.fora) return {tipo: "rompido", txt: ui.ofic === "rompido" ? "rompeu o lacre às\u00a006:45" : "visto às\u00a006:45; lacre refeito"};
+    if (p.site === "app") return {tipo: p.v === "2.4.1" ? "espera" : "ok", txt: p.loja};
+    var noar = atual(p.site) === p, f = forma(p.site);
+    if (noar && f === "rompido") return {tipo: "rompido", txt: "conferida\u00a016:15 · rompido\u00a006:45"};
+    if (noar && f === "conferindo") return {tipo: "espera", txt: "o Farol está lendo"};
+    return {tipo: "ok", txt: "conferida " + (p.feitaAgora ? p.hora : proximaRonda(p.hora))};
+  }
+  function acaoDaPub(p) {
+    if (p.fora) return ui.ofic === "rompido" ? h("button", {type: "button", "class": "lc-btn", "data-ir": "2", "data-foco": "fora-" + p.id, text: "Ver o que mudou"}) : null;
+    if (p.site === "app" && p.v === "2.4.1") return h("span", {"class": "lc-noar", "data-tipo": "espera", text: "em revisão"});
+    if (p.site === "app" ? p.v === "2.4.0" : atual(p.site) === p) {
+      var fz = p.site === "app" ? "fechado" : forma(p.site), r = fz === "rompido";
+      // verde só para o que fechou: em conferência, a bolinha vazada da espera
+      return h("span", {"class": "lc-noar", "data-tipo": r ? "rompido" : fz === "conferindo" ? "espera" : null, text: r ? "no ar · rompido" : "no ar"});
+    }
+    // versão antiga do app não se republica como um site: a linha fica só com o que a loja disse
+    if (p.site === "app") return null;
+    return h("button", {type: "button", "class": "lc-btn", "data-acao": "voltar", "data-id": p.id, "data-foco": "voltar-" + p.id, "aria-label": "Voltar " + SITES[p.site].curto + " para a " + p.v + " (demonstração)", text: "Voltar para esta"});
+  }
+  function linhaPub(p, comDia) {
+    // cada pedaço leva o seu «·» colado no fim: ao quebrar a linha, o separador nunca abre a linha de baixo,
+    // e o quadradinho do site não se separa do nome
+    var partes = [[fav(p.site), h("span", {"class": "lc-mono", text: SITES[p.site].curto})]];
+    if (p.v) partes.push([h("span", {"class": "lc-mono", text: p.v})]);
+    partes.push([p.autor + (p.editor ? " pelo editor" : "")]);
+    if (comDia) partes.push([rotuloDia(p.dia)]);
+    if (!p.fora) partes.push([p.dur == null ? "sem construção: pacote já lacrado" : "construção " + dur(p.dur)]);
+    var meta = h("p", {"class": "lc-pub-meta"}, partes.map(function (x, i) {
+      return h("span", {"class": "lc-pub-par"}, i < partes.length - 1 ? x.concat(h("span", {"class": "lc-sep", "aria-hidden": "true", text: "·"})) : x);
+    }));
+    var fr = farolDaPub(p);
+    return h("li", {"class": "lc-pub", "data-id": p.id, "data-fora": p.fora ? "" : null, "data-nova": p.nova ? "" : null}, [
+      h("span", {"class": "lc-pub-hora", text: p.hora}),
+      h("span", {"class": "lc-pub-selo"}, miniSelo(formaDaPub(p))),
+      h("div", {"class": "lc-pub-corpo"}, [h("p", {"class": "lc-pub-msg", text: p.msg}), meta]),
+      h("span", {"class": "lc-pub-farol", "data-tipo": fr.tipo}, [ic(fr.tipo === "ok" ? "fechado" : fr.tipo === "espera" ? "relogio" : "rompido"), fr.txt]),
+      h("span", {"class": "lc-pub-acao"}, acaoDaPub(p))
+    ]);
+  }
+  function ordenar(lista) { return lista.sort(function (a, b) { return (b.dia - a.dia) || (a.hora < b.hora ? 1 : a.hora > b.hora ? -1 : 0); }); }
+  function livroCurto() {
+    var raiz = limpar($("[data-livro-curto]")), foco = chaveFoco();
+    var lista = ordenar(PUBS.filter(function (p) { return p.dia >= 23; }).concat(FORA))
+      .filter(function (p) { return ui.escopo === "todos" || p.site === ui.escopo; });
+    lista.slice(0, 6).forEach(function (p) { raiz.appendChild(linhaPub(p, true)); });
+    if (!lista.length) raiz.appendChild(h("li", {"class": "lc-vazio"}, [h("strong", {text: "Nada publicado nesta semana"}), h("span", {text: "O lacre continua o da última publicação."})]));
+    var pubs = lista.filter(function (p) { return !p.fora; }).length, fora = lista.length - pubs;
+    $("[data-livro-curto-pe]").textContent = plural(pubs, "publicação", "publicações") + (fora ? " e " + plural(fora, "edição fora do lacre", "edições fora do lacre") : "") + (ui.escopo === "todos" ? "" : " · " + SITES[ui.escopo].curto);
+    // quem publicou nesta semana: a mesma lista da faixa de números, uma fonte só
+    var quem = limpar($("[data-semana-quem]")), daSemana = lista.filter(function (p) { return !p.fora; });
+    var conta = Object.keys(PESSOAS).map(function (n) { return daSemana.filter(function (p) { return p.autor === n; }).length; }), topo = Math.max(1, Math.max.apply(null, conta));
+    $("[data-semana-quem-n]").textContent = "nesta semana" + (ui.escopo === "todos" ? "" : " · " + SITES[ui.escopo].curto);
+    Object.keys(PESSOAS).forEach(function (n, j) {
+      quem.appendChild(h("div", {"class": "lc-pessoa"}, [
+        h("span", {"class": "lc-avatar", "aria-hidden": "true", text: PESSOAS[n].ini}),
+        h("span", null, [h("b", {text: PESSOAS[n].nome}), h("small", {text: papel(n)})]),
+        h("span", {"class": "lc-pessoa-barra", "aria-hidden": "true"}, h("i", {style: "transform:scaleX(" + (conta[j] / topo).toFixed(3) + ")"})),
+        h("em", {text: String(conta[j])})
+      ]));
+    });
+    devolverFoco(foco);
+  }
+  function papel(n) { return n === "Lia" ? "pelo editor de conteúdo" : n === "Marina" ? "a página de turmas" : "construção e código"; }
+
+  // ── ritmo: publicações por dia, 14 dias, em SVG puro, com dica por mouse e teclado ──
+  var DIAS = []; for (var dd = HOJE - 13; dd <= HOJE; dd++) DIAS.push(dd);
+  function contaDia(d) {
+    var ps = PUBS.filter(function (p) { return p.dia === d && (ui.escopo === "todos" || p.site === ui.escopo); });
+    var fs = FORA.filter(function (f) { return f.dia === d && (ui.escopo === "todos" || f.site === ui.escopo); });
+    return {pubs: ps, fora: fs};
+  }
+  function desenharRitmo() {
+    var caixa = $("[data-ritmo]"), dica = $(".lc-dica", caixa), velho = $("svg", caixa);
+    if (velho) caixa.removeChild(velho);
+    var W = Math.max(caixa.clientWidth, 240), H = caixa.clientHeight || 200, top = 26, base = H - 24, esq = 22;
+    var dados = DIAS.map(contaDia), max = Math.max(4, Math.max.apply(null, dados.map(function (x) { return x.pubs.length; })));
+    var passo = (W - esq) / DIAS.length, larg = Math.min(26, passo * 0.56);
+    var g = s("svg", {viewBox: "0 0 " + W + " " + H, "aria-hidden": "true"});
+    [0, 2, 4].forEach(function (v) {
+      var y = base - (base - top) * v / max;
+      g.appendChild(s("line", {"class": "lc-r-grade", x1: esq, x2: W, y1: y, y2: y}));
+      g.appendChild(s("text", {"class": "lc-r-eixo", x: 0, y: y + 3.5}, String(v)));
+    });
+    dados.forEach(function (x, i) {
+      var cx = esq + passo * (i + 0.5), alt = (base - top) * x.pubs.length / max, d = DIAS[i];
+      g.appendChild(s("rect", {"class": "lc-r-barra", x: cx - larg / 2, y: base - Math.max(alt, x.pubs.length ? 0 : 0), width: larg, height: Math.max(alt, 0), rx: 3, "data-hoje": d === HOJE ? "" : null, "data-sel": i === ui.rFoco ? "" : null}));
+      if (!x.pubs.length) g.appendChild(s("rect", {"class": "lc-r-barra", x: cx - larg / 2, y: base - 2, width: larg, height: 2, rx: 1}));
+      if (d % 2 === HOJE % 2 || passo > 46) g.appendChild(s("text", {"class": "lc-r-eixo", x: cx, y: H - 6, "text-anchor": "middle"}, d === HOJE ? "hoje" : String(d)));
+      if (x.fora.length) {
+        var yf = base - alt - 16;
+        g.appendChild(s("line", {"class": "lc-r-fora-l", x1: cx, x2: cx, y1: top - 14, y2: yf}));
+        g.appendChild(s("circle", {"class": "lc-r-fora", cx: cx, cy: yf, r: 4.5}));
+        g.appendChild(s("text", {"class": "lc-r-fora-t", x: cx - 8, y: top - 16, "text-anchor": "end", "data-i": i, "data-cx": cx.toFixed(1)}, "fora do lacre"));
+      }
+      g.appendChild(s("rect", {"class": "lc-r-alvo", x: cx - passo / 2, y: 0, width: passo, height: H, "data-i": i}));
+    });
+    caixa.insertBefore(g, dica);
+    if (ui.rFoco >= 0) mostrarDica(ui.rFoco); else dica.removeAttribute("data-visivel");
+  }
+  function mostrarDica(i) {
+    var caixa = $("[data-ritmo]"), dica = $(".lc-dica", caixa), d = DIAS[i], x = contaDia(d);
+    limpar(dica);
+    dica.appendChild(h("b", {text: SEMANA[diaSem(d)] + ", " + d + "/11" + (d === HOJE ? " · hoje" : "")}));
+    dica.appendChild(h("strong", {text: plural(x.pubs.length, "publicação", "publicações")}));
+    var quem = x.pubs.map(function (p) { return SITES[p.site].curto; }).filter(function (v, j, a) { return a.indexOf(v) === j; }).join(", ");
+    if (quem) dica.appendChild(h("span", {text: quem}));
+    x.fora.forEach(function (f) { dica.appendChild(h("span", {"data-fora": "", text: f.hora + " · edição fora do lacre"})); });
+    var W = caixa.clientWidth, passo = (W - 22) / DIAS.length, cx = 22 + passo * (i + 0.5);
+    dica.setAttribute("data-visivel", "");
+    var dw = dica.offsetWidth, dx = Math.min(Math.max(cx - dw / 2, 0), W - dw);
+    // a dica não cobre a marca «fora do lacre» de outro dia: vai para o lado livre dela (a barra escolhida fica marcada)
+    todos(".lc-r-fora-t", caixa).forEach(function (t) {
+      if (+t.getAttribute("data-i") === i) return;
+      var bb = t.getBBox(), z0 = bb.x - 6, z1 = +t.getAttribute("data-cx") + 8;
+      if (dx + dw <= z0 || dx >= z1) return;
+      if (z0 - dw >= 0 && (cx < z1 || z1 + dw > W)) dx = z0 - dw; else if (z1 + dw <= W) dx = z1;
+    });
+    dica.style.transform = "translate(" + Math.round(dx) + "px," + 6 + "px)";
+    todos(".lc-r-barra[data-sel]", caixa).forEach(function (b) { b.removeAttribute("data-sel"); });
+    var alvo = todos("rect.lc-r-alvo", caixa)[i];
+    if (alvo && alvo.previousElementSibling) {
+      var anterior = alvo.previousElementSibling;
+      while (anterior && !anterior.classList.contains("lc-r-barra")) anterior = anterior.previousElementSibling;
+      if (anterior) anterior.setAttribute("data-sel", "");
+    }
+    $("[data-ritmo-voz]").textContent = SEMANA[diaSem(d)] + ", " + d + " de novembro: " + plural(x.pubs.length, "publicação", "publicações") + (x.fora.length ? ", e uma edição fora do lacre" : "");
+  }
+  function esconderDica() { ui.rFoco = -1; var c = $("[data-ritmo]"); $(".lc-dica", c).removeAttribute("data-visivel"); todos(".lc-r-barra[data-sel]", c).forEach(function (b) { b.removeAttribute("data-sel"); }); }
+
+  // ── 2 · lacre rompido ──
+  var rh = {};
+  function montarRompido() {
+    var raiz = limpar($("[data-rh]"));
+    rh.svg = selo({letra: "O", forma: "rompido", rotulo: "Lacre de oficinasdoterra.com.br"});
+    rh.rotCon = h("span"); rh.rotAr = h("span");
+    rh.texto = h("div", {"class": "lc-rh-texto"});
+    raiz.appendChild(h("div", {"class": "lc-rh-selo"}, [rh.svg, h("div", {"class": "lc-rh-rotulos"}, [h("div", null, [h("b", {text: "construído"}), rh.rotCon]), h("div", null, [h("b", {text: "no ar"}), rh.rotAr])])]));
+    raiz.appendChild(rh.texto);
+  }
+  function vLacrada() { return ui.ofic === "adotado" ? "v2.1.5" : "v2.1.4"; }
+  function atualizarRompido() {
+    var f = ui.ofic, rompido = f === "rompido", foco = chaveFoco();
+    rh.svg.setAttribute("data-forma", rompido ? "rompido" : "fechado");
+    rh.svg.setAttribute("aria-label", "Lacre de oficinasdoterra.com.br: " + (rompido ? "rompido, as metades desalinhadas" : "fechado de novo, as metades encaixadas"));
+    rh.rotCon.textContent = f === "adotado" ? "v2.1.5 · hoje\u00a009:16" : "v2.1.4 · 24/11\u00a016:02";
+    rh.rotAr.textContent = rompido ? "lido às 06:45" : "lido às 09:16";
+    $("[data-sub-rompido]").textContent = rompido ? "lacre rompido às 06:45 de 27/11, na ronda do Farol" : f === "republicado" ? "rompido às 06:45 · refeito às 09:16, republicando a v2.1.4" : "rompido às 06:45 · refeito às 09:16 com a v2.1.5";
+    var t = limpar(rh.texto), con = impressao("ofic" + vLacrada()), ar = rompido ? impressao("ofic" + "v2.1.4" + "ar") : con;
+    t.appendChild(h("span", {"class": "lc-olho", text: rompido ? "Lacre rompido · " + NDIF + " de " + NARQ + " arquivos" : "Lacre refeito às 09:16"}));
+    t.appendChild(h("h2", {text: rompido ? "O que está no ar não é o que foi construído." : f === "republicado" ? "O ar voltou a ser a v2.1.4 lacrada." : "A mudança virou a v2.1.5, construída e lacrada."}));
+    t.appendChild(h("p", {text: rompido
+      ? plural(NDIF, "arquivo no ar difere", "arquivos no ar diferem") + " da publicação v2.1.4, que a Marina publicou em 24/11. A mudança entrou por fora do lacre: uma edição direta na hospedagem, às 23:12 de ontem, pela conta do Davi."
+      : f === "republicado" ? "As " + NARQ + " impressões voltaram a bater. A correção do preço da turma de torno saiu do ar junto: se ela era para ficar, desfaça e adote a mudança."
+      : "Os " + plural(NDIF, "arquivo editado", "arquivos editados") + " direto entraram num rascunho, ganharam construção e lacre próprios, e as " + NARQ + " impressões batem de novo."}));
+    t.appendChild(h("div", {"class": "lc-imps"}, [
+      h("div", {"class": "lc-imps-lin"}, [h("span", {"class": "lc-olho", text: "construído"}), grupos(con, 8)]),
+      h("div", {"class": "lc-imps-lin"}, [h("span", {"class": "lc-olho", text: "no ar"}), grupos(ar, 8, rompido)])
+    ]));
+    if (rompido) {
+      t.appendChild(h("div", {"class": "lc-saidas"}, [
+        h("button", {type: "button", "class": "lc-btn lc-btn-tinta", "data-acao": "republicar", "data-foco": "republicar"}, [ic("construir"), "Republicar o lacrado (v2.1.4)"]),
+        h("button", {type: "button", "class": "lc-btn", "data-acao": "adotar", "data-foco": "adotar"}, [ic("rascunho"), "Adotar a mudança num rascunho"])
+      ]));
+      t.appendChild(h("p", {"class": "lc-demo", text: "Demonstração: republicar e adotar refazem o lacre nesta tela, e nada é publicado de verdade."}));
+    } else {
+      t.appendChild(h("div", {"class": "lc-saidas"}, [h("button", {type: "button", "class": "lc-btn", "data-acao": "desfazer-acao", "data-foco": "desfazer-acao", text: f === "republicado" ? "Desfazer a republicação" : "Desfazer a adoção"})]));
+      t.appendChild(h("p", {"class": "lc-demo", text: "Demonstração: nada foi publicado de verdade."}));
+    }
+    t.appendChild(h("p", {"class": "lc-nota"}, [ic("info"), "Conferência de integridade, não antivírus nem prova de invasão: o Lacre diz o que mudou, quando e por onde. O porquê está na anotação da hospedagem."]));
+    arquivos();
+    trilha();
+    devolverFoco(foco);
+  }
+  function arquivos() {
+    var raiz = limpar($("[data-arqs]")), f = ui.ofic;
+    $("[data-arqs-titulo]").textContent = f === "rompido" ? "Arquivos que diferem" : f === "republicado" ? "Arquivos" : "O que a v2.1.5 adotou";
+    if (f !== "rompido") raiz.appendChild(h("li", {"class": "lc-refeito"}, [ic("fechado"), h("span", {text: "Os " + NARQ + " arquivos no ar batem com a " + vLacrada() + " lacrada."})]));
+    if (f === "republicado") return;
+    // adotado: a v2.1.5 passou a ser o construído; os dois arquivos deixam de «diferir» e viram o que a v2.1.5 mudou
+    var adot = f === "adotado";
+    ARQS.forEach(function (a) {
+      var mais = a.linhas.filter(function (l) { return l[1] === "+"; }).length, menos = a.linhas.filter(function (l) { return l[1] === "-"; }).length, aberto = ui.aberto === a.cam;
+      var tam = adot ? (a.antes === a.depois ? milhar(a.antes) + " bytes · mesmo tamanho, impressão nova na v2.1.5" : milhar(a.antes) + " → " + milhar(a.depois) + "\u00a0bytes na v2.1.5")
+        : a.antes === a.depois ? milhar(a.antes) + " bytes nos dois · mesmo tamanho, outra impressão" : "construído " + milhar(a.antes) + " bytes · no ar " + milhar(a.depois) + " bytes";
+      var li = h("li", {"class": "lc-arq", "data-igual": adot ? "" : null}, h("button", {type: "button", "class": "lc-arq-btn", "data-acao": "arquivo", "data-cam": a.cam, "data-foco": "arq-" + a.cam, "aria-expanded": String(aberto)}, [
+        ic(adot ? "fechado" : "arquivo", "lc-arq-ic"),
+        h("span", {"class": "lc-arq-cam"}, [h("code", {text: a.cam}), h("small", {text: tam})]),
+        h("span", {"class": "lc-arq-conta", "aria-label": mais + " linhas a mais e " + menos + " a menos"}, [h("em", {text: "+" + mais}), h("span", {text: "−" + menos})]),
+        ic("seta", "lc-arq-seta")
+      ]));
+      if (aberto) {
+        var diff = h("div", {"class": "lc-diff", role: "group", "aria-label": "Diferença de " + a.cam}, [h("div", {"class": "lc-diff-cab"}, adot ? [h("span", {text: "− v2.1.4"}), h("span", {text: "+ v2.1.5, adotada hoje às\u00a009:16"})] : [h("span", {text: "− construído (v2.1.4)"}), h("span", {text: "+ no ar desde 26/11,\u00a023:12"})])]);
+        a.linhas.forEach(function (l) { diff.appendChild(h("div", {"class": "lc-dl", "data-t": l[1]}, [h("span", {text: String(l[0])}), h("span", {text: l[1] === " " ? "" : l[1] === "-" ? "−" : "+"}), h("span", {text: l[2]})])); });
+        if (a.antes === a.depois) diff.appendChild(h("p", {"class": "lc-diff-nota", text: "Mesmo número de bytes, outra impressão: por isso o lacre compara a impressão de cada arquivo, nunca o tamanho."}));
+        li.appendChild(diff);
+      }
+      raiz.appendChild(li);
+    });
+    raiz.appendChild(h("li", {"class": "lc-arq", "data-igual": ""}, h("div", {"class": "lc-arq-btn"}, [ic("fechado", "lc-arq-ic"), h("span", {"class": "lc-arq-cam"}, [h("code", {text: "mais " + (NARQ - NDIF) + " arquivos"}), h("small", {text: adot ? "sem mudança desde a v2.1.4" : "impressões iguais às da construção"})]), h("span"), h("span")])));
+  }
+  var PASSOS = [
+    ["24/11", "16:02", "ok", "Publicação v2.1.4 lacrada", "Marina · construção 1min 08s · " + NARQ + " arquivos"],
+    ["24/11", "16:15", "ok", "O Farol confere: as metades batem", ""],
+    ["26/11", "23:12", "fora", "Edição direta no painel da hospedagem", "conta do Davi · " + plural(NDIF, "arquivo", "arquivos") + ", sem construção", "o preço da turma de torno estava errado"],
+    ["27/11", "06:45", "rompe", "Ronda do Farol: o lacre rompe", NDIF + " de " + NARQ + " impressões não batem"],
+    ["27/11", "06:46", "", "O Sino avisa o Davi", "no iPhone, pela rota de urgência"],
+    ["27/11", "06:56", "", "O Sino sobe para a Lia", "10 minutos sem resposta"]
+  ];
+  function trilha() {
+    var raiz = limpar($("[data-trilha]")), lista = PASSOS.slice();
+    if (ui.ofic === "republicado") lista.push(["hoje", "09:16", "ok", "A Lia republica a v2.1.4 lacrada", "o Farol confere às 09:16: as metades batem · demonstração", null, true]);
+    if (ui.ofic === "adotado") lista.push(["hoje", "09:16", "ok", "A Lia adota a mudança na v2.1.5", "rascunho construído em 1min 04s e lacrado · o Farol confere às 09:16 · demonstração", null, true]);
+    lista.forEach(function (x) {
+      raiz.appendChild(h("li", {"class": "lc-passo", "data-tipo": x[2] || null, "data-novo": x[6] ? "" : null}, [
+        h("span", {"class": "lc-passo-q"}, [x[0], h("br"), x[1]]),
+        h("div", {"class": "lc-passo-o"}, [h("b", {text: x[3]}), x[4] ? h("small", {text: x[4]}) : null, x[5] ? h("q", {text: "Anotação: " + x[5]}) : null])
+      ]));
+    });
+  }
+  function encaixar(svg) { if (!svg || calmo) return; svg.setAttribute("data-encaixe", ""); setTimeout(function () { svg.removeAttribute("data-encaixe"); }, tLongo()); }
+  function refazer(como) {
+    if (ui.ofic !== "rompido") return;
+    ui.ofic = como; ui.agora = "09:16";
+    var p = como === "republicado"
+      ? P(27, "09:16", "ofic", "v2.1.4", "Lia", "republica a v2.1.4 lacrada", null, {nova: true, feitaAgora: true})
+      : P(27, "09:16", "ofic", "v2.1.5", "Lia", "adota a edição direta: preço da turma de torno", 64, {nova: true, feitaAgora: true});
+    PUBS.unshift(p);
+    encaixar(rh.svg); encaixar(cartoes.ofic.svg);
+    tudo();
+    if (!devolverFoco("desfazer-acao")) focarTela();
+    p.nova = false;
+    avisar(como === "republicado" ? "Lacre refeito: o ar voltou à v2.1.4. Demonstração, nada foi publicado." : "Rascunho v2.1.5 construído e lacrado com " + (NDIF === 1 ? "a mudança" : "as " + NDIF + " mudanças") + ". Demonstração.", function () {
+      PUBS.splice(PUBS.indexOf(p), 1);
+      ui.ofic = "rompido"; ui.agora = AGORA;
+      tudo();
+      if (!devolverFoco("republicar")) focarTela();
+    });
+  }
+
+  // ── 3 · livro de publicações ──
+  function ultimas() { return PUBS.slice(0, 30); }
+  function noFiltro(p, semPessoa) { return (ui.escopo === "todos" || p.site === ui.escopo) && (semPessoa || ui.fPessoa === "todos" || p.autor === ui.fPessoa); }
+  function livroInteiro() {
+    var foco = chaveFoco(), base = ultimas(), desde = Math.min.apply(null, base.map(function (p) { return p.dia; }));
+    var fora = FORA.filter(function (f) { return f.dia >= desde; });
+    $("[data-sub-livro]").textContent = "as últimas 30 · de " + desde + "/11 a hoje";
+    // filtros: site e pessoa, com a contagem do outro filtro aplicada
+    var fs = limpar($("[data-filtro-site]")), fp = limpar($("[data-filtro-pessoa]"));
+    fs.appendChild(h("span", {"class": "lc-olho", text: "Site"}));
+    ["todos"].concat(CHAVES).forEach(function (k) {
+      var n = base.filter(function (p) { return (k === "todos" || p.site === k) && (ui.fPessoa === "todos" || p.autor === ui.fPessoa); }).length;
+      fs.appendChild(h("button", {type: "button", "class": "lc-chip", "data-acao": "f-site", "data-site": k, "data-foco": "fs-" + k, "aria-pressed": String(ui.escopo === k)}, [k === "todos" ? "Todos" : SITES[k].curto.replace("app ", ""), h("small", {text: String(n)})]));
+    });
+    fp.appendChild(h("span", {"class": "lc-olho", text: "Pessoa"}));
+    ["todos"].concat(Object.keys(PESSOAS)).forEach(function (n) {
+      var c = base.filter(function (p) { return noFiltro(p, true) && (n === "todos" || p.autor === n); }).length;
+      fp.appendChild(h("button", {type: "button", "class": "lc-chip", "data-acao": "f-pessoa", "data-pessoa": n, "data-foco": "fp-" + n, "aria-pressed": String(ui.fPessoa === n)}, [n === "todos" ? "Todas" : n, h("small", {text: String(c)})]));
+    });
+    // a linha do tempo, por dia
+    var lista = ordenar(base.concat(fora).filter(function (p) { return noFiltro(p); })), raiz = limpar($("[data-livro]")), diaAtual = null;
+    lista.forEach(function (p) {
+      if (p.dia !== diaAtual) {
+        diaAtual = p.dia;
+        var n = lista.filter(function (x) { return x.dia === p.dia && !x.fora; }).length;
+        raiz.appendChild(h("li", {"class": "lc-dia"}, [SEMANA[diaSem(p.dia)] + ", " + p.dia + "/11" + (p.dia === HOJE ? " · hoje" : ""), h("small", {text: plural(n, "publicação", "publicações")})]));
+      }
+      raiz.appendChild(linhaPub(p));
+    });
+    if (!lista.length) {
+      var vazio = s("svg", {viewBox: "-40 -40 80 80", "aria-hidden": "true"});
+      vazio.appendChild(s("circle", {r: "30", style: "fill:none;stroke:var(--lc-fio2);stroke-width:2;stroke-dasharray:5 5"}));
+      vazio.appendChild(s("path", {d: "M0-30l3 9-3 8 3 9-3 8 3 9-3 17", style: "fill:none;stroke:var(--lc-fio2);stroke-width:2"}));
+      var quem = ui.fPessoa === "todos" ? "" : " da " + (ui.fPessoa === "Davi" ? "" : "") + ui.fPessoa;
+      raiz.appendChild(h("li", {"class": "lc-vazio"}, [vazio, h("strong", {text: "Nenhuma publicação" + (ui.fPessoa === "Davi" ? " do Davi" : quem) + (ui.escopo === "todos" ? "" : " em " + SITES[ui.escopo].curto)}),
+        h("span", {text: "Nas últimas 30 publicações, este filtro não tem nenhuma. Limpe os filtros para ver o livro inteiro."}),
+        h("button", {type: "button", "class": "lc-btn", "data-acao": "limpar-filtros", "data-foco": "limpar", text: "Limpar filtros"})]));
+    }
+    // quem publicou
+    var pes = limpar($("[data-pessoas]")), noSite = base.filter(function (p) { return noFiltro(p, true); });
+    var max = Math.max(1, Math.max.apply(null, Object.keys(PESSOAS).map(function (n) { return noSite.filter(function (p) { return p.autor === n; }).length; })));
+    $("[data-pessoas-n]").textContent = ui.escopo === "todos" ? "nas 30" : "em " + SITES[ui.escopo].curto;
+    Object.keys(PESSOAS).forEach(function (n) {
+      var c = noSite.filter(function (p) { return p.autor === n; }).length;
+      pes.appendChild(h("button", {type: "button", "class": "lc-pessoa", "data-acao": "f-pessoa", "data-pessoa": n, "data-foco": "pp-" + n, "aria-pressed": String(ui.fPessoa === n)}, [
+        h("span", {"class": "lc-avatar", "aria-hidden": "true", text: PESSOAS[n].ini}),
+        h("span", null, [h("b", {text: PESSOAS[n].nome}), h("small", {text: papel(n)})]),
+        h("span", {"class": "lc-pessoa-barra", "aria-hidden": "true"}, h("i", {style: "transform:scaleX(" + (c / max).toFixed(3) + ")"})),
+        h("em", {text: String(c)})
+      ]));
+    });
+    // construção, no filtro
+    var comTempo = lista.filter(function (p) { return !p.fora && p.dur != null; }), pubs = lista.filter(function (p) { return !p.fora; });
+    var media = comTempo.length ? Math.round(comTempo.reduce(function (a, p) { return a + p.dur; }, 0) / comTempo.length) : null;
+    var longa = comTempo.slice().sort(function (a, b) { return b.dur - a.dur; })[0];
+    var conferidas = pubs.filter(function (p) { return farolDaPub(p).tipo === "ok"; }).length;
+    var dados = limpar($("[data-dados]"));
+    [[media == null ? "—" : dur(media), "média de construção", "media"], [longa ? dur(longa.dur) : "—", longa ? "a mais longa: " + SITES[longa.site].curto + " " + longa.v : "nenhuma no filtro"],
+     [conferidas + " de " + pubs.length, "conferidas pelo Farol ou aprovadas na loja", "conferidas"], [String(lista.length - pubs.length), lista.length - pubs.length === 1 ? "edição fora do lacre" : "edições fora do lacre"]].forEach(function (x) {
+      // cada número se explica: os que pedem critério ganham o «?» da faixa da semana
+      var porque = x[2] ? h("button", {type: "button", "class": "lc-porque", "data-acao": "porque", "data-porque": x[2], "data-foco": "porque-" + x[2], "aria-label": "Como se conta: " + PORQUE[x[2]][0].toLowerCase(), "aria-expanded": "false", "aria-describedby": "lc-balao", text: "?"}) : null;
+      dados.appendChild(h("div", null, [h("b", {text: x[0]}), h("span", null, [x[1], porque])]));
+    });
+    devolverFoco(foco);
+  }
+
+  // ── escopo, azulejo, contagem ──
+  function escopo() {
+    var k = ui.escopo, f = $("[data-escopo-fav]");
+    f.setAttribute("data-site", k);
+    f.textContent = k === "todos" ? "4" : k === "app" ? "APP" : SITES[k].letra;
+    $("[data-escopo-nome]").textContent = k === "todos" ? "3 sites e o app" : SITES[k].dom;
+    var menu = limpar($(".lc-menu"));
+    ["todos"].concat(CHAVES).forEach(function (c, i) {
+      if (i === 1) menu.appendChild(h("hr"));
+      var est = c === "todos" ? null : infoSite(c).estado.texto.toLowerCase();
+      // num menu, as setas andam e o Tab sai: nenhum item fica na ordem do Tab
+      menu.appendChild(h("button", {type: "button", role: "menuitemradio", tabindex: "-1", "aria-checked": String(c === k), "data-acao": "escolher-escopo", "data-site": c}, [fav(c), h("span", {"class": "lc-menu-t", text: c === "todos" ? "3 sites e o app" : SITES[c].dom}),
+        est ? h("small", null, [miniSelo(forma(c)), est]) : h("small", {text: "todos"})]));
+    });
+  }
+  function azulejo() {
+    var romp = CHAVES.filter(function (k) { return forma(k) === "rompido"; }), lac = ["loja", "cafe", "ofic"].filter(function (k) { return forma(k) === "fechado"; }).length;
+    var frase, tipo, icone, palavra, hora;
+    if (romp.length) { frase = plural(romp.length, "lacre rompido", "lacres rompidos") + " · " + SITES[romp[0]].curto; tipo = "urgente"; icone = "rompido"; palavra = "Urgente"; hora = "mudou às 06:45"; }
+    else if (lac < 3) { frase = lac + " de 3 lacrados · 1 em conferência"; tipo = "atencao"; icone = "relogio"; palavra = "Atenção"; hora = "mudou às 09:16"; }
+    else { frase = "3 de 3 lacrados"; tipo = "calmo"; icone = "fechado"; palavra = "Calmo"; hora = "mudou às " + ui.agora; }
+    $("[data-azulejo-frase]").textContent = frase;
+    $("[data-azulejo-hora]").textContent = hora;
+    var e = limpar($("[data-azulejo-estado]"));
+    e.setAttribute("data-tipo", tipo); e.appendChild(ic(icone)); e.appendChild(h("span", {text: palavra}));
+    // o azulejo fala do painel inteiro; o contador da aba segue o escopo, como a faixa de números
+    var rompEsc = romp.filter(function (k) { return ui.escopo === "todos" || ui.escopo === k; });
+    var cont = $("[data-cont-rompidos]");
+    cont.textContent = String(rompEsc.length); cont.hidden = !rompEsc.length;
+  }
+  // tela 2 com o escopo noutro site (ou no app): estado vazio desenhado, com o atalho para todos
+  function rompidoEscopo() {
+    var outro = ui.escopo !== "todos" && ui.escopo !== "ofic";
+    $("[data-r-cheio]").hidden = outro; $("[data-r-vazio]").hidden = !outro;
+    if (!outro) return;
+    var onde = ui.escopo === "app" ? "no app Terra Oficinas" : "em " + SITES[ui.escopo].curto;
+    var romp = CHAVES.filter(function (k) { return forma(k) === "rompido"; });
+    $("[data-r-vazio-sub]").textContent = onde + " · ronda do Farol das " + AGORA;
+    var desenho = s("svg", {viewBox: "-40 -40 80 80", "aria-hidden": "true"});
+    desenho.appendChild(s("circle", {r: "30", style: "fill:none;stroke:var(--lc-fio2);stroke-width:2;stroke-dasharray:5 5"}));
+    desenho.appendChild(s("path", {d: "M0-30l3 9-3 8 3 9-3 8 3 9-3 17", style: "fill:none;stroke:var(--lc-fio2);stroke-width:2"}));
+    limpar($("[data-r-vazio-corpo]")).appendChild(desenho);
+    $("[data-r-vazio-corpo]").appendChild(h("strong", {text: "Nenhum lacre rompido " + onde}));
+    $("[data-r-vazio-corpo]").appendChild(h("span", {text: romp.length ? "O lacre rompido de hoje é o do " + SITES[romp[0]].curto + ", fora deste escopo." : "O oficinasdoterra rompeu às 06:45 e o lacre já foi refeito."}));
+    $("[data-r-vazio-corpo]").appendChild(h("button", {type: "button", "class": "lc-btn", "data-acao": "escopo-todos", "data-foco": "r-todos", text: "Ver nos 3 sites e no app"}));
+  }
+  function tudo() {
+    var foco = chaveFoco();
+    atualizarFileira(); numeros(); livroCurto(); atualizarRompido(); livroInteiro(); escopo(); azulejo(); rompidoEscopo();
+    if (ui.estado === 1) desenharRitmo();
+    $("[data-hora]").textContent = ui.agora;
+    // o filtro de site do livro é o escopo do módulo inteiro: o Balcão diz isso e devolve o caminho para todos
+    $("[data-escopo-aviso]").hidden = ui.escopo === "todos";
+    $("[data-sub-balcao]").textContent = "sexta, 27/11 · ronda do Farol das " + (ui.agora === AGORA ? AGORA : "09:15, conferência extra às 09:16") + (ui.escopo === "todos" ? "" : " · " + SITES[ui.escopo].curto);
+    if (ui.balaoDe) { var b = $('[data-porque="' + ui.balaoDe + '"]'); if (b) b.setAttribute("aria-expanded", "true"); }
+    devolverFoco(foco);
+  }
+
+  // ── balão do porquê ──
+  function mostrarBalao(btn) {
+    var k = btn.getAttribute("data-porque"), b = $("#lc-balao");
+    if (ui.balaoDe === k) { esconderBalao(); return; }
+    esconderBalao();
+    ui.balaoDe = k;
+    b.firstChild.textContent = PORQUE[k][0]; b.lastChild.textContent = PORQUE[k][1];
+    btn.setAttribute("aria-expanded", "true");
+    var casca = $(".lc-casca").getBoundingClientRect(), r = btn.getBoundingClientRect();
+    b.style.left = "0px"; b.style.top = "0px";
+    b.setAttribute("data-visivel", "");
+    var w = b.offsetWidth, x = Math.min(Math.max(r.left - casca.left - 24, 12), casca.width - w - 12);
+    var y = r.bottom - casca.top + 10;
+    if (y + b.offsetHeight > casca.height - 12) y = r.top - casca.top - b.offsetHeight - 10;
+    b.style.left = Math.round(x) + "px"; b.style.top = Math.round(y) + "px";
+  }
+  function esconderBalao() {
+    if (!ui.balaoDe) return;
+    var b = $('[data-porque="' + ui.balaoDe + '"]'); if (b) b.setAttribute("aria-expanded", "false");
+    ui.balaoDe = null; $("#lc-balao").removeAttribute("data-visivel");
+  }
+
+  // ── folha: De onde vêm os dados / Como funciona ──
+  var comoPronto = false;
+  function abrirFolha(parte, origem) {
+    ui.origemFolha = origem || document.activeElement;
+    esconderBalao(); fecharMenu();
+    if (parte === "como" && !comoPronto) {
+      comoPronto = true;
+      todos("[data-selo-como]").forEach(function (n) { n.appendChild(selo({letra: "O", forma: n.getAttribute("data-selo-como"), rotulo: "Lacre " + n.getAttribute("data-selo-como")})); });
+    }
+    todos(".lc-folha-parte").forEach(function (n) { n.hidden = n.getAttribute("data-parte") !== parte; });
+    $("#lc-folha-t").textContent = parte === "como" ? "Como funciona" : "De onde vêm os dados";
+    azulejo();
+    app.setAttribute("data-folha", parte);
+    $(".lc-miolo").inert = true;
+    $(".lc-folha-corpo").scrollTop = 0;
+    // o foco entra na área que rola: setas, PageDown e End leem a folha inteira; o Tab alcança o «Fechar»
+    setTimeout(function () { $(".lc-folha-corpo").focus({preventScroll: true}); }, calmo ? 0 : 60);
+  }
+  function fecharFolha() {
+    if (!app.hasAttribute("data-folha")) return;
+    app.removeAttribute("data-folha");
+    $(".lc-miolo").inert = false;
+    var o = ui.origemFolha;
+    if (o && o.focus && app.contains(o)) o.focus({preventScroll: true});
+  }
+  function fecharMenu() { var e = $(".lc-escopo"); if (e.hasAttribute("data-aberto")) { e.removeAttribute("data-aberto"); $(".lc-escopo-btn").setAttribute("aria-expanded", "false"); } }
+
+  // ── aviso com desfazer ──
+  function avisar(texto, desfazer) {
+    var a = $(".lc-aviso");
+    $(".lc-aviso-t", a).textContent = texto;
+    $('[data-acao="desfazer"]', a).hidden = !desfazer;
+    ui.desfazer = desfazer || null;
+    a.setAttribute("data-visivel", "");
+    // o controle focado nunca fica debaixo do aviso: se o aviso o cobriria, o miolo rola até ele ficar no terço de cima
+    var fo = document.activeElement, miolo = $(".lc-miolo");
+    if (fo && miolo.contains(fo)) {
+      var rf = fo.getBoundingClientRect(), ra = a.getBoundingClientRect(), rm = miolo.getBoundingClientRect();
+      if (rf.bottom > ra.top - 12 && rf.top < ra.bottom) miolo.scrollTop += Math.round(rf.top - (rm.top + rm.height / 3));
+    }
+    clearTimeout(ui.relogioAviso);
+    ui.relogioAviso = setTimeout(function () { a.removeAttribute("data-visivel"); ui.desfazer = null; }, 6500);
+  }
+  function fecharAviso() { clearTimeout(ui.relogioAviso); $(".lc-aviso").removeAttribute("data-visivel"); ui.desfazer = null; }
+
+  // ── os três estados: 1 balcão · 2 lacre rompido · 3 livro ──
+  function aplicarEstado(n) {
+    n = n === 2 || n === 3 ? n : 1;
+    if (app.getAttribute("data-estado") !== String(n)) app.setAttribute("data-estado", String(n));
+    if (n === ui.estado) return;
+    ui.estado = n;
+    fecharMenu(); esconderBalao(); esconderDica();
+    todos(".lc-nav [data-ir]").forEach(function (b) { if (+b.getAttribute("data-ir") === n) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    var tela = $('.lc-tela[data-tela="' + n + '"]');
+    tela.setAttribute("data-entra", "");
+    setTimeout(function () { tela.removeAttribute("data-entra"); }, tLongo());
+    $(".lc-miolo").scrollTop = 0;
+    if (n === 1) desenharRitmo();
+  }
+  app.addEventListener("maquete:estado", function (e) { aplicarEstado(e.detail && +e.detail.estado); });
+  new MutationObserver(function () { aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1); }).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+
+  // ── eventos ──
+  app.addEventListener("click", function (e) {
+    var menu = $(".lc-escopo");
+    if (menu.hasAttribute("data-aberto") && !menu.contains(e.target)) fecharMenu();
+    if (ui.balaoDe && !e.target.closest(".lc-porque,.lc-balao")) esconderBalao();
+    var ir = e.target.closest("[data-ir]");
+    if (ir && app.contains(ir)) { aplicarEstado(+ir.getAttribute("data-ir")); if (!ir.offsetParent) focarTela(); return; }
+    var b = e.target.closest("[data-acao]");
+    if (!b || !app.contains(b)) return;
+    var acao = b.getAttribute("data-acao");
+    if (acao === "painel") avisar("Maquete: aqui se volta para a entrada do painel.");
+    else if (acao === "escopo") { var aberto = !menu.hasAttribute("data-aberto"); menu.toggleAttribute("data-aberto", aberto); b.setAttribute("aria-expanded", String(aberto)); if (aberto) { var marcado = $('.lc-menu [aria-checked="true"]'); if (marcado) marcado.focus({preventScroll: true}); } }
+    else if (acao === "escolher-escopo") { ui.escopo = b.getAttribute("data-site"); fecharMenu(); tudo(); $(".lc-escopo-btn").focus({preventScroll: true}); }
+    else if (acao === "fontes" || acao === "como") abrirFolha(acao, b);
+    else if (acao === "fechar") fecharFolha();
+    else if (acao === "porque") mostrarBalao(b);
+    else if (acao === "csv") { var n = ordenar(ultimas().concat(FORA).filter(function (p) { return noFiltro(p); })).length; avisar("Maquete: o CSV do livro sairia aqui, com " + plural(n, "linha", "linhas") + " do filtro atual."); }
+    else if (acao === "livro-site") { ui.escopo = b.getAttribute("data-site"); ui.fPessoa = "todos"; tudo(); aplicarEstado(3); focarTela(); }
+    else if (acao === "rever") { conferirCafe(2600); devolverFoco("livro-cafe"); }
+    else if (acao === "republicar") refazer("republicado");
+    else if (acao === "adotar") refazer("adotado");
+    else if (acao === "desfazer-acao") { var d = ui.desfazer; fecharAviso(); if (d) d(); else { PUBS.splice(PUBS.indexOf(atual("ofic")), 1); ui.ofic = "rompido"; ui.agora = AGORA; tudo(); } if (!devolverFoco("republicar")) focarTela(); }
+    else if (acao === "arquivo") { var c = b.getAttribute("data-cam"); ui.aberto = ui.aberto === c ? null : c; arquivos(); devolverFoco("arq-" + c); }
+    else if (acao === "voltar") { var p = PUBS.filter(function (x) { return x.id === b.getAttribute("data-id"); })[0]; if (p) avisar("Demonstração: " + SITES[p.site].curto + " voltaria para a " + p.v + ". Nada foi publicado."); }
+    else if (acao === "f-site") { ui.escopo = b.getAttribute("data-site"); tudo(); }
+    else if (acao === "f-pessoa") { var q = b.getAttribute("data-pessoa"); ui.fPessoa = ui.fPessoa === q && q !== "todos" ? "todos" : q; tudo(); }
+    else if (acao === "limpar-filtros") { ui.escopo = "todos"; ui.fPessoa = "todos"; tudo(); devolverFoco("fs-todos"); }
+    else if (acao === "desfazer") { var f = ui.desfazer; fecharAviso(); if (f) f(); }
+    else if (acao === "fechar-aviso") fecharAviso();
+    else if (acao === "escopo-todos") { ui.escopo = "todos"; tudo(); focarTela(); }
+  });
+  app.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if ($(".lc-escopo").hasAttribute("data-aberto")) { fecharMenu(); $(".lc-escopo-btn").focus({preventScroll: true}); e.stopPropagation(); return; }
+      if (ui.balaoDe) { var k = ui.balaoDe; esconderBalao(); devolverFoco("porque-" + k); e.stopPropagation(); return; }
+      if (app.hasAttribute("data-folha")) { fecharFolha(); e.stopPropagation(); return; }
+    }
+    if (e.key === "Tab" && app.hasAttribute("data-folha")) {
+      var focaveis = todos(".lc-folha button,.lc-folha [tabindex]").filter(function (n) { return n.offsetParent; });
+      if (!focaveis.length) return;
+      var prim = focaveis[0], ult = focaveis[focaveis.length - 1];
+      if (e.shiftKey && document.activeElement === prim) { e.preventDefault(); ult.focus(); }
+      else if (!e.shiftKey && document.activeElement === ult) { e.preventDefault(); prim.focus(); }
+      else if (!$(".lc-folha").contains(document.activeElement)) { e.preventDefault(); prim.focus(); }
+    }
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && e.target.closest(".lc-menu")) {
+      e.preventDefault();
+      var itens = todos(".lc-menu button"), i = itens.indexOf(e.target);
+      itens[(i + (e.key === "ArrowDown" ? 1 : itens.length - 1)) % itens.length].focus();
+    }
+  });
+  // o foco que sai do seletor de escopo (pelo Tab ou por um toque fora) fecha o menu
+  $(".lc-escopo").addEventListener("focusout", function (e) { if (!e.relatedTarget || !this.contains(e.relatedTarget)) fecharMenu(); });
+  // o gráfico: mouse, toque e teclado
+  var graf = $("[data-ritmo]");
+  function indicePorX(x) { var r = graf.getBoundingClientRect(), passo = (r.width - 22) / DIAS.length; return Math.max(0, Math.min(DIAS.length - 1, Math.floor((x - r.left - 22) / passo))); }
+  graf.addEventListener("pointermove", function (e) { ui.rFoco = indicePorX(e.clientX); mostrarDica(ui.rFoco); });
+  // o toque parado não gera pointermove: o dia vem do ponto tocado, antes de o foco chegar
+  graf.addEventListener("pointerdown", function (e) { ui.rFoco = indicePorX(e.clientX); mostrarDica(ui.rFoco); });
+  // no toque, o pointerleave chega logo depois do dedo sair e antes do foco: só o mouse que sai esconde a dica
+  // (o dedo a esconde pelo blur, ao tocar fora)
+  graf.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse" && document.activeElement !== graf) esconderDica(); });
+  graf.addEventListener("focus", function () { if (ui.rFoco < 0) ui.rFoco = DIAS.length - 1; mostrarDica(ui.rFoco); });
+  graf.addEventListener("blur", esconderDica);
+  graf.addEventListener("keydown", function (e) {
+    var k = e.key, i = ui.rFoco < 0 ? DIAS.length - 1 : ui.rFoco;
+    if (k === "ArrowLeft") i = Math.max(0, i - 1); else if (k === "ArrowRight") i = Math.min(DIAS.length - 1, i + 1);
+    else if (k === "Home") i = 0; else if (k === "End") i = DIAS.length - 1; else return;
+    e.preventDefault(); ui.rFoco = i; mostrarDica(i);
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (ui.estado === 1) desenharRitmo(); }).observe(graf);
+  $(".lc-miolo").addEventListener("scroll", function () { if (ui.balaoDe) esconderBalao(); }, {passive: true});
+  // arrastar a folha para baixo pelo puxador fecha (no celular)
+  (function () {
+    var folha = $(".lc-folha"), y0 = null, dy = 0;
+    folha.addEventListener("pointerdown", function (e) {
+      if (app.clientWidth > 680 || !e.target.closest(".lc-puxador,.lc-folha-cab") || e.target.closest("button")) return;
+      y0 = e.clientY; dy = 0; folha.setPointerCapture(e.pointerId); folha.style.transition = "none";
+    });
+    folha.addEventListener("pointermove", function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); folha.style.transform = "translateY(" + dy + "px)"; });
+    function soltar() { if (y0 === null) return; y0 = null; folha.style.transition = ""; folha.style.transform = ""; if (dy > 90) fecharFolha(); }
+    folha.addEventListener("pointerup", soltar);
+    folha.addEventListener("pointercancel", soltar);
+  })();
+
+  montarFileira();
+  montarRompido();
+  tudo();
+  aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1);
+  conferirCafe(4200);
+})();
+</script>
+</body>
+</html>

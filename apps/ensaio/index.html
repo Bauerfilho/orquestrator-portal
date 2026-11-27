@@ -1,0 +1,1610 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensaio</title>
+<meta name="description" content="As cópias de segurança de tudo o que a casa não pode perder e, sobretudo, os ensaios de restauração: uma vez por mês uma cópia volta num ambiente de teste e é conferida contra o original. Para a empresa pequena que tem backup e nunca tentou voltar de um: o Ensaio separa a cópia só feita da cópia provada e diz, sem enfeite, quanto se perderia e quanto se demoraria num dia ruim.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ensaio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f1ea">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141715">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<style>:root[data-tema=claro]{background:#f5f1ea}:root[data-tema=escuro]{background:#141715}</style>
+
+<style id="app-estilo">
+/* ===== Ensaio =====
+   TESE VISUAL: a prateleira do ateliê depois da queima. Véu de biscoito quase branco, papel morno, fios finíssimos e um
+   acento só, o celadon, que aparece apenas onde algo foi provado; a cópia só feita tem o fosco do biscoito e a que falhou
+   leva uma rachadura coral. Títulos e a frase do saldo em serifa do sistema, números grandes tabulares em sans, horários
+   e tamanhos em mono; cartões de canto 16 px quase sem sombra; a pilha de pratos por fonte é a peça central.
+   TESE DE INTERAÇÃO: toque responde em 120 ms; telas e folhas entram em 220 a 320 ms com mola sem quique e saem mais
+   curtas; o único movimento longo é o esmalte do prato ao concluir um ensaio (450 ms, uma vez). Nada se mexe sozinho além
+   do cronômetro, que para quando a tela some; nada se desfaz sem desfazer; nenhum número aparece sem dizer como se conta,
+   e tempo nunca medido é escrito «não sabemos». */
+:root{
+  --en-fundo:#f5f1ea;--en-papel:#fffdf9;--en-papel2:#faf7f1;--en-tinta:#1e2420;--en-suave:#4f5751;--en-fraco:#5f6661;
+  --en-fio:rgba(30,36,32,.09);--en-fio2:rgba(30,36,32,.17);--en-tingido:rgba(30,36,32,.045);--en-tingido2:rgba(30,36,32,.08);
+  --en-cel:#6f9c8c;--en-cel-texto:#2d5f50;--en-cel-btn:#2f6656;--en-sobre-cel:#ffffff;--en-cel-claro:#e3eee8;--en-cel-medio:#c4dbd0;
+  --en-esm1:#c3dacf;--en-esm2:#86ad9e;--en-esm-borda:#5f8f7f;--en-esm-brilho:rgba(255,255,255,.75);
+  --en-cru:#e8dac7;--en-cru2:#dccab2;--en-cru-borda:#c3ab8e;--en-cru-ponto:rgba(120,90,60,.16);
+  --en-coral:#b2402d;--en-coral-claro:#f8e4df;--en-coral-fio:#d98a7b;
+  --en-tabua:#d9c6aa;--en-tabua2:#c9b293;
+  --en-veu:rgba(24,28,25,.36);
+  --en-sombra:0 1px 2px rgba(30,36,32,.04),0 8px 24px -16px rgba(30,36,32,.18);
+  --en-sombra2:0 2px 6px rgba(30,36,32,.08),0 28px 64px -24px rgba(30,36,32,.42);
+  --en-avatar:#ead8c4;--en-avatar-tinta:#5a3a1e;
+  --en-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --en-num:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --en-serif:ui-serif,"New York",Charter,"Iowan Old Style",Georgia,serif;
+  --en-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --en-t1:.12s;--en-t2:.22s;--en-t3:.32s;--en-t4:.45s;
+  --en-mola:cubic-bezier(.2,.8,.2,1);--en-sai:cubic-bezier(.4,0,1,1);
+  color-scheme:light}
+:root[data-tema=escuro]{
+  --en-fundo:#141715;--en-papel:#1b1f1d;--en-papel2:#202522;--en-tinta:#e6ebe7;--en-suave:#b3bcb6;--en-fraco:#a2aca5;
+  --en-fio:rgba(230,235,231,.08);--en-fio2:rgba(230,235,231,.16);--en-tingido:rgba(230,235,231,.045);--en-tingido2:rgba(230,235,231,.09);
+  --en-cel:#9ccab9;--en-cel-texto:#a9d6c5;--en-cel-btn:#9ccab9;--en-sobre-cel:#0f201a;--en-cel-claro:rgba(156,202,185,.13);--en-cel-medio:rgba(156,202,185,.3);
+  --en-esm1:#b2d6c8;--en-esm2:#6f9e8e;--en-esm-borda:#a6d0c0;--en-esm-brilho:rgba(255,255,255,.55);
+  --en-cru:#4a433a;--en-cru2:#3d372f;--en-cru-borda:#6e6253;--en-cru-ponto:rgba(255,240,220,.08);
+  --en-coral:#ff8f7c;--en-coral-claro:rgba(255,143,124,.13);--en-coral-fio:#ff8f7c;
+  --en-tabua:#3a342c;--en-tabua2:#2c2721;
+  --en-veu:rgba(4,6,5,.62);
+  --en-sombra:0 1px 2px rgba(0,0,0,.3),0 10px 28px -16px rgba(0,0,0,.6);
+  --en-sombra2:0 2px 6px rgba(0,0,0,.4),0 28px 64px -22px rgba(0,0,0,.85);
+  --en-avatar:#4a3a2c;--en-avatar-tinta:#f3dcc4;
+  color-scheme:dark}
+html,body{margin:0}
+body{background:var(--en-fundo)}
+
+/* ===== casca: tem a altura da tela; quem rola é o miolo ===== */
+#app{container:app / inline-size;position:relative;height:100vh;height:calc(100dvh - var(--stand-barra,0px));overflow:hidden;
+  background:var(--en-fundo);color:var(--en-tinta);font:400 14.5px/1.5 var(--en-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#app *,#app *::before,#app *::after{box-sizing:border-box}
+#app h1,#app h2,#app h3,#app p,#app ol,#app ul,#app dl,#app dd,#app figure{margin:0}
+#app ol,#app ul{padding:0;list-style:none}
+#app button{font:inherit;color:inherit;margin:0;cursor:pointer;background:none;border:0;padding:0;text-align:inherit;-webkit-tap-highlight-color:transparent}
+#app svg{display:block;flex:none}
+#app :focus-visible{outline:2.5px solid var(--en-cel-texto);outline-offset:2px}
+#app .en-oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .en-olho{font:700 10.5px/1.3 var(--en-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--en-fraco)}
+#app .en-mono{font-family:var(--en-mono);font-size:.92em}
+#app .en-num{font-family:var(--en-num);font-variant-numeric:tabular-nums}
+#app .en-ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* área de toque invisível de 44 × 44 para controles pequenos */
+#app .en-t{position:relative}
+#app .en-t::after{content:"";position:absolute;top:min(0px,calc(50% - 22px));bottom:min(0px,calc(50% - 22px));left:min(0px,calc(50% - 22px));right:min(0px,calc(50% - 22px))}
+#app .en-casca{position:relative;height:100%;overflow:hidden}
+#app .en-miolo{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-top:80px}
+#app .en-larg{max-width:1240px;margin:0 auto;padding:0 32px}
+
+/* ===== retorno, topo e navegação ===== */
+#app .en-volta{display:flex;align-items:center;height:34px}
+#app .en-volta-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 4px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--en-suave);transition:background-color var(--en-t1)}
+#app .en-volta-btn .en-ic{width:15px;height:15px}
+#app .en-topo{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--en-fundo) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--en-fio)}
+#app .en-topo-in{display:flex;align-items:center;gap:14px;min-height:62px;flex-wrap:wrap}
+#app .en-marca{display:flex;align-items:center;gap:10px;font:600 21px/1 var(--en-serif);letter-spacing:-.015em}
+#app .en-glifo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--en-cel);color:#fff}
+#app .en-glifo .en-ic{width:20px;height:20px;stroke-width:1.9}
+#app .en-escopo{position:relative}
+#app .en-escopo-btn{display:flex;align-items:center;gap:9px;height:38px;padding:0 10px 0 8px;border-radius:10px;font-weight:600;max-width:260px;transition:background-color var(--en-t1)}
+#app .en-escopo-btn .en-ic{width:15px;height:15px;color:var(--en-fraco)}
+#app .en-fav{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;font:800 11px/1 var(--en-num);color:#fff;flex:none}
+#app .en-escopo-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#app .en-escopo-btn .en-escopo-curto{display:none;white-space:nowrap}
+#app .en-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:280px;padding:6px;border-radius:13px;background:var(--en-papel);border:1px solid var(--en-fio2);box-shadow:var(--en-sombra2);display:none}
+#app .en-menu[data-aberto]{display:block;animation:en-sobe var(--en-t2) var(--en-mola)}
+#app .en-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border-radius:9px;text-align:left}
+#app .en-menu button small{margin-left:auto;font:500 12px/1 var(--en-mono);color:var(--en-fraco);white-space:nowrap}
+#app .en-menu button[aria-checked=true]{background:var(--en-cel-claro);color:var(--en-cel-texto);font-weight:650}
+#app .en-menu hr{border:0;border-top:1px solid var(--en-fio);margin:5px 4px}
+#app .en-nav{display:flex;gap:2px;margin-left:auto;padding:3px;border-radius:11px;background:var(--en-tingido2)}
+#app .en-nav button{height:34px;padding:0 14px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--en-suave);white-space:nowrap;display:inline-flex;align-items:center;gap:7px;transition:background-color var(--en-t1),color var(--en-t1)}
+#app .en-nav button[aria-current=page]{background:var(--en-papel);color:var(--en-tinta);box-shadow:0 1px 2px rgba(30,36,32,.12)}
+#app .en-nav-ponto{width:7px;height:7px;border-radius:50%;background:var(--en-coral)}
+#app .en-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--en-avatar);color:var(--en-avatar-tinta);font:700 12.5px/1 var(--en-sans);flex:none}
+
+/* ===== linha de filtro ===== */
+#app .en-filtro{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:24px 0 16px}
+#app .en-titulo{font:600 25px/1.15 var(--en-serif);letter-spacing:-.015em}
+#app .en-titulo small{display:inline-block;font:500 13.5px/1.3 var(--en-sans);color:var(--en-fraco);letter-spacing:0;margin-left:8px}
+#app .en-selo{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--en-fraco)}
+#app .en-selo .en-ic{width:15px;height:15px;color:var(--en-cel-texto)}
+#app .en-fontes-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:10px;background:var(--en-papel);border:1px solid var(--en-fio2);font-weight:600;font-size:13px;white-space:nowrap;transition:border-color var(--en-t1)}
+#app .en-fontes-btn .en-ic{width:16px;height:16px;color:var(--en-cel-texto)}
+
+/* ===== telas ===== */
+#app .en-tela{display:none;padding-bottom:8px}
+#app[data-estado="1"] .en-tela[data-tela="1"],#app[data-estado="2"] .en-tela[data-tela="2"],#app[data-estado="3"] .en-tela[data-tela="3"]{display:block}
+#app .en-tela[data-entra]{animation:en-entra var(--en-t3) var(--en-mola)}
+#app .en-cartao{background:var(--en-papel);border:1px solid var(--en-fio);border-radius:16px;box-shadow:var(--en-sombra)}
+#app .en-cartao-cab{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:16px 20px 0}
+#app .en-cartao-cab h2,#app .en-cartao-cab h3{font:600 17px/1.25 var(--en-serif);letter-spacing:-.01em}
+#app .en-cartao-cab .en-dir-auto{margin-left:auto}
+
+/* botões */
+#app .en-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;font-weight:650;font-size:14px;white-space:nowrap;transition:transform var(--en-t1),background-color var(--en-t1),border-color var(--en-t1)}
+#app .en-btn:active{transform:scale(.97)}
+#app .en-btn[hidden],#app .en-fora[hidden]{display:none}
+#app .en-btn .en-ic{width:17px;height:17px}
+#app .en-btn-pri{background:var(--en-cel-btn);color:var(--en-sobre-cel)}
+#app .en-btn-sec{background:var(--en-papel);border:1px solid var(--en-fio2);color:var(--en-tinta)}
+#app .en-btn-leve{background:var(--en-tingido2);color:var(--en-tinta)}
+#app .en-link{display:inline-flex;align-items:center;gap:5px;min-height:32px;font-weight:650;font-size:13px;color:var(--en-cel-texto)}
+#app .en-link .en-ic{width:14px;height:14px}
+
+/* o "?" que explica como o número é contado */
+#app .en-q{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--en-fio2);font:700 11px/1 var(--en-sans);color:var(--en-fraco);vertical-align:1px;margin-left:4px;flex:none}
+#app .en-q[aria-expanded=true]{background:var(--en-tinta);color:var(--en-papel);border-color:var(--en-tinta)}
+#app .en-balao{position:absolute;z-index:25;width:260px;max-width:calc(100% - 16px);padding:11px 13px;border-radius:12px;background:var(--en-tinta);color:var(--en-papel);font-size:13px;line-height:1.45;box-shadow:var(--en-sombra2);animation:en-sobe var(--en-t2) var(--en-mola)}
+#app .en-balao[hidden]{display:none}
+
+/* estado (calmo · atenção · urgente): sempre palavra e ícone */
+#app .en-estado{display:inline-flex;align-items:center;gap:5px;font-weight:650;font-size:12.5px;white-space:nowrap}
+#app .en-estado .en-ic{width:14px;height:14px}
+#app .en-estado[data-tipo=ok]{color:var(--en-cel-texto)}
+#app .en-estado[data-tipo=atencao]{color:var(--en-coral)}
+#app .en-estado[data-tipo=nada]{color:var(--en-fraco)}
+
+/* ===== 1 · Pilha ===== */
+#app .en-grade1{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:18px;align-items:start}
+#app .en-esq{display:grid;gap:16px;min-width:0}
+#app .en-dir{display:grid;gap:16px;min-width:0}
+#app .en-metricas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+#app .en-metrica{padding:15px 18px 14px;border-left:1px solid var(--en-fio);min-width:0;position:relative}
+#app .en-metrica:first-child{border-left:0}
+#app .en-metrica-olho{display:flex;align-items:center;min-height:18px}
+#app .en-grande{display:block;margin-top:5px;font:600 30px/1.05 var(--en-num);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+#app .en-grande small{font-size:15px;font-weight:550;color:var(--en-suave);letter-spacing:-.01em;margin-left:3px}
+#app .en-metrica-sub{display:block;margin-top:5px;font-size:12.5px;line-height:1.35;color:var(--en-fraco)}
+#app .en-metrica[data-tom=bom] .en-grande{color:var(--en-cel-texto)}
+
+#app .en-prateleira{position:relative;padding-bottom:6px}
+#app .en-legenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin-left:auto;font-size:12.5px;color:var(--en-suave)}
+#app .en-legenda span{display:inline-flex;align-items:center;gap:6px}
+#app .en-leg-prato{width:20px;height:10px}
+#app .en-leg-txt{font-weight:inherit}
+#app .en-leg-expl{font-style:normal}
+#app .en-pilhas{display:grid;grid-template-columns:repeat(var(--en-n,6),minmax(0,1fr));gap:0;padding:14px 12px 0;position:relative}
+#app .en-coluna{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0 8px;position:relative}
+#app .en-coluna+.en-coluna{border-left:1px dashed var(--en-fio)}
+#app .en-col-cab{min-height:46px;padding:0 2px}
+#app .en-col-nome{font-weight:650;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .en-col-meta{display:block;font:500 11.5px/1.4 var(--en-mono);color:var(--en-fraco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .en-pilha-caixa{position:relative;border-radius:10px;cursor:default;touch-action:pan-y}
+#app .en-pilha-svg{width:100%;max-width:150px;margin:0 auto;height:auto;overflow:visible}
+#app .en-tabua{height:9px;margin:0 -8px;background:linear-gradient(var(--en-tabua),var(--en-tabua2));border-radius:2px}
+#app .en-coluna:first-child .en-tabua{border-radius:5px 2px 2px 5px}
+#app .en-coluna:last-child .en-tabua{border-radius:2px 5px 5px 2px}
+#app .en-321{display:flex;gap:4px;margin-top:10px}
+#app .en-marca321{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 4px;border-radius:8px;border:1px solid var(--en-fio2);font-size:10.5px;line-height:1.15;color:var(--en-fraco);text-align:center;min-width:0}
+#app .en-marca321 b{font:700 15px/1 var(--en-num);color:var(--en-fraco)}
+#app .en-marca321[data-ok=true]{background:var(--en-cel-claro);border-color:transparent;color:var(--en-cel-texto)}
+#app .en-marca321[data-ok=true] b{color:var(--en-cel-texto)}
+#app .en-marca321[data-ok=false]{border-style:dashed;border-color:var(--en-coral-fio);color:var(--en-coral)}
+#app .en-marca321[data-ok=false] b{color:var(--en-coral);text-decoration:line-through;text-decoration-thickness:2px}
+#app .en-col-ensaio{margin-top:9px;min-height:52px;font-size:12.5px;line-height:1.35}
+#app .en-col-ensaio .en-estado{white-space:normal;align-items:flex-start}
+#app .en-col-ensaio .en-estado .en-ic{margin-top:2px}
+#app .en-col-ensaio small{display:block;color:var(--en-fraco);font-size:12px}
+#app .en-ensaiar{margin:auto 0 12px;align-self:flex-start}
+
+#app .en-fora{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 20px 12px;padding:12px 14px;border:1.5px dashed var(--en-fio2);border-radius:13px;background:var(--en-tingido)}
+#app .en-fora-titulo{display:flex;flex-direction:column;gap:1px;min-width:0}
+#app .en-fora-titulo strong{font:600 15px/1.2 var(--en-serif)}
+#app .en-fora-titulo small{font-size:12px;color:var(--en-fraco)}
+#app .en-fora-lista{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0}
+#app .en-fora-item{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px 6px 10px;border-radius:11px;background:var(--en-papel);border:1px solid var(--en-fio);text-align:left;min-width:0}
+#app .en-fora-item svg{width:26px;height:20px}
+#app .en-fora-item span{display:flex;flex-direction:column;min-width:0}
+#app .en-fora-item b{font-weight:620;font-size:13.5px}
+#app .en-fora-item small{font-size:12px;color:var(--en-fraco)}
+
+/* a dica do prato */
+#app .en-dica{position:absolute;z-index:22;pointer-events:none;width:230px;padding:10px 12px;border-radius:12px;background:var(--en-papel);border:1px solid var(--en-fio2);box-shadow:var(--en-sombra2);font-size:12.5px;line-height:1.4;opacity:0;transform:translateY(4px);transition:opacity var(--en-t1),transform var(--en-t1)}
+#app .en-dica[data-visivel]{opacity:1;transform:none}
+#app .en-dica b{display:block;font:650 14px/1.3 var(--en-sans)}
+#app .en-dica .en-dica-linha{display:flex;justify-content:space-between;gap:10px;color:var(--en-suave)}
+#app .en-dica .en-dica-linha span:last-child{font-family:var(--en-mono);font-size:12px;color:var(--en-tinta);text-align:right}
+#app .en-dica .en-estado{margin-top:5px;white-space:normal}
+
+/* os pratos (desenhados em SVG; a cor vem por classe) */
+#app .en-p-corpo{fill:var(--en-cru2);stroke:var(--en-cru-borda);stroke-width:1}
+#app .en-p-topo{fill:var(--en-cru);stroke:var(--en-cru-borda);stroke-width:1}
+#app .en-p-poco{fill:none;stroke:var(--en-cru-borda);stroke-width:.8;opacity:.75}
+#app .en-p-grao{fill:var(--en-cru-ponto)}
+#app .en-p[data-tipo=esm] .en-p-corpo{fill:var(--en-esm2);stroke:var(--en-esm-borda)}
+#app .en-p[data-tipo=esm] .en-p-topo{fill:var(--en-esm1);stroke:var(--en-esm-borda)}
+#app .en-p[data-tipo=esm] .en-p-poco{stroke:var(--en-esm-borda)}
+#app .en-p-brilho{fill:none;stroke:var(--en-esm-brilho);stroke-width:1.6;stroke-linecap:round;opacity:0}
+#app .en-p[data-tipo=esm] .en-p-brilho{opacity:1}
+#app .en-p[data-tipo=esm] .en-p-grao{opacity:0}
+#app .en-p-racha{fill:none;stroke:var(--en-coral);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+#app .en-p[data-tipo=racha] .en-p-racha{opacity:1}
+#app .en-p[data-tipo=racha] .en-p-topo,#app .en-p[data-tipo=racha] .en-p-corpo{stroke:var(--en-coral-fio);stroke-width:1.4}
+#app .en-p[data-tipo=racha] .en-p-topo{fill:var(--en-coral-claro)}
+#app .en-p-marca{fill:none;stroke:var(--en-tinta);stroke-width:1.6;opacity:0}
+#app .en-p[data-escolhido] .en-p-marca{opacity:.85}
+#app .en-p[data-novo]{transform-box:fill-box;transform-origin:50% 50%;animation:en-esmalta var(--en-t4) var(--en-mola)}
+
+/* coluna da direita da Pilha */
+#app .en-lado{padding:16px 18px 16px;display:flex;flex-direction:column;gap:8px;position:relative}
+#app .en-lado-cab{display:flex;align-items:center;gap:6px}
+#app .en-frase-mini{font:500 17px/1.38 var(--en-serif);letter-spacing:-.005em}
+#app .en-frase-mini b,#app .en-frase b{font-weight:650}
+#app .en-lado .en-btn{align-self:flex-start;margin-top:4px}
+#app .en-prox-nome{font:600 20px/1.2 var(--en-serif)}
+#app .en-prox-linha{font-size:13px;color:var(--en-suave)}
+#app .en-sino-lista{display:flex;flex-direction:column}
+#app .en-sino-lista li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px 10px;padding:9px 0;border-top:1px solid var(--en-fio);font-size:13px;line-height:1.4}
+#app .en-sino-lista li:first-child{border-top:0}
+#app .en-sino-lista .en-ic{width:17px;height:17px;margin-top:1px;color:var(--en-coral)}
+#app .en-sino-lista li[data-tipo=ok] .en-ic{color:var(--en-cel-texto)}
+#app .en-sino-lista small{display:block;font:500 11.5px/1.4 var(--en-mono);color:var(--en-fraco)}
+
+/* ===== 2 · Ensaio ===== */
+#app .en-grade2{display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-areas:"banc passos" "hist passos";grid-template-rows:auto 1fr;gap:18px;align-items:start}
+#app .en-grade2>.en-bancada{grid-area:banc}
+#app .en-grade2>.en-passos{grid-area:passos}
+#app .en-grade2>.en-historico{grid-area:hist}
+#app .en-bancada{padding:18px 20px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;position:relative}
+#app .en-bancada-cab{display:flex;align-items:center;gap:8px;width:100%}
+#app .en-bancada-cab .en-estado{margin-left:auto}
+#app .en-prato-caixa{position:relative;width:100%;max-width:330px;aspect-ratio:1}
+#app .en-prato-svg{width:100%;height:100%}
+#app .en-pg-aba{fill:var(--en-cru);stroke:var(--en-cru-borda);stroke-width:1.2}
+#app .en-pg-poco{fill:var(--en-cru2);stroke:var(--en-cru-borda);stroke-width:1}
+#app .en-pg-grao{fill:var(--en-cru-ponto)}
+#app .en-pg-esmalte{opacity:0;transition:opacity var(--en-t4) var(--en-mola)}
+#app .en-pg-esmalte .en-pg-aba{fill:var(--en-esm1);stroke:var(--en-esm-borda)}
+#app .en-pg-esmalte .en-pg-poco{fill:var(--en-esm2);stroke:var(--en-esm-borda)}
+#app .en-pg-brilho{fill:none;stroke:var(--en-esm-brilho);stroke-width:4;stroke-linecap:round}
+#app .en-prato-caixa[data-esmaltado] .en-pg-esmalte{opacity:1}
+#app .en-pg-trilho{fill:none;stroke:var(--en-fio2);stroke-width:5}
+#app .en-pg-volta{fill:none;stroke:var(--en-cel);stroke-width:5;stroke-linecap:round}
+#app .en-pg-marco{fill:var(--en-papel);stroke:var(--en-fio2);stroke-width:1.5}
+#app .en-pg-marco[data-feito]{fill:var(--en-cel);stroke:var(--en-cel)}
+#app .en-relogio{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;text-align:center}
+#app .en-relogio .en-olho{color:var(--en-suave)}
+#app .en-tempo{font:600 46px/1 var(--en-mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--en-tinta)}
+#app .en-prato-caixa[data-esmaltado] .en-relogio .en-olho,#app .en-prato-caixa[data-esmaltado] .en-tempo,#app .en-prato-caixa[data-esmaltado] .en-relogio small{color:#13261f}
+#app .en-relogio small{font-size:12.5px;color:var(--en-suave)}
+#app .en-banc-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#app .en-resultado{width:100%;padding:13px 15px;border-radius:13px;background:var(--en-cel-claro);color:var(--en-tinta);font-size:13.5px;line-height:1.45;animation:en-sobe var(--en-t3) var(--en-mola)}
+#app .en-resultado[hidden]{display:none}
+#app .en-resultado strong{display:block;font:600 16px/1.3 var(--en-serif);color:var(--en-cel-texto)}
+
+#app .en-passos{min-width:0;position:relative}
+#app .en-passos-lista{margin-top:10px}
+#app .en-passo{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;padding:10px 20px 12px 12px;border-top:1px solid var(--en-fio)}
+#app .en-passo[data-atual]{background:var(--en-tingido)}
+#app .en-check{display:grid;place-items:center;width:44px;height:44px;border-radius:12px}
+#app .en-check-caixa{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--en-fio2);color:transparent;transition:background-color var(--en-t1),border-color var(--en-t1),transform var(--en-t1)}
+#app .en-check:active .en-check-caixa{transform:scale(.9)}
+#app .en-check-caixa .en-ic{width:15px;height:15px;stroke-width:2.6}
+#app .en-check[aria-pressed=true] .en-check-caixa{background:var(--en-cel-btn);border-color:var(--en-cel-btn);color:var(--en-sobre-cel)}
+#app .en-passo-texto{padding-top:4px;min-width:0}
+#app .en-passo-titulo{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-weight:650;font-size:15px}
+#app .en-passo-titulo small{font:500 11.5px/1 var(--en-mono);color:var(--en-fraco)}
+#app .en-passo-agora{font:700 10.5px/1 var(--en-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--en-cel-texto);padding:4px 7px;border-radius:99px;background:var(--en-cel-claro)}
+#app .en-passo-det{margin-top:3px;font-size:13px;color:var(--en-suave);line-height:1.45}
+#app .en-passo-det code{font:500 12.5px/1.4 var(--en-mono);color:var(--en-tinta);word-break:break-word}
+#app .en-igual{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-top:4px}
+#app .en-igual b{font:600 24px/1.1 var(--en-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--en-tinta)}
+#app .en-igual i{font-style:normal;font:600 20px/1 var(--en-num);color:var(--en-cel-texto)}
+#app .en-igual small{font-size:12px;color:var(--en-fraco)}
+#app .en-amostra{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#app .en-amostra li{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 7px;border-radius:8px;background:var(--en-papel2);border:1px solid var(--en-fio);font-size:12.5px;color:var(--en-tinta)}
+#app .en-amostra li b{font:650 12px/1 var(--en-mono)}
+#app .en-amostra .en-ic{width:13px;height:13px;color:var(--en-cel-texto);stroke-width:2.4}
+#app .en-passos-pe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 20px 16px;border-top:1px solid var(--en-fio);font-size:13px;color:var(--en-suave)}
+#app .en-passos-pe .en-concluir-pe{display:none}
+#app .en-historico{margin-top:0}
+#app .en-hist-lista{padding:6px 20px 14px}
+#app .en-hist-lista li{display:grid;grid-template-columns:92px 84px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--en-fio);font-size:13px;align-items:baseline}
+#app .en-hist-lista li:first-child{border-top:0}
+#app .en-hist-lista .en-mono{color:var(--en-suave)}
+#app .en-hist-lista b{font:600 15px/1 var(--en-num);font-variant-numeric:tabular-nums}
+
+/* ===== 3 · Dia ruim ===== */
+#app .en-cenarios{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--en-tingido2);margin-bottom:16px;width:fit-content;max-width:100%}
+#app .en-cenarios button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border-radius:9px;font-weight:600;font-size:13.5px;color:var(--en-suave);text-align:left;transition:background-color var(--en-t1),color var(--en-t1)}
+#app .en-cenarios button .en-ic{width:17px;height:17px}
+#app .en-cenarios .en-cen-curto{display:none}
+#app .en-cenarios button[aria-checked=true]{background:var(--en-papel);color:var(--en-tinta);box-shadow:0 1px 2px rgba(30,36,32,.12)}
+#app .en-grade3{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:18px;align-items:start}
+#app .en-heroi{padding:22px 24px 20px;position:relative}
+#app .en-frase{font:500 27px/1.28 var(--en-serif);letter-spacing:-.015em;max-width:36ch;text-wrap:balance}
+#app .en-frase b,#app .en-frase-mini b{white-space:nowrap}
+#app .en-tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:18px;border-top:1px solid var(--en-fio)}
+#app .en-tres>.en-tres-item{padding:14px 16px 2px 0;position:relative}
+#app .en-tres>.en-tres-item+.en-tres-item{padding-left:18px;border-left:1px solid var(--en-fio)}
+#app .en-tres .en-grande{font-size:28px}
+#app .en-tres .en-grande[data-tom=atencao]{color:var(--en-coral)}
+#app .en-linha-volta{margin-top:20px}
+#app .en-lv-cab{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#app .en-lv-trilho{display:flex;flex-wrap:wrap;gap:3px;min-height:42px}
+#app .en-seg{display:flex;flex-direction:column;justify-content:center;min-width:max-content;min-height:42px;padding:0 8px;border-radius:7px;background:var(--en-cel-claro);border:1px solid var(--en-cel-medio);color:var(--en-cel-texto);font-size:11.5px;line-height:1.2;overflow:hidden;white-space:nowrap}
+#app .en-seg span{overflow:hidden;text-overflow:ellipsis;font-weight:550}
+#app .en-seg b{font-weight:700;font-variant-numeric:tabular-nums}
+#app .en-seg[data-tipo=nao]{background:repeating-linear-gradient(135deg,var(--en-tingido2) 0 6px,transparent 6px 12px);border:1px dashed var(--en-fio2);color:var(--en-suave)}
+#app .en-seg[data-tipo=perde]{background:var(--en-coral-claro);border:1px dashed var(--en-coral-fio);color:var(--en-coral)}
+#app .en-lv-eixo{display:flex;justify-content:space-between;margin-top:6px;font:500 11.5px/1 var(--en-mono);color:var(--en-fraco)}
+#app .en-ruim-tab{margin-top:16px;overflow:hidden}
+#app .en-ruim-cab,#app .en-ruim-linha{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:center;padding:0 20px}
+#app .en-ruim-cab{padding-top:12px;padding-bottom:10px;border-bottom:1px solid var(--en-fio)}
+#app .en-ruim-linha{padding-top:12px;padding-bottom:12px;border-top:1px solid var(--en-fio)}
+#app .en-ruim-linha:first-of-type{border-top:0}
+#app .en-ruim-linha[data-fora]{background:var(--en-tingido)}
+#app .en-ruim-linha[data-fora] .en-ruim-nome b{color:var(--en-suave);font-weight:600}
+#app .en-ruim-nome b{display:block;font-weight:650;font-size:14px}
+#app .en-ruim-nome small{font:500 11.5px/1.3 var(--en-mono);color:var(--en-fraco)}
+#app .en-ruim-val{display:flex;flex-direction:column;gap:5px;min-width:0}
+#app .en-ruim-val b{font:600 15px/1.2 var(--en-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+#app .en-ruim-val b[data-tom=atencao]{color:var(--en-coral)}
+#app .en-ruim-val b[data-tom=nada]{color:var(--en-fraco);font-weight:550}
+#app .en-barrinha{height:6px;border-radius:99px;background:var(--en-tingido2);overflow:hidden}
+#app .en-barrinha i{display:block;height:100%;border-radius:99px;background:var(--en-cel);transform-origin:0 50%}
+#app .en-barrinha[data-tom=perda] i{background:var(--en-cru-borda)}
+#app .en-barrinha[data-tom=atencao] i{background:var(--en-coral)}
+#app .en-barrinha[data-tom=nao] i{background:repeating-linear-gradient(135deg,var(--en-fraco) 0 3px,transparent 3px 6px);opacity:.6}
+#app .en-ruim-de{font-size:12.5px;color:var(--en-suave);line-height:1.35}
+#app .en-ruim-rotulo{display:none;font:700 10px/1.2 var(--en-sans);letter-spacing:.09em;text-transform:uppercase;color:var(--en-fraco)}
+#app .en-ajuda-lista li{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--en-fio);font-size:13.5px;line-height:1.4}
+#app .en-ajuda-lista li:first-child{border-top:0;padding-top:4px}
+#app .en-ajuda-lista b{font-weight:650}
+#app .en-ajuda-lista .en-btn{align-self:flex-start}
+#app .en-ajuda-vazio{font-size:13.5px;color:var(--en-suave)}
+
+/* ===== rodapé ===== */
+#app .en-rodape{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:22px;padding:16px 0 30px;border-top:1px solid var(--en-fio);font-size:12.5px;color:var(--en-fraco)}
+#app .en-rodape .en-selo{margin-left:0}
+#app .en-rodape-acoes{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:auto}
+#app .en-rodape-acoes button{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-weight:600;color:var(--en-suave)}
+#app .en-rodape-acoes .en-ic{width:15px;height:15px}
+
+/* ===== véu, folha "De onde vêm os dados" e aviso ===== */
+#app .en-veu{position:absolute;inset:0;z-index:40;background:var(--en-veu);opacity:0;pointer-events:none;transition:opacity var(--en-t2)}
+#app[data-folha] .en-veu{opacity:1;pointer-events:auto}
+#app .en-folha{position:absolute;z-index:41;top:12px;right:12px;bottom:12px;width:min(440px,calc(100% - 24px));display:flex;flex-direction:column;background:var(--en-papel);border-radius:20px;box-shadow:var(--en-sombra2);
+  transform:translateX(calc(100% + 24px));visibility:hidden;transition:transform var(--en-t2) var(--en-sai),visibility 0s var(--en-t2)}
+#app[data-folha] .en-folha{transform:none;visibility:visible;transition:transform var(--en-t3) var(--en-mola),visibility 0s}
+#app .en-puxador{display:none;width:38px;height:5px;margin:8px auto 0;border-radius:99px;background:var(--en-fio2);flex:none}
+#app .en-folha-topo{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 22px;border-bottom:1px solid var(--en-fio);flex:none}
+#app .en-folha-topo h2{flex:1;font:600 21px/1.2 var(--en-serif);letter-spacing:-.01em}
+#app .en-fechar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--en-suave)}
+#app .en-fechar .en-ic{width:20px;height:20px}
+#app .en-folha-corpo{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 22px 24px}
+#app .en-folha-sec{padding:16px 0 4px}
+#app .en-folha-sec+.en-folha-sec{border-top:1px solid var(--en-fio);margin-top:10px}
+#app .en-folha-sec h3{font:700 10.5px/1.3 var(--en-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--en-fraco);margin-bottom:8px}
+#app .en-fonte-lista li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 12px;padding:9px 0}
+#app .en-fonte-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--en-cel-claro);color:var(--en-cel-texto);grid-row:span 2}
+#app .en-fonte-ic .en-ic{width:16px;height:16px}
+#app .en-fonte-lista b{font-weight:650;font-size:14px}
+#app .en-fonte-lista span{font-size:13px;color:var(--en-suave);line-height:1.4}
+#app .en-fonte-lista code{display:block;margin-top:3px;font:500 11.5px/1.3 var(--en-mono);color:var(--en-fraco)}
+#app .en-nao-guarda{font:500 16px/1.45 var(--en-serif);color:var(--en-tinta)}
+#app .en-azulejo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;width:100%;max-width:330px;padding:15px 16px 14px;border-radius:16px;background:var(--en-fundo);border:1px solid var(--en-fio2)}
+#app .en-azulejo .en-glifo{width:30px;height:30px}
+#app .en-azulejo-nome{font:600 16px/1.2 var(--en-serif)}
+#app .en-azulejo-num{grid-column:1/-1;font:600 22px/1.15 var(--en-num);letter-spacing:-.02em}
+#app .en-azulejo-sub{grid-column:1/-1;font-size:13px;color:var(--en-suave);margin-top:-6px}
+#app .en-azulejo-pe{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;color:var(--en-fraco)}
+#app .en-azulejo-pe .en-link{margin-left:auto}
+#app .en-troca li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--en-fio);font-size:13px;line-height:1.4}
+#app .en-troca li:first-child{border-top:0}
+#app .en-troca b{font-weight:650}
+#app .en-troca span{color:var(--en-suave)}
+
+#app .en-aviso{position:absolute;left:50%;bottom:24px;z-index:50;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(560px,calc(100% - 28px));min-height:50px;padding:8px 8px 8px 18px;border-radius:16px;
+  background:var(--en-tinta);color:var(--en-fundo);font-size:14px;font-weight:550;line-height:1.35;box-shadow:var(--en-sombra2);opacity:0;transform:translate(-50%,14px);pointer-events:none;transition:opacity var(--en-t2),transform var(--en-t2) var(--en-sai)}
+#app .en-aviso[data-visivel]{opacity:1;transform:translate(-50%,0);pointer-events:auto;transition:opacity var(--en-t2),transform var(--en-t3) var(--en-mola)}
+#app .en-aviso-txt{flex:1;min-width:0}
+#app .en-aviso button{flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;background:color-mix(in srgb,var(--en-fundo) 16%,transparent);font-weight:700;color:var(--en-fundo)}
+#app .en-aviso button[hidden]{display:none}
+#app .en-aviso .en-aviso-x{padding:0;display:grid;place-items:center;background:none}
+#app .en-aviso .en-aviso-x .en-ic{width:16px;height:16px}
+
+/* movimento */
+@keyframes en-entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes en-sobe{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes en-esmalta{0%{opacity:.2;transform:translateY(-8px) scale(.96)}100%{opacity:1;transform:none}}
+
+/* hover só onde há mouse */
+@media (hover:hover) and (pointer:fine){
+  #app .en-volta-btn:hover,#app .en-escopo-btn:hover,#app .en-menu button:hover{background:var(--en-tingido2)}
+  #app .en-nav button:hover,#app .en-cenarios button:hover{color:var(--en-tinta)}
+  #app .en-fontes-btn:hover,#app .en-btn-sec:hover{border-color:var(--en-cel)}
+  #app .en-btn-leve:hover{background:var(--en-fio2)}
+  #app .en-link:hover,#app .en-rodape-acoes button:hover{text-decoration:underline;text-underline-offset:3px}
+  #app .en-fora-item:hover{border-color:var(--en-fio2)}
+  #app .en-fechar:hover{background:var(--en-tingido2)}
+  #app .en-check:hover .en-check-caixa{border-color:var(--en-cel)}
+  #app .en-pilha-caixa{cursor:crosshair}
+}
+
+/* ===== tablet (até 1100 px): a coluna da direita desce ===== */
+@container app (max-width:1100px){
+  #app .en-grade1,#app .en-grade3{grid-template-columns:minmax(0,1fr)}
+  #app .en-dir{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  #app .en-grade2{grid-template-columns:330px minmax(0,1fr)}
+  #app .en-larg{padding:0 24px}
+}
+/* ===== celular (até 700 px): uma coluna, cada fonte uma linha, a pilha deitada ===== */
+@container app (max-width:700px){
+  #app .en-larg{padding:0 16px}
+  #app .en-volta{height:30px}
+  #app .en-topo-in{gap:8px 10px;min-height:54px;padding-top:6px}
+  #app .en-marca{font-size:19px;gap:8px}
+  #app .en-glifo{width:30px;height:30px}
+  #app .en-escopo-btn{max-width:170px;padding:0 6px}
+  /* no celular o botão leva o nome curto; o título logo abaixo diz o nome inteiro */
+  #app .en-escopo-btn .en-escopo-nome{display:none}
+  #app .en-escopo-btn .en-escopo-curto{display:inline}
+  #app .en-escopo .en-menu{left:-40px;min-width:min(300px,calc(100cqw - 32px))}
+  #app .en-avatar{margin-left:auto}
+  #app .en-nav{order:9;width:100%;margin:0 0 8px}
+  #app .en-nav button{flex:1;justify-content:center;padding:0 6px}
+  #app .en-filtro{padding:16px 0 12px;gap:8px 10px}
+  #app .en-titulo{font-size:22px;width:100%}
+  #app .en-titulo small{display:block;margin:4px 0 0}
+  #app .en-selo{margin-left:0;flex-basis:100%;min-width:0}
+  #app .en-esq{display:flex;flex-direction:column}
+  #app .en-prateleira{order:1}
+  #app .en-metricas{order:2;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .en-metrica:nth-child(3){border-left:0}
+  #app .en-metrica:nth-child(n+3){border-top:1px solid var(--en-fio)}
+  #app .en-grande{font-size:26px}
+  #app .en-cartao-cab{padding:14px 16px 0}
+  #app .en-legenda{margin-left:0;width:100%}
+  #app .en-pilhas{display:block;padding:8px 0 0}
+  #app .en-coluna{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cab ensaiar" "pilha pilha" "m321 m321" "estado estado";gap:6px 12px;padding:12px 16px 14px;align-items:center}
+  #app .en-coluna+.en-coluna{border-left:0;border-top:1px dashed var(--en-fio2)}
+  #app .en-col-cab{grid-area:cab;min-height:0}
+  #app .en-ensaiar{grid-area:ensaiar;margin:0;align-self:center}
+  #app .en-pilha-caixa{grid-area:pilha;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;margin:0 -16px;padding:0 16px;scrollbar-width:none;touch-action:pan-x pan-y}
+  #app .en-pilha-caixa::-webkit-scrollbar{display:none}
+  #app .en-pilha-svg{width:auto;max-width:none;margin:0;height:76px}
+  #app .en-tabua{display:none}
+  #app .en-321{grid-area:m321;margin-top:0;gap:4px}
+  #app .en-marca321{flex:none;flex-direction:row;gap:4px;padding:4px 7px}
+  #app .en-marca321 b{font-size:13px}
+  #app .en-col-ensaio{grid-area:estado;margin-top:0;min-height:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+  #app .en-col-ensaio small{display:inline}
+  #app .en-fora{margin:10px 12px 12px;flex-direction:column;align-items:stretch}
+  #app .en-fora-item{width:100%}
+  #app .en-grade2{grid-template-columns:minmax(0,1fr);grid-template-areas:"banc" "passos" "hist";grid-template-rows:auto}
+  #app .en-prato-caixa{max-width:270px}
+  #app .en-tempo{font-size:40px}
+  #app .en-passo{padding-right:14px}
+  #app .en-passos-pe .en-concluir-pe{display:inline-flex;width:100%}
+  #app .en-hist-lista{padding:6px 16px 12px}
+  #app .en-hist-lista li{grid-template-columns:78px 80px minmax(0,1fr)}
+  /* os cenários viram um controle segmentado de três, ícone sobre o rótulo curto: o saldo sobe para a primeira tela */
+  #app .en-cenarios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  #app .en-cenarios button{flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:6px 4px;font-size:12.5px;line-height:1.15;text-align:center}
+  #app .en-cenarios .en-cen-longo{display:none}
+  #app .en-cenarios .en-cen-curto{display:block}
+  #app .en-heroi{padding:18px 16px 16px}
+  #app .en-frase{font-size:22px}
+  #app .en-tres{grid-template-columns:minmax(0,1fr)}
+  #app .en-tres>.en-tres-item,#app .en-tres>.en-tres-item+.en-tres-item{padding:10px 0 8px;border-left:0;border-top:1px solid var(--en-fio)}
+  #app .en-tres>.en-tres-item:first-child{border-top:0}
+  #app .en-tres .en-grande{font-size:24px}
+  #app .en-ruim-cab{display:none}
+  #app .en-ruim-linha{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:14px 16px}
+  #app .en-ruim-nome,#app .en-ruim-de{grid-column:1/-1}
+  #app .en-ruim-rotulo{display:block}
+  #app .en-rodape{flex-direction:column;align-items:flex-start}
+  #app .en-rodape-acoes{margin-left:0}
+  #app .en-folha{top:auto;left:0;right:0;bottom:0;width:auto;max-height:90%;border-radius:24px 24px 0 0;transform:translateY(105%)}
+  #app .en-puxador{display:block}
+  #app .en-folha-topo{padding:6px 10px 10px 18px;touch-action:none}
+  #app .en-folha-corpo{padding:4px 18px calc(22px + env(safe-area-inset-bottom))}
+  #app .en-aviso{bottom:16px}
+}
+@container app (max-width:380px){
+  #app .en-escopo-btn{max-width:130px}
+  #app .en-grande{font-size:23px}
+  #app .en-metrica{padding:12px 12px}
+  #app .en-marca321 span{display:none}
+  /* telefone baixo: a legenda fica só com os nomes (a dica do prato explica cada um) e a folha abre por um botão
+     quadrado ao lado do selo, para a pilha aparecer sem rolar */
+  #app .en-legenda .en-leg-expl{display:none}
+  #app .en-selo{flex:1 1 0;flex-basis:0}
+  #app .en-filtro .en-fontes-btn{width:44px;height:44px;padding:0;justify-content:center;flex:none}
+  #app .en-filtro .en-fontes-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){
+  #app *,#app *::before,#app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
+<style>html,body{margin:0}</style>
+<script>document.documentElement.dataset.tema = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";</script>
+<script>matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) { document.documentElement.dataset.tema = e.matches ? "escuro" : "claro"; });</script>
+</head>
+<body>
+<main id="app" data-estado="1">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="en-i-pilha" viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="9" ry="3"/><path d="M8.6 8.4c.9.4 2.1.6 3.4.6s2.5-.2 3.4-.6"/><path d="M3.6 12.6c.7 1.5 4.1 2.7 8.4 2.7s7.7-1.2 8.4-2.7"/><path d="M2.9 16.8c.7 1.5 4.1 2.7 8.4 2.7s7.7-1.2 8.4-2.7"/></symbol>
+      <symbol id="en-i-folha" viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4.5 4.5v12.5h-12z"/><path d="M14 3.5V8h4.5"/><path d="M9 12.5h6M9 16h6"/></symbol>
+      <symbol id="en-i-volta" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+      <symbol id="en-i-abre" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+      <symbol id="en-i-seta" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+      <symbol id="en-i-selo" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+      <symbol id="en-i-dados" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6"/><path d="M5 12v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-6"/></symbol>
+      <symbol id="en-i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+      <symbol id="en-i-alerta" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5"/><path d="M12 17.5v.01"/></symbol>
+      <symbol id="en-i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="en-i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="en-i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+      <symbol id="en-i-pausa" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
+      <symbol id="en-i-recomeca" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></symbol>
+      <symbol id="en-i-servidor" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="6" rx="1.6"/><rect x="4" y="13.5" width="16" height="6" rx="1.6"/><path d="M7.5 7.5h.01M7.5 16.5h.01"/></symbol>
+      <symbol id="en-i-chave" viewBox="0 0 24 24"><circle cx="8" cy="14" r="3.6"/><path d="M10.6 11.4L19 3"/><path d="M15.5 6.5l2.5 2.5"/></symbol>
+      <symbol id="en-i-apaga" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 12.5h9l1-12.5"/></symbol>
+      <symbol id="en-i-sino" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2H5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+      <symbol id="en-i-prazo" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/></symbol>
+      <symbol id="en-i-baixa" viewBox="0 0 24 24"><path d="M12 4.5v10"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+      <symbol id="en-i-livro" viewBox="0 0 24 24"><path d="M5 5.5A2 2 0 0 1 7 3.5h12v15H7a2 2 0 0 0-2 2z"/><path d="M5 20.5v-15"/><path d="M9 8h6"/></symbol>
+      <symbol id="en-i-planilha" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M4.5 9h15M4.5 14.5h15M10 9v11.5"/></symbol>
+      <symbol id="en-i-clipe" viewBox="0 0 24 24"><path d="M18.5 11.5l-6.8 6.8a4 4 0 0 1-5.7-5.7l7.4-7.4a2.7 2.7 0 0 1 3.8 3.8l-7.2 7.2a1.3 1.3 0 0 1-1.9-1.9l6.5-6.5"/></symbol>
+      <symbol id="en-i-nuvem" viewBox="0 0 24 24"><path d="M7 18.5h10a4 4 0 0 0 .6-8 5.5 5.5 0 0 0-10.7 1.5A3.3 3.3 0 0 0 7 18.5z"/></symbol>
+      <symbol id="en-i-trilha" viewBox="0 0 24 24"><path d="M5 5.5h14M5 10h10M5 14.5h14M5 19h8"/></symbol>
+      <symbol id="en-i-conta" viewBox="0 0 24 24"><path d="M4.5 19.5c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/><circle cx="12" cy="8" r="3.8"/></symbol>
+    </defs>
+  </svg>
+  <div class="en-casca">
+    <div class="en-miolo" id="en-miolo">
+      <div class="en-larg en-volta">
+        <button type="button" class="en-volta-btn en-t" data-acao="painel"><svg class="en-ic" aria-hidden="true"><use href="#en-i-volta"/></svg>Painel administrativo</button>
+      </div>
+      <header class="en-topo">
+        <div class="en-larg en-topo-in">
+          <span class="en-marca"><span class="en-glifo" aria-hidden="true"><svg class="en-ic"><use href="#en-i-pilha"/></svg></span><span>Ensaio</span></span>
+          <div class="en-escopo">
+            <button type="button" class="en-escopo-btn en-t" id="en-escopo-btn" data-acao="menu-escopo" aria-haspopup="menu" aria-expanded="false"><span class="en-fav" id="en-escopo-fav" style="background:#5f6a64">6</span><span class="en-escopo-nome" id="en-escopo-nome">Todas as fontes</span><span class="en-escopo-curto" id="en-escopo-curto">Todas</span><svg class="en-ic" aria-hidden="true"><use href="#en-i-abre"/></svg></button>
+            <div class="en-menu" role="menu" aria-label="Escopo" id="en-escopo-menu"></div>
+          </div>
+          <nav class="en-nav" aria-label="Seções do Ensaio">
+            <button type="button" class="en-t" data-ir="1">Pilha</button>
+            <button type="button" class="en-t" data-ir="2">Ensaio</button>
+            <button type="button" class="en-t" data-ir="3"><span class="en-nav-ponto" aria-hidden="true"></span>Dia ruim</button>
+          </nav>
+          <span class="en-avatar" title="Lia Fernandes · Terra Ateliê" aria-label="Lia Fernandes">LF</span>
+        </div>
+      </header>
+
+      <div class="en-larg">
+        <div class="en-filtro">
+          <h1 class="en-titulo" id="en-titulo">A pilha<small id="en-titulo-sub">14 dias até sexta, 27/11 às 08:00</small></h1>
+          <span class="en-selo"><svg class="en-ic" aria-hidden="true"><use href="#en-i-selo"/></svg>Só o medido: tempo nunca ensaiado é «não sabemos»</span>
+          <button type="button" class="en-fontes-btn en-t" data-acao="fontes"><svg class="en-ic" aria-hidden="true"><use href="#en-i-folha"/></svg><span class="en-fontes-txt">De onde vêm os dados</span></button>
+        </div>
+
+        <!-- 1 · Pilha -->
+        <section class="en-tela" data-tela="1" aria-label="Pilha">
+          <div class="en-grade1">
+            <div class="en-esq">
+              <div class="en-cartao en-metricas" id="en-metricas" role="group" aria-label="Números da pilha"></div>
+              <article class="en-cartao en-prateleira" id="en-prateleira">
+                <div class="en-cartao-cab">
+                  <h2>A prateleira <span class="en-olho" style="margin-left:6px">um prato por dia</span></h2>
+                  <div class="en-legenda" aria-hidden="true">
+                    <span><svg class="en-leg-prato" viewBox="0 0 20 10"><g class="en-p" data-tipo="cru"><path class="en-p-corpo" d="M1 4v2.5c0 1.6 4 2.8 9 2.8s9-1.2 9-2.8V4"/><ellipse class="en-p-topo" cx="10" cy="4" rx="9" ry="2.8"/></g></svg><b class="en-leg-txt">cru<i class="en-leg-expl">: cópia feita</i></b></span>
+                    <span><svg class="en-leg-prato" viewBox="0 0 20 10"><g class="en-p" data-tipo="esm"><path class="en-p-corpo" d="M1 4v2.5c0 1.6 4 2.8 9 2.8s9-1.2 9-2.8V4"/><ellipse class="en-p-topo" cx="10" cy="4" rx="9" ry="2.8"/></g></svg><b class="en-leg-txt">esmaltado<i class="en-leg-expl">: voltou e conferiu</i></b></span>
+                    <span><svg class="en-leg-prato" viewBox="0 0 20 10"><g class="en-p" data-tipo="racha"><path class="en-p-corpo" d="M1 4v2.5c0 1.6 4 2.8 9 2.8s9-1.2 9-2.8V4"/><ellipse class="en-p-topo" cx="10" cy="4" rx="9" ry="2.8"/><path class="en-p-racha" d="M8 2l2 2-1.5 1.5 2 2"/></g></svg><b class="en-leg-txt">rachado<i class="en-leg-expl">: falhou</i></b></span>
+                  </div>
+                </div>
+                <div class="en-pilhas" id="en-pilhas"></div>
+                <div class="en-fora" id="en-fora"></div>
+                <div class="en-dica" id="en-dica" aria-hidden="true"></div>
+                <span class="en-oculto" id="en-dica-voz" aria-live="polite"></span>
+              </article>
+            </div>
+            <div class="en-dir" id="en-dir1"></div>
+          </div>
+        </section>
+
+        <!-- 2 · Ensaio -->
+        <section class="en-tela" data-tela="2" aria-label="Ensaio guiado">
+          <div class="en-grade2">
+              <article class="en-cartao en-bancada" id="en-bancada">
+                <div class="en-bancada-cab"><span class="en-olho" id="en-banc-olho">Ensaio de inscrições</span><span class="en-estado" id="en-banc-estado"></span></div>
+                <div class="en-prato-caixa" id="en-prato-caixa">
+                  <svg class="en-prato-svg" id="en-prato-svg" viewBox="0 0 240 240" aria-hidden="true"></svg>
+                  <div class="en-relogio" role="timer" aria-live="off"><span class="en-olho" id="en-rel-olho">tempo do ensaio</span><b class="en-tempo" id="en-tempo">17:40</b><small id="en-rel-sub">4 de 6 passos</small></div>
+                </div>
+                <div class="en-banc-acoes" id="en-banc-acoes">
+                  <button type="button" class="en-btn en-btn-sec" data-acao="pausar" id="en-btn-pausar"><svg class="en-ic" aria-hidden="true"><use href="#en-i-pausa"/></svg><span>Pausar</span></button>
+                  <button type="button" class="en-btn en-btn-leve" data-acao="recomecar"><svg class="en-ic" aria-hidden="true"><use href="#en-i-recomeca"/></svg>Recomeçar</button>
+                  <button type="button" class="en-btn en-btn-pri" data-acao="concluir" id="en-btn-concluir"><svg class="en-ic" aria-hidden="true"><use href="#en-i-check"/></svg>Concluir e esmaltar</button>
+                </div>
+                <div class="en-resultado" id="en-resultado" hidden role="status"></div>
+              </article>
+              <article class="en-cartao en-passos" id="en-passos">
+                <div class="en-cartao-cab">
+                  <h2 id="en-passos-titulo">Ensaio guiado · inscrições</h2>
+                  <div class="en-escopo en-dir-auto">
+                    <button type="button" class="en-btn en-btn-sec" id="en-fonte-btn" data-acao="menu-fonte" aria-haspopup="menu" aria-expanded="false"><svg class="en-ic" aria-hidden="true"><use href="#en-i-dados"/></svg>Trocar fonte</button>
+                    <div class="en-menu" role="menu" aria-label="Fonte do ensaio" id="en-fonte-menu" style="left:auto;right:0"></div>
+                  </div>
+                </div>
+                <ol class="en-passos-lista" id="en-passos-lista"></ol>
+                <div class="en-passos-pe" id="en-passos-pe"></div>
+              </article>
+              <article class="en-cartao en-historico">
+                <div class="en-cartao-cab"><h3 id="en-hist-titulo">Ensaios anteriores</h3></div>
+                <ol class="en-hist-lista" id="en-hist-lista"></ol>
+              </article>
+          </div>
+        </section>
+
+        <!-- 3 · Dia ruim -->
+        <section class="en-tela" data-tela="3" aria-label="Dia ruim">
+          <div class="en-cenarios" role="radiogroup" aria-label="Cenário" id="en-cenarios">
+            <button type="button" role="radio" data-cenario="hospedagem" aria-checked="true" aria-label="A hospedagem sumiu"><svg class="en-ic" aria-hidden="true"><use href="#en-i-servidor"/></svg><span class="en-cen-longo">A hospedagem sumiu</span><span class="en-cen-curto">Hospedagem</span></button>
+            <button type="button" role="radio" data-cenario="invasao" aria-checked="false" aria-label="Conta invadida apagou tudo"><svg class="en-ic" aria-hidden="true"><use href="#en-i-chave"/></svg><span class="en-cen-longo">Conta invadida apagou tudo</span><span class="en-cen-curto">Invasão</span></button>
+            <button type="button" role="radio" data-cenario="engano" aria-checked="false" aria-label="Um pedido apagado por engano"><svg class="en-ic" aria-hidden="true"><use href="#en-i-apaga"/></svg><span class="en-cen-longo">Um pedido apagado por engano</span><span class="en-cen-curto">Pedido apagado</span></button>
+          </div>
+          <div class="en-grade3">
+            <div>
+              <article class="en-cartao en-heroi" id="en-heroi" aria-live="polite">
+                <span class="en-olho" id="en-heroi-olho">Se fosse agora · 27/11, 08:00</span>
+                <p class="en-frase" id="en-frase"></p>
+                <div class="en-tres" id="en-tres"></div>
+                <div class="en-linha-volta">
+                  <div class="en-lv-cab"><span class="en-olho">A volta, uma fonte por vez</span><button type="button" class="en-q en-t" data-q="volta" aria-expanded="false" aria-label="Como se conta a volta">?</button></div>
+                  <div class="en-lv-trilho" id="en-lv-trilho"></div>
+                  <div class="en-lv-eixo"><span>agora</span><span id="en-lv-fim">+3 h 10 min</span></div>
+                </div>
+              </article>
+              <article class="en-cartao en-ruim-tab">
+                <div class="en-ruim-cab"><span class="en-olho">Fonte</span><span class="en-olho">Perderia · desde a última cópia</span><span class="en-olho">Demoraria · pelo último ensaio</span><span class="en-olho">Volta de</span></div>
+                <div id="en-ruim-linhas"></div>
+              </article>
+            </div>
+            <div class="en-dir">
+              <article class="en-cartao en-lado">
+                <span class="en-olho">O que encurtaria o dia ruim</span>
+                <ul class="en-ajuda-lista" id="en-ajuda"></ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <footer class="en-rodape">
+          <span class="en-selo"><svg class="en-ic" aria-hidden="true"><use href="#en-i-selo"/></svg>O Ensaio não abre o conteúdo das cópias: conta registros e mostra nomes mascarados.</span>
+          <span class="en-mono">atualizado às 08:00</span>
+          <span class="en-rodape-acoes">
+            <button type="button" class="en-t" data-acao="csv"><svg class="en-ic" aria-hidden="true"><use href="#en-i-baixa"/></svg>Exportar CSV</button>
+            <button type="button" class="en-t" data-acao="como"><svg class="en-ic" aria-hidden="true"><use href="#en-i-livro"/></svg>Como funciona</button>
+            <button type="button" class="en-t" data-acao="fontes"><svg class="en-ic" aria-hidden="true"><use href="#en-i-folha"/></svg>De onde vêm os dados</button>
+          </span>
+        </footer>
+      </div>
+    </div>
+
+    <div class="en-veu" data-acao="fechar-folha"></div>
+    <aside class="en-folha" id="en-folha" role="dialog" aria-modal="true" aria-labelledby="en-folha-titulo">
+      <div class="en-puxador" aria-hidden="true"></div>
+      <div class="en-folha-topo">
+        <h2 id="en-folha-titulo">De onde vêm os dados</h2>
+        <button type="button" class="en-fechar" data-acao="fechar-folha" aria-label="Fechar"><svg class="en-ic" aria-hidden="true"><use href="#en-i-x"/></svg></button>
+      </div>
+      <div class="en-folha-corpo">
+        <section class="en-folha-sec">
+          <h3>Fontes</h3>
+          <ul class="en-fonte-lista">
+            <li><span class="en-fonte-ic"><svg class="en-ic" aria-hidden="true"><use href="#en-i-trilha"/></svg></span><b>Relatório de cada cópia</b><span>Data, tamanho, lugar e resultado, gravados pela própria cópia ao terminar. <code>frequência: a cada cópia</code></span></li>
+            <li><span class="en-fonte-ic"><svg class="en-ic" aria-hidden="true"><use href="#en-i-nuvem"/></svg></span><b>Armazenamento de objetos</b><span>Confere se o arquivo da cópia está lá e quanto pesa, nas duas contas. <code>frequência: a cada hora</code></span></li>
+            <li><span class="en-fonte-ic"><svg class="en-ic" aria-hidden="true"><use href="#en-i-dados"/></svg></span><b>Contagens por consulta simples</b><span>Quantos registros há no original e na cópia restaurada; nunca o conteúdo. <code>frequência: no ensaio</code></span></li>
+            <li><span class="en-fonte-ic"><svg class="en-ic" aria-hidden="true"><use href="#en-i-relogio"/></svg></span><b>Registro do ensaio</b><span>Metade automático (cronômetro, contagens), metade marcado à mão (os passos). <code>frequência: uma vez por mês, por fonte</code></span></li>
+            <li><span class="en-fonte-ic"><svg class="en-ic" aria-hidden="true"><use href="#en-i-conta"/></svg></span><b>Trilha do painel</b><span>Quem ensaiou cada fonte e quando. <code>frequência: a cada ensaio</code></span></li>
+          </ul>
+        </section>
+        <section class="en-folha-sec">
+          <h3>O que não se guarda</h3>
+          <p class="en-nao-guarda">O Ensaio nunca guarda nem mostra o conteúdo das cópias. Na conferência, só contagens e nomes mascarados, como «M. S.».</p>
+        </section>
+        <section class="en-folha-sec">
+          <h3>O azulejo</h3>
+          <div class="en-azulejo" id="en-azulejo"></div>
+          <h3 style="margin-top:18px">Troca com</h3>
+          <ul class="en-troca">
+            <li><b>Sino</b><span>recebe: cópia que falhou; fonte sem ensaio há 30 dias.</span></li>
+            <li><b>Prazo</b><span>recebe a data do próximo ensaio de cada fonte, que vira vencimento.</span></li>
+            <li><b>Mosaico</b><span>lê o azulejo e mostra na entrada do painel.</span></li>
+          </ul>
+        </section>
+      </div>
+    </aside>
+    <div class="en-aviso" id="en-aviso" role="status" aria-live="polite"><span class="en-aviso-txt" id="en-aviso-txt"></span><button type="button" data-acao="desfazer" hidden>Desfazer</button><button type="button" class="en-aviso-x" data-acao="fechar-aviso" aria-label="Fechar aviso"><svg class="en-ic" aria-hidden="true"><use href="#en-i-x"/></svg></button></div>
+  </div>
+</main>
+<script id="app-script">
+// Ensaio: o app sozinho. Os dados são fictícios e vivem na memória; nada sai da página.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var calmo = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // ── ajudantes de DOM: texto entra sempre como texto ──
+  function h(tag, attrs, filhos) {
+    var n = document.createElement(tag), k;
+    for (k in attrs || {}) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    [].concat(filhos || []).forEach(function (f) { if (f != null && f !== false) n.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+    return n;
+  }
+  function s(tag, attrs) { var n = document.createElementNS(SVGNS, tag), k; for (k in attrs || {}) if (attrs[k] != null) n.setAttribute(k, attrs[k]); return n; }
+  function ic(nome) { var v = s("svg", {"class": "en-ic", "aria-hidden": "true"}); v.appendChild(s("use", {href: "#en-i-" + nome})); return v; }
+  function $(sel, raiz) { return (raiz || app).querySelector(sel); }
+  function todos(sel, raiz) { return Array.prototype.slice.call((raiz || app).querySelectorAll(sel)); }
+  function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function texto(id, t) { var n = document.getElementById(id); if (n) n.textContent = t; }
+
+  // ── o tempo da maquete: sexta-feira, 27/11/2026, 08:00 ──
+  var HOJE = new Date(2026, 10, 27);
+  var DIAS = 14;
+  var SEM = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  function dia(off) { var d = new Date(HOJE); d.setDate(d.getDate() + off); return d; }
+  function dd(n) { return (n < 10 ? "0" : "") + n; }
+  function dataCurta(off) { var d = dia(off); return dd(d.getDate()) + "/" + dd(d.getMonth() + 1); }
+  function horaMenos(horas) { var m = 8 * 60 - Math.round(horas * 60); while (m < 0) m += 1440; return dd(Math.floor(m / 60)) + ":" + dd(m % 60); }
+  function fmtMin(min) {
+    if (min == null) return "não sabemos";
+    min = Math.round(min);
+    // número e unidade nunca se separam na quebra de linha (espaço inseparável)
+    if (min < 60) return min + "\u00a0min";
+    var hh = Math.floor(min / 60), mm = min % 60;
+    return hh + "\u00a0h" + (mm ? "\u00a0" + mm + "\u00a0min" : "");
+  }
+  function fmtHoras(hr) {
+    if (hr <= 0) return "nada";
+    if (hr < 1) return Math.round(hr * 60) + "\u00a0min";
+    if (hr < 24) return (Math.round(hr * 10) / 10 + "").replace(".", ",") + "\u00a0h";
+    var d = Math.floor(hr / 24), r = Math.round(hr - d * 24);
+    return d + (d === 1 ? "\u00a0dia" : "\u00a0dias") + (r ? " e " + r + "\u00a0h" : "");
+  }
+  function milhar(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function decimal(n, casas) { return n.toFixed(casas).replace(".", ","); }
+  function extenso(n) { return ["nenhuma", "uma", "duas", "três", "quatro", "cinco", "seis"][n] || String(n); }
+  function extensoM(n) { return ["nenhum", "um", "dois", "três", "quatro", "cinco", "seis"][n] || String(n); }
+
+  // ── escopos (o seletor do topo) ──
+  var ESCOPOS = [
+    {id: "todas", nome: "Todas as fontes", curto: "Todas", letra: "6", cor: "#5f6a64"},
+    {id: "terra", nome: "terraatelie.com.br", curto: "Loja", letra: "T", cor: "#b4562f"},
+    {id: "cafe", nome: "cafecomprosa.com.br", curto: "Blog", letra: "C", cor: "#8a5a2b"},
+    {id: "oficinas", nome: "oficinasdoterra.com.br", curto: "Oficinas", letra: "O", cor: "#5d7233"},
+    {id: "app", nome: "App Terra Oficinas", curto: "App", letra: "A", cor: "#3f5f8f"}
+  ];
+
+  // ── as seis fontes da casa ──
+  // original: onde mora o dado; copias: onde há cópia (ha = horas desde a última cópia, contadas das 08:00 de hoje);
+  // historico: ensaios feitos (d = dias a partir de hoje, negativo), o primeiro é o último ensaio.
+  var FONTES = [
+    {id: "inscricoes", nome: "Inscrições", curto: "inscrições", art: "as", partitivo: "de inscrições", escopos: ["oficinas", "app"], contagem: 1284, unidade: "registros", mb: 2.1, freq: "diária, 03:00",
+      original: "hospedagem", copias: [{lugar: "armazenamento", ha: 5}, {lugar: "outra conta", ha: 5, fora: true}],
+      historico: [{d: -41, min: 26, quem: "Marina Couto", de: "armazenamento"}, {d: -73, min: 31, quem: "Marina Couto", de: "armazenamento"}, {d: -107, min: 34, quem: "Davi Reis", de: "armazenamento"}], falhas: {}},
+    {id: "pedidos", nome: "Pedidos da loja", curto: "pedidos", art: "os", partitivo: "de pedidos", escopos: ["terra"], contagem: 3912, unidade: "pedidos", mb: 18.4, freq: "a cada hora",
+      original: "hospedagem", copias: [{lugar: "armazenamento", ha: 1}, {lugar: "outra conta", ha: 1, fora: true}],
+      historico: [{d: -9, min: 11, quem: "Davi Reis", de: "outra conta"}, {d: -38, min: 14, quem: "Davi Reis", de: "outra conta"}, {d: -66, min: 15, quem: "Davi Reis", de: "armazenamento"}], falhas: {}},
+    {id: "clube", nome: "Clube do Barro", curto: "Clube do Barro", art: "o", partitivo: "do Clube do Barro", escopos: ["terra"], contagem: 212, unidade: "assinaturas", mb: 0.41, freq: "diária, 04:00",
+      original: "hospedagem", copias: [{lugar: "hospedagem", ha: 4, rotulo: "cópia na própria hospedagem"}, {lugar: "armazenamento", ha: 4}],
+      historico: [{d: -5, min: 9, quem: "Marina Couto", de: "armazenamento"}, {d: -34, min: 12, quem: "Marina Couto", de: "armazenamento"}], falhas: {}},
+    {id: "boletim", nome: "Lista do boletim", curto: "lista do boletim", art: "a", partitivo: "da lista do boletim", escopos: ["cafe"], contagem: 2870, unidade: "contatos", mb: 1.1, freq: "diária, 04:00",
+      original: "hospedagem", copias: [{lugar: "armazenamento", ha: 4}, {lugar: "disco do ateliê", ha: 106, fora: true}],
+      historico: [{d: -12, min: 7, quem: "Davi Reis", de: "armazenamento"}, {d: -42, min: 9, quem: "Davi Reis", de: "armazenamento"}], falhas: {}},
+    {id: "fotos", nome: "Fotos das peças", curto: "fotos das peças", art: "as", partitivo: "de fotos das peças", escopos: ["terra"], contagem: 3406, unidade: "arquivos", mb: 14000, freq: "diária, 05:00",
+      original: "hospedagem", copias: [{lugar: "armazenamento", ha: 3}, {lugar: "disco do ateliê", ha: 106, fora: true}],
+      historico: [{d: -22, min: 72, quem: "Davi Reis", de: "armazenamento"}, {d: -52, min: 80, quem: "Davi Reis", de: "armazenamento"}], falhas: {10: "sem espaço no destino"}},
+    {id: "repos", nome: "Repositórios", curto: "repositórios", art: "os", partitivo: "de código", escopos: ["terra", "cafe", "oficinas", "app"], contagem: 5, unidade: "repositórios", mb: 310, freq: "diária, 03:30",
+      original: "repositório", religa: true, copias: [{lugar: "armazenamento", ha: 4.5}, {lugar: "disco do ateliê", ha: 106, fora: true}],
+      historico: [{d: -3, min: 65, quem: "Davi Reis", de: "repositório"}, {d: -31, min: 71, quem: "Davi Reis", de: "repositório"}], falhas: {}}
+  ];
+  var FORA = [
+    {id: "planilha", nome: "Planilha de turmas", onde: "na conta pessoal da Marina", lugar: "conta pessoal", escopos: ["oficinas"], icone: "planilha"},
+    {id: "anexos", nome: "Anexos das inscrições", onde: "só na hospedagem, sem cópia", lugar: "hospedagem", escopos: ["oficinas", "app"], icone: "clipe"}
+  ];
+  // o que a conferência mostra (mascarado) em cada fonte
+  var CONFERE = {
+    inscricoes: {amostra: [["M. S.", "Torno, sábado"], ["J. M.", "Esmaltação, quinta"], ["R. S.", "Torno, sábado"], ["T. C.", "Queima, domingo"], ["A. F.", "Torno, terça"]],
+      ultimo: "26/11 às 22:47 · «Torno, sábado» · J. M.", site: "teste.oficinasdoterra.com.br/inscricao", siteTxt: "a página de inscrição abre e lista a turma de sábado"},
+    pedidos: {amostra: [["J. M.", "pedido 3.874"], ["R. S.", "pedido 3.640"], ["T. C.", "pedido 3.901"], ["B. A.", "pedido 3.512"], ["H. P.", "pedido 3.777"]],
+      ultimo: "27/11 às 06:52 · pedido 3.912 · R. D.", site: "teste.terraatelie.com.br/conta/pedidos", siteTxt: "a área de pedidos abre com os pedidos de ontem"},
+    clube: {amostra: [["C. M.", "desde 03/2025"], ["R. D.", "desde 08/2025"], ["P. V.", "desde 11/2026"], ["J. B.", "desde 01/2026"], ["H. P.", "desde 06/2025"]],
+      ultimo: "25/11 às 17:10 · assinatura nova · P. V.", site: "teste.terraatelie.com.br/clube", siteTxt: "a página do clube mostra a peça de dezembro"},
+    boletim: {amostra: [["j***@", "desde 2024"], ["r***@", "desde 2025"], ["a***@", "desde 2026"], ["c***@", "desde 2023"], ["h***@", "desde 2025"]],
+      ultimo: "26/11 às 19:05 · inscrição nova · A. F.", site: "teste.cafecomprosa.com.br/boletim", siteTxt: "o formulário do boletim abre e aceita um teste"},
+    fotos: {amostra: [["vaso-grande-0412", "2,8 MB"], ["caneca-0907", "3,1 MB"], ["prato-raso-1188", "2,4 MB"], ["tigela-0233", "2,9 MB"], ["moringa-0561", "3,3 MB"]],
+      ultimo: "26/11 às 16:30 · prato-raso-1188", site: "teste.terraatelie.com.br/colecao/pratos", siteTxt: "as fotos da coleção aparecem inteiras"},
+    repos: {amostra: [["loja", "v3.8"], ["blog", "build 212"], ["oficinas", "build 98"], ["app", "2.4.1"], ["painel", "build 41"]],
+      ultimo: "26/11 às 21:40 · último envio da loja", site: "teste.terraatelie.com.br", siteTxt: "os sites de teste sobem a partir do repositório"}
+  };
+
+  // ── contas: tudo o que aparece em mais de uma tela sai daqui ──
+  function porId(id) { for (var i = 0; i < FONTES.length; i++) if (FONTES[i].id === id) return FONTES[i]; return null; }
+  function ultimo(f) { return f.historico[0] || null; }
+  function diasSemEnsaio(f) { var u = ultimo(f); return u ? -u.d : null; }
+  function provada(f) { var n = diasSemEnsaio(f); return n != null && n <= 30; }
+  function regra321(f) {
+    var lugares = {}; lugares[f.original] = 1; f.copias.forEach(function (c) { lugares[c.lugar] = 1; });
+    return {tres: 1 + f.copias.length >= 3, dois: Object.keys(lugares).length >= 2, um: f.copias.some(function (c) { return c.fora; })};
+  }
+  function noEscopo(lista) { return lista.filter(function (x) { return ui.escopo === "todas" || x.escopos.indexOf(ui.escopo) >= 0; }); }
+  function tamanho(f, i) {
+    var mb = f.mb * (1 - (DIAS - 1 - i) * 0.0035);
+    if (mb >= 1000) return decimal(mb / 1000, 1) + " GB";
+    if (mb < 1) return Math.round(mb * 1000) + " KB";
+    return decimal(mb, 1) + " MB";
+  }
+  // tipo de cada prato: cru, esmaltado (cópia daquele dia restaurada num ensaio) ou rachado (falhou)
+  function prato(f, i) {
+    if (f.falhas[i]) return {tipo: "racha", motivo: f.falhas[i]};
+    var off = i - (DIAS - 1);
+    for (var k = 0; k < f.historico.length; k++) if (f.historico[k].d === off) return {tipo: "esm", ensaio: f.historico[k]};
+    return {tipo: "cru"};
+  }
+  function copiasDe(f) {
+    var ok = 0, total = 0, falhas = [];
+    for (var i = 0; i < DIAS; i++) { total++; if (f.falhas[i]) falhas.push(i); else ok++; }
+    return {ok: ok, total: total, falhas: falhas};
+  }
+  // artigo e concordância: "da outra conta", "ao Clube do Barro", "as inscrições estão provadas"
+  var LUGAR_FEM = {"outra conta": 1, "hospedagem": 1, "conta pessoal": 1};
+  function doLugar(l) { return (LUGAR_FEM[l] ? "da " : "do ") + l; }
+  function noLugar(l) { return (LUGAR_FEM[l] ? "na " : "no ") + l; }
+  function maiuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function oNome(f) { return f.art + " " + f.curto; }
+  function aoNome(f) { return {o: "ao", a: "à", os: "aos", as: "às"}[f.art] + " " + f.curto; }
+  function plural(f) { return f.art.length === 2; }
+  function provadoTxt(f) { return "provad" + f.art.charAt(0) + (plural(f) ? "s" : ""); }
+  function delaTxt(f) { return {o: "dele", a: "dela", os: "deles", as: "delas"}[f.art]; }
+  function rotuloCopia(c) { return c.ha < 24 ? "cópia das " + horaMenos(c.ha) : "cópia de " + SEM[dia(-Math.round(c.ha / 24)).getDay()] + ", " + dataCurta(-Math.round(c.ha / 24)); }
+
+  // ── os cenários do Dia ruim ──
+  var CENARIOS = {
+    hospedagem: {nome: "A hospedagem sumiu", some: ["hospedagem"], olho: "Se a hospedagem sumisse agora"},
+    invasao: {nome: "Conta invadida apagou tudo", some: ["hospedagem", "armazenamento"], olho: "Se alguém entrasse na conta e apagasse tudo"},
+    engano: {nome: "Um pedido apagado por engano", some: [], so: "pedidos", olho: "Se um pedido fosse apagado por engano agora"}
+  };
+  function simular(cid) {
+    var c = CENARIOS[cid], linhas = [];
+    noEscopo(FONTES).forEach(function (f) {
+      var u = ultimo(f), r = {f: f, afetada: false, perda: 0, tempo: null, de: ""};
+      if (c.so) {
+        if (f.id === c.so) {
+          var m = f.copias.reduce(function (a, x) { return x.ha < a.ha ? x : a; });
+          // um registro só: volta aquele pedido da cópia mais nova (restaurada no teste, como no ensaio); perde-se no
+          // máximo esse pedido, se ele nasceu depois da cópia. Nada mais é tocado.
+          r.afetada = true; r.so = true; r.perda = m.ha; r.horaCopia = horaMenos(m.ha); r.tempo = u ? u.min : null;
+          r.de = m.lugar + ", " + rotuloCopia(m) + " · só este registro volta";
+        }
+      } else if (c.some.indexOf(f.original) >= 0) {
+        var sobra = f.copias.filter(function (x) { return c.some.indexOf(x.lugar) < 0; });
+        r.afetada = true;
+        if (!sobra.length) { r.perda = null; r.de = "nenhum lugar sobra"; }
+        else {
+          var melhor = sobra.reduce(function (a, x) { return x.ha < a.ha ? x : a; });
+          r.perda = melhor.ha; r.de = melhor.lugar + ", " + rotuloCopia(melhor);
+          r.tempo = u && sobra.some(function (x) { return x.lugar === u.de; }) ? u.min : null;
+          r.semEnsaioDali = r.tempo == null; r.lugarQueSobra = melhor.lugar;
+        }
+      } else if (f.religa && c.some.indexOf("hospedagem") >= 0) {
+        r.afetada = true; r.perda = 0; r.tempo = u ? u.min : null; r.de = "o próprio repositório: os sites sobem de novo";
+      }
+      linhas.push(r);
+    });
+    var fora = noEscopo(FORA).map(function (x) { return {x: x, perde: c.some.indexOf(x.lugar) >= 0}; });
+    var afetadas = linhas.filter(function (r) { return r.afetada; });
+    var soma = 0, naoSabe = 0, naoVolta = 0, maior = null;
+    afetadas.forEach(function (r) {
+      if (r.perda === null) { naoVolta++; return; }
+      if (r.tempo == null) naoSabe++; else soma += r.tempo;
+      if (r.perda > 0 && (!maior || r.perda > maior.perda)) maior = r;
+    });
+    fora.forEach(function (o) { if (o.perde) naoVolta++; });
+    return {c: c, id: cid, linhas: linhas, fora: fora, afetadas: afetadas, soma: soma, naoSabe: naoSabe, naoVolta: naoVolta, maior: maior};
+  }
+  function frase(r) {
+    if (!r.afetadas.length && !r.naoVolta) return ["Nada deste escopo depende do que sumiu."];
+    var p = [];
+    if (r.naoSabe) p.push(r.soma ? ["voltaríamos em pelo menos ", fmtMin(r.soma), ", e de " + extenso(r.naoSabe) + (r.naoSabe > 1 ? " fontes" : " fonte") + " não sabemos quanto demora"] : ["não sabemos em quanto tempo voltaríamos"]);
+    else if (r.afetadas.length) p.push(["voltaríamos em cerca de ", fmtMin(r.soma)]);
+    p.push(!r.maior ? ["não perderíamos nada"]
+      : r.maior.so ? ["perderíamos no máximo ", "este pedido", ", se ele entrou depois da cópia das " + r.maior.horaCopia]
+      : ["perderíamos até ", fmtHoras(r.maior.perda) + " " + r.maior.f.partitivo]);
+    p.push([r.naoVolta === 0 ? "nada fica para trás" : r.naoVolta === 1 ? "uma coisa não volta" : extenso(r.naoVolta) + " coisas não voltam"]);
+    return p;
+  }
+  // a frase como nós (o número em negrito), com a primeira letra maiúscula
+  function fraseNos(r, alvo) {
+    limpar(alvo);
+    var partes = frase(r);
+    if (typeof partes[0] === "string") { alvo.textContent = partes[0]; return; }
+    partes.forEach(function (seg, i) {
+      seg.forEach(function (t, k) {
+        if (i === 0 && k === 0) t = t.charAt(0).toUpperCase() + t.slice(1);
+        // a serif do sistema desenha o espaço inseparável largo; aqui o número já mora num <b> que não quebra
+        t = t.replace(/\u00a0/g, " ");
+        alvo.appendChild(k === 1 ? h("b", {text: t}) : document.createTextNode(t));
+      });
+      alvo.appendChild(document.createTextNode(i < partes.length - 1 ? "; " : "."));
+    });
+  }
+  function provadas(lista) { return lista.filter(provada).length; }
+  // "provada hoje" é 0 dias, não "nunca": só a fonte sem ensaio nenhum passa à frente de todas
+  function diasParaOrdem(f) { var n = diasSemEnsaio(f); return n == null ? 9999 : n; }
+  function piorFonte(lista) { return lista.slice().sort(function (a, b) { return diasParaOrdem(b) - diasParaOrdem(a); })[0]; }
+
+  // ── estado da interface ──
+  var ui = {estado: 0, escopo: "todas", cenario: "hospedagem", fonte: "inscricoes", escolhido: {}, desfazer: null, relogioAviso: 0, ultimaFolha: null, quadro: 0, deitada: null, novo: null};
+  function deitada() { return app.clientWidth <= 700; }
+
+  // ── balões "?" ──
+  var Q = {
+    provadas: "Provada é a fonte que voltou num ambiente de teste e conferiu com o original nos últimos 30 dias. Cópia feita sem ensaio não conta.",
+    copias: "Um prato por fonte por dia: a última cópia do dia (nas fontes copiadas de hora em hora). Falha é cópia que não terminou ou não chegou ao destino.",
+    volta: "Soma dos tempos do último ensaio de cada fonte atingida, uma de cada vez, como se faz no ensaio. Fonte sem ensaio a partir de um lugar que sobra entra como «não sabemos», nunca como estimativa.",
+    fora: "Dados da casa que nenhuma cópia alcança. Ficam aqui até alguém pôr na pilha.",
+    perda: "Perda é o tempo entre a última cópia que sobra e agora (08:00). O que entrou depois dela teria de ser refeito à mão."
+  };
+  function fecharBalao() {
+    var b = $(".en-balao"); if (b) b.parentNode.removeChild(b);
+    todos('.en-q[aria-expanded="true"]').forEach(function (q) { q.setAttribute("aria-expanded", "false"); });
+  }
+  function abrirBalao(q) {
+    var aberto = q.getAttribute("aria-expanded") === "true";
+    fecharBalao();
+    if (aberto) return;
+    var dono = q.closest(".en-cartao") || app, rq = q.getBoundingClientRect(), rd = dono.getBoundingClientRect();
+    var b = h("div", {"class": "en-balao", role: "note", id: "en-balao", text: Q[q.getAttribute("data-q")] || ""});
+    dono.appendChild(b);
+    var x = Math.max(8, Math.min(rq.left - rd.left - 12, rd.width - b.offsetWidth - 8));
+    b.style.left = x + "px"; b.style.top = (rq.bottom - rd.top + 8) + "px";
+    q.setAttribute("aria-expanded", "true"); q.setAttribute("aria-describedby", "en-balao");
+  }
+  function botaoQ(chave, rotulo) { return h("button", {type: "button", "class": "en-q en-t", "data-q": chave, "aria-expanded": "false", "aria-label": rotulo, text: "?"}); }
+  function estadoChip(tipo, txt) {
+    var nome = tipo === "ok" ? "check" : tipo === "atencao" ? "alerta" : "relogio";
+    return h("span", {"class": "en-estado", "data-tipo": tipo}, [ic(nome), txt]);
+  }
+  function rotuloEnsaio(f) {
+    var n = diasSemEnsaio(f);
+    if (n == null) return estadoChip("atencao", "nunca ensaiada");
+    if (n === 0) return estadoChip("ok", "provada hoje");
+    return n <= 30 ? estadoChip("ok", "provada há " + n + (n === 1 ? "\u00a0dia" : "\u00a0dias")) : estadoChip("atencao", "há " + n + "\u00a0dias sem ensaio");
+  }
+
+  // ── 1 · a pilha ──
+  function desenharMetricas() {
+    var fs = noEscopo(FONTES), alvo = limpar($("#en-metricas"));
+    var cop = fs.reduce(function (a, f) { var c = copiasDe(f); a.ok += c.ok; a.total += c.total; c.falhas.forEach(function (i) { a.falhas.push(f.curto + ", " + dataCurta(i - (DIAS - 1))); }); return a; }, {ok: 0, total: 0, falhas: []});
+    var sim = simular("hospedagem"), fora = noEscopo(FORA).length, p = provadas(fs);
+    var itens = [
+      ["provadas", "Fontes provadas", [String(p), h("small", {text: "de " + fs.length})], "ensaio nos últimos 30 dias", p === fs.length ? "bom" : ""],
+      ["copias", "Cópias em 14 dias", [String(cop.ok), h("small", {text: "de " + cop.total})], cop.falhas.length ? cop.falhas.length + " falhou · " + cop.falhas[0] : "nenhuma falhou", ""],
+      ["volta", "Tempo de volta", [fmtMin(sim.soma)], sim.naoSabe ? "e " + extensoM(sim.naoSabe) + " não sabemos" : "medido, se a hospedagem sumisse", ""],
+      ["fora", "Fora da pilha", [String(fora)], fora === 1 ? "coisa que ninguém copia" : "coisas que ninguém copia", ""]
+    ];
+    itens.forEach(function (m) {
+      alvo.appendChild(h("div", {"class": "en-metrica", "data-tom": m[4] || null}, [
+        h("div", {"class": "en-metrica-olho"}, [h("span", {"class": "en-olho", text: m[1]}), botaoQ(m[0], "Como se conta: " + m[1])]),
+        h("b", {"class": "en-grande"}, m[2]),
+        h("span", {"class": "en-metrica-sub", text: m[3]})
+      ]));
+    });
+  }
+  // um prato em pé (pilha) ou deitado no escorredor (celular)
+  var P = {rx: 46, ry: 11, esp: 6, passo: 9.5};
+  function pratoSvg(f, i, x, y, deit) {
+    var info = prato(f, i), g = s("g", {"class": "en-p", "data-tipo": info.tipo, "data-i": i});
+    if (deit) {
+      g.appendChild(s("ellipse", {"class": "en-p-corpo", cx: x + 2.5, cy: y, rx: 10.5, ry: 29}));
+      g.appendChild(s("ellipse", {"class": "en-p-topo", cx: x, cy: y, rx: 10, ry: 29}));
+      g.appendChild(s("ellipse", {"class": "en-p-poco", cx: x, cy: y, rx: 5.8, ry: 17}));
+      g.appendChild(s("circle", {"class": "en-p-grao", cx: x - 3, cy: y - 9, r: 1.1}));
+      g.appendChild(s("circle", {"class": "en-p-grao", cx: x + 4, cy: y + 12, r: 1}));
+      g.appendChild(s("path", {"class": "en-p-brilho", d: "M" + (x - 5) + " " + (y - 19) + "q-2 8 -1 16"}));
+      g.appendChild(s("path", {"class": "en-p-racha", d: "M" + (x + 2) + " " + (y - 28) + "l-4 7 5 4 -4 8"}));
+      g.appendChild(s("ellipse", {"class": "en-p-marca", cx: x, cy: y, rx: 13.5, ry: 32.5}));
+    } else {
+      var cx = 60, l = cx - P.rx, r = cx + P.rx;
+      g.appendChild(s("path", {"class": "en-p-corpo", d: "M" + l + " " + y + "v" + P.esp + "A" + P.rx + " " + P.ry + " 0 0 0 " + r + " " + (y + P.esp) + "v-" + P.esp + "Z"}));
+      g.appendChild(s("ellipse", {"class": "en-p-topo", cx: cx, cy: y, rx: P.rx, ry: P.ry}));
+      g.appendChild(s("ellipse", {"class": "en-p-poco", cx: cx, cy: y + .5, rx: 27, ry: 6.2}));
+      g.appendChild(s("circle", {"class": "en-p-grao", cx: cx - 18 + (i * 7) % 30, cy: y - 3, r: 1.1}));
+      g.appendChild(s("circle", {"class": "en-p-grao", cx: cx + 22 - (i * 5) % 14, cy: y + 2, r: 1}));
+      g.appendChild(s("path", {"class": "en-p-brilho", d: "M" + (cx - 34) + " " + (y - 3) + "Q" + (cx - 24) + " " + (y - 9.5) + " " + (cx - 6) + " " + (y - 10)}));
+      g.appendChild(s("path", {"class": "en-p-racha", d: "M" + (cx + 14) + " " + (y - 10.5) + "l-5 4 6 3 -4 5"}));
+      g.appendChild(s("ellipse", {"class": "en-p-marca", cx: cx, cy: y + 2, rx: P.rx + 4, ry: P.ry + 4}));
+    }
+    if (ui.novo === f.id && i === DIAS - 1) g.setAttribute("data-novo", "");
+    return g;
+  }
+  function pilhaSvg(f, deit) {
+    var v, i;
+    if (deit) {
+      var W = 18 + DIAS * 27, H = 88;
+      v = s("svg", {"class": "en-pilha-svg", viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true"});
+      v.appendChild(s("rect", {x: 4, y: 69, width: W - 8, height: 5, rx: 2.5, style: "fill:var(--en-tabua)"}));
+      for (i = DIAS - 1; i >= 0; i--) {
+        var x = 22 + (DIAS - 1 - i) * 27;
+        v.appendChild(pratoSvg(f, i, x, 38, true));
+        var t = s("text", {x: x, y: 86, "text-anchor": "middle", style: "font:600 10px var(--en-mono);fill:var(--en-suave)"});
+        t.textContent = String(dia(i - (DIAS - 1)).getDate());
+        v.appendChild(t);
+      }
+    } else {
+      var Hh = Math.round((DIAS - 1) * P.passo + P.ry * 2 + P.esp + 14);
+      v = s("svg", {"class": "en-pilha-svg", viewBox: "0 0 120 " + Hh, "aria-hidden": "true"});
+      for (i = 0; i < DIAS; i++) v.appendChild(pratoSvg(f, i, 0, Hh - P.ry - P.esp - 3 - i * P.passo, false));
+    }
+    return v;
+  }
+  function desenharPilhas() {
+    var fs = noEscopo(FONTES), alvo = limpar($("#en-pilhas")), deit = deitada();
+    ui.deitada = deit;
+    alvo.style.setProperty("--en-n", fs.length);
+    fs.forEach(function (f) {
+      var r = regra321(f), c = copiasDe(f), esm = 0;
+      for (var i = 0; i < DIAS; i++) if (prato(f, i).tipo === "esm") esm++;
+      var caixa = h("div", {"class": "en-pilha-caixa", "data-toque-conjunto": "", tabindex: "0", role: "group", "data-fonte": f.id,
+        "aria-label": "Pilha de " + f.curto + ": " + c.ok + " cópias em 14 dias, " + esm + (esm === 1 ? " esmaltada" : " esmaltadas") + (c.falhas.length ? ", " + c.falhas.length + " rachada" : "") + ". Use as setas para percorrer os dias."}, pilhaSvg(f, deit));
+      var u = ultimo(f);
+      alvo.appendChild(h("div", {"class": "en-coluna", "data-fonte": f.id}, [
+        h("div", {"class": "en-col-cab"}, [h("div", {"class": "en-col-nome", text: f.nome}), h("span", {"class": "en-col-meta", text: milhar(f.contagem) + " " + f.unidade}), h("span", {"class": "en-col-meta", text: f.freq})]),
+        caixa,
+        h("div", {"class": "en-tabua", "aria-hidden": "true"}),
+        h("div", {"class": "en-321", role: "list", "aria-label": "Regra 3-2-1"}, [
+          h("span", {"class": "en-marca321", role: "listitem", "data-ok": String(r.tres), title: r.tres ? "Três cópias, contando o original" : "Menos de três cópias"}, [h("b", {text: "3"}), h("span", {text: "cópias"}), h("i", {"class": "en-oculto", text: r.tres ? " sim" : " não"})]),
+          h("span", {"class": "en-marca321", role: "listitem", "data-ok": String(r.dois), title: r.dois ? "Em dois lugares" : "Tudo num lugar só"}, [h("b", {text: "2"}), h("span", {text: "lugares"}), h("i", {"class": "en-oculto", text: r.dois ? " sim" : " não"})]),
+          h("span", {"class": "en-marca321", role: "listitem", "data-ok": String(r.um), title: r.um ? "Uma fora da conta principal" : "Nenhuma fora da conta principal"}, [h("b", {text: "1"}), h("span", {text: "fora"}), h("i", {"class": "en-oculto", text: r.um ? " sim" : " não"})])
+        ]),
+        h("div", {"class": "en-col-ensaio"}, [rotuloEnsaio(f), h("small", {text: u ? "último: " + dataCurta(u.d) + " · " + fmtMin(u.min) : "sem ensaio"})]),
+        h("button", {type: "button", "class": "en-link en-ensaiar en-t", "data-acao": "ensaiar", "data-fonte": f.id}, ["Ensaiar", ic("seta")])
+      ]));
+    });
+    var fora = limpar($("#en-fora")), fl = noEscopo(FORA);
+    fora.hidden = !fl.length;
+    fora.appendChild(h("div", {"class": "en-fora-titulo"}, [h("strong", {text: "Fora da pilha"}), h("small", {text: "o que ninguém copia"})]));
+    fora.appendChild(h("div", {"class": "en-fora-lista"}, fl.map(function (x) {
+      return h("button", {type: "button", "class": "en-fora-item", "data-acao": "por-na-pilha", "data-fora": x.id}, [ic(x.icone), h("span", null, [h("b", {text: x.nome}), h("small", {text: x.onde})])]);
+    })));
+    ui.novo = null;
+  }
+  function desenharLado1() {
+    var alvo = limpar($("#en-dir1")), fs = noEscopo(FONTES), sim = simular("hospedagem");
+    var frase1 = h("p", {"class": "en-frase-mini"}); fraseNos(sim, frase1);
+    alvo.appendChild(h("article", {"class": "en-cartao en-lado"}, [
+      h("div", {"class": "en-lado-cab"}, [h("span", {"class": "en-olho", text: "Dia ruim · se a hospedagem sumisse agora"})]),
+      frase1,
+      h("button", {type: "button", "class": "en-btn en-btn-sec", "data-ir": "3"}, ["Ver o dia ruim", ic("seta")])
+    ]));
+    var pf = piorFonte(fs);
+    if (pf) {
+      var n = diasSemEnsaio(pf), u = ultimo(pf);
+      alvo.appendChild(h("article", {"class": "en-cartao en-lado"}, [
+        h("span", {"class": "en-olho", text: "Próximo ensaio"}),
+        h("strong", {"class": "en-prox-nome", text: pf.nome}),
+        n > 30 ? estadoChip("atencao", "venceu há " + (n - 30) + (n - 30 === 1 ? "\u00a0dia" : "\u00a0dias")) : estadoChip("ok", "vence em " + (30 - n) + (30 - n === 1 ? "\u00a0dia" : "\u00a0dias")),
+        h("span", {"class": "en-prox-linha", text: u ? "Último em " + dataCurta(u.d) + ", " + fmtMin(u.min) + ", por " + u.quem + ". A data vai ao Prazo como vencimento." : "Nunca ensaiada."}),
+        h("button", {type: "button", "class": "en-btn en-btn-pri", "data-acao": "ensaiar", "data-fonte": pf.id}, [ic("play"), "Começar o ensaio"])
+      ]));
+    }
+    var avisos = [];
+    fs.forEach(function (f) {
+      copiasDe(f).falhas.forEach(function (i) { avisos.push({tipo: "falha", txt: "Cópia " + f.partitivo + " falhou: " + f.falhas[i] + ".", quando: dataCurta(i - (DIAS - 1)) + ", 05:02"}); });
+      var n = diasSemEnsaio(f), u = ultimo(f);
+      if (n > 30) avisos.push({tipo: "falha", txt: f.nome + " sem ensaio há 30 dias.", quando: dataCurta(u.d + 30) + ", 09:00"});
+      if (n === 0) avisos.push({tipo: "ok", txt: f.nome + ": " + provadoTxt(f) + " de novo; o aviso se fecha.", quando: "27/11, agora"});
+    });
+    alvo.appendChild(h("article", {"class": "en-cartao en-lado"}, [
+      h("div", {"class": "en-lado-cab"}, [ic("sino"), h("span", {"class": "en-olho", text: "Mandado ao Sino"})]),
+      avisos.length ? h("ul", {"class": "en-sino-lista"}, avisos.map(function (a) { return h("li", {"data-tipo": a.tipo}, [ic(a.tipo === "ok" ? "check" : "alerta"), h("span", null, [a.txt, h("small", {text: a.quando})])]); }))
+        : h("p", {"class": "en-prox-linha", text: "Nada foi mandado ao Sino neste escopo."})
+    ]));
+  }
+  function desenharPilha() { desenharMetricas(); desenharPilhas(); desenharLado1(); }
+
+  // a dica do prato: mouse, toque ou setas
+  function mostrarDica(caixa, i) {
+    var f = porId(caixa.getAttribute("data-fonte")); if (!f) return;
+    i = Math.max(0, Math.min(DIAS - 1, i));
+    ui.escolhido[f.id] = i;
+    todos(".en-p[data-escolhido]").forEach(function (g) { g.removeAttribute("data-escolhido"); });
+    var g = caixa.querySelector('.en-p[data-i="' + i + '"]'); if (!g) return;
+    g.setAttribute("data-escolhido", "");
+    var info = prato(f, i), off = i - (DIAS - 1), copiaHora = f.freq.indexOf("hora") >= 0 ? (off === 0 ? "07:00" : "23:00") : f.freq.slice(-5);
+    var lugares = info.tipo === "racha" ? "armazenamento (não chegou)" : f.copias.filter(function (c) { return c.ha < 24 || dia(off).getDay() === 0; }).map(function (c) { return c.lugar; }).join(" + ");
+    var est = info.tipo === "esm" ? estadoChip("ok", "Esmaltado: voltou e conferiu em " + dataCurta(info.ensaio.d) + ", " + fmtMin(info.ensaio.min) + ", " + info.ensaio.quem.split(" ")[0])
+      : info.tipo === "racha" ? estadoChip("atencao", "Rachado: " + info.motivo + "; o Sino avisou")
+      : estadoChip("nada", "Cru: feita, nunca restaurada");
+    var d = limpar($("#en-dica"));
+    d.appendChild(h("b", {text: f.nome + " · " + SEM[dia(off).getDay()] + ", " + dataCurta(off)}));
+    [["Hora", copiaHora], ["Tamanho", info.tipo === "racha" ? "—" : tamanho(f, i)], ["Lugar", lugares]].forEach(function (l) { d.appendChild(h("div", {"class": "en-dica-linha"}, [h("span", {text: l[0]}), h("span", {text: l[1]})])); });
+    d.appendChild(est);
+    var card = $("#en-prateleira"), rc = card.getBoundingClientRect(), rg = g.getBoundingClientRect(), largD = d.offsetWidth || 230, x, y;
+    if (ui.deitada) {
+      // embaixo do prato; se não cabe no que o miolo mostra, vira para cima
+      var altD = d.offsetHeight || 120, rm = $("#en-miolo").getBoundingClientRect();
+      x = rg.left + rg.width / 2 - rc.left - largD / 2; y = rg.bottom - rc.top + 8;
+      if (rg.bottom + 8 + altD > rm.bottom - 8) y = rg.top - rc.top - altD - 8;
+    }
+    else { x = rg.right - rc.left + 6; y = rg.top - rc.top - 30; if (x + largD > rc.width - 8) x = rg.left - rc.left - largD - 6; }
+    d.style.left = Math.max(8, Math.min(x, rc.width - largD - 8)) + "px";
+    d.style.top = Math.max(8, y) + "px";
+    d.setAttribute("data-visivel", "");
+    texto("en-dica-voz", f.nome + ", " + dataCurta(off) + ": " + (info.tipo === "esm" ? "esmaltado" : info.tipo === "racha" ? "rachado, falhou" : "cru") + ", " + (info.tipo === "racha" ? "" : tamanho(f, i) + ", ") + lugares);
+  }
+  function esconderDica() { var d = $("#en-dica"); d.removeAttribute("data-visivel"); todos(".en-p[data-escolhido]").forEach(function (g) { g.removeAttribute("data-escolhido"); }); }
+  function pratoNoPonto(caixa, e) {
+    var v = caixa.querySelector("svg"), r = v.getBoundingClientRect(), vb = v.viewBox.baseVal;
+    if (ui.deitada) { var x = (e.clientX - r.left) * vb.width / r.width; return DIAS - 1 - Math.round((x - 22) / 27); }
+    var y = (e.clientY - r.top) * vb.height / r.height, base = vb.height - P.ry - P.esp - 3;
+    return Math.round((base - y + 2) / P.passo);
+  }
+
+  // ── 3 · dia ruim ──
+  function desenharRuim() {
+    var r = simular(ui.cenario);
+    todos("#en-cenarios [data-cenario]").forEach(function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-cenario") === ui.cenario)); });
+    texto("en-heroi-olho", r.c.olho + " · 27/11, 08:00");
+    fraseNos(r, $("#en-frase"));
+    var tres = limpar($("#en-tres"));
+    [["Para voltar", !r.afetadas.length ? "nada" : r.naoSabe && !r.soma ? "não sabemos" : (r.naoSabe ? "≥ " : "≈ ") + fmtMin(r.soma), r.naoSabe ? "e " + extensoM(r.naoSabe) + " não sabemos" : r.afetadas.length ? "uma fonte por vez" : "nada a restaurar", r.naoSabe ? "atencao" : ""],
+     ["Maior perda", !r.maior ? "nada" : r.maior.so ? "1 pedido" : fmtHoras(r.maior.perda),
+      !r.maior ? "a cópia mais nova sobra" : r.maior.so ? "no máximo, se entrou depois das " + r.maior.horaCopia : r.maior.f.curto + ", desde a " + r.maior.de.split(", ")[1], r.maior && r.maior.perda >= 24 ? "atencao" : ""],
+     ["Não volta", String(r.naoVolta), r.naoVolta ? (r.naoVolta === 1 ? "coisa sem cópia que sobre" : "coisas sem cópia que sobre") : "tudo tem por onde voltar", r.naoVolta ? "atencao" : ""]
+    ].forEach(function (t, k) {
+      tres.appendChild(h("div", {"class": "en-tres-item"}, [h("div", {"class": "en-metrica-olho"}, [h("span", {"class": "en-olho", text: t[0]}), k === 1 ? botaoQ("perda", "Como se conta a perda") : null]), h("b", {"class": "en-grande", "data-tom": t[3] || null, text: t[1]}), h("span", {"class": "en-metrica-sub", text: t[2]})]));
+    });
+    // a linha da volta: uma fonte por vez, proporcional ao tempo medido
+    var trilho = limpar($("#en-lv-trilho")), base = Math.max(r.soma, 1), nSab = r.afetadas.filter(function (x) { return x.perda !== null && x.tempo == null; }).length;
+    var vazio = nSab ? base * 0.16 : 0;
+    r.afetadas.forEach(function (x) {
+      var tipo = x.perda === null ? "perde" : x.tempo == null ? "nao" : "ok";
+      var peso = tipo === "ok" ? x.tempo : tipo === "nao" ? vazio : base * 0.07;
+      trilho.appendChild(h("div", {"class": "en-seg", "data-tipo": tipo, style: "flex:" + peso.toFixed(2) + " 1 0", title: x.f.nome + ": " + (tipo === "ok" ? fmtMin(x.tempo) : tipo === "nao" ? "não sabemos" : "não volta")}, [h("span", {text: x.f.nome}), h("b", {text: tipo === "ok" ? fmtMin(x.tempo) : tipo === "nao" ? "?" : "não volta"})]));
+    });
+    if (!r.afetadas.length) trilho.appendChild(h("div", {"class": "en-seg", "data-tipo": "nao", style: "flex:1"}, h("span", {text: "nada a restaurar neste escopo"})));
+    texto("en-lv-fim", r.afetadas.length ? "+" + fmtMin(r.soma) + (nSab ? " e o que não sabemos" : "") : "");
+    // a tabela por fonte
+    var linhas = limpar($("#en-ruim-linhas"));
+    var maxP = Math.max.apply(null, r.afetadas.map(function (x) { return x.perda || 0; }).concat([1]));
+    var maxT = Math.max.apply(null, r.afetadas.map(function (x) { return x.tempo || 0; }).concat([1]));
+    function barra(frac, tom) { return h("div", {"class": "en-barrinha", "data-tom": tom || null}, h("i", {style: "transform:scaleX(" + Math.max(0, Math.min(1, frac)).toFixed(3) + ")"})); }
+    r.linhas.forEach(function (x) {
+      var perde, demora;
+      if (!x.afetada) { perde = [h("b", {"data-tom": "nada", text: "não é atingida"})]; demora = [h("b", {"data-tom": "nada", text: "—"})]; }
+      else if (x.perda === null) { perde = [h("b", {"data-tom": "atencao", text: "tudo: não volta"}), barra(1, "atencao")]; demora = [h("b", {"data-tom": "atencao", text: "não volta"})]; }
+      else {
+        perde = x.so ? [h("b", {text: "no máximo este pedido"})]
+          : [h("b", {"data-tom": x.perda >= 24 ? "atencao" : null, text: x.perda ? "até " + fmtHoras(x.perda) : "nada"}), barra(x.perda / maxP, x.perda >= 24 ? "atencao" : "perda")];
+        demora = x.tempo == null ? [h("b", {"data-tom": "atencao", text: "não sabemos"}), barra(1, "nao")] : [h("b", {text: fmtMin(x.tempo)}), barra(x.tempo / maxT)];
+      }
+      linhas.appendChild(h("div", {"class": "en-ruim-linha", role: "group", "aria-label": x.f.nome, "data-fora": x.afetada ? null : ""}, [
+        h("div", {"class": "en-ruim-nome"}, [h("b", {text: x.f.nome}), h("small", {text: x.f.original === "repositório" ? "mora no repositório" : "mora na hospedagem"})]),
+        h("div", {"class": "en-ruim-val"}, [h("span", {"class": "en-ruim-rotulo", text: "Perderia"})].concat(perde)),
+        h("div", {"class": "en-ruim-val"}, [h("span", {"class": "en-ruim-rotulo", text: "Demoraria"})].concat(demora)),
+        h("div", {"class": "en-ruim-de"}, [h("span", {"class": "en-ruim-rotulo", text: "Volta de"}), x.afetada ? x.de : "fica como está"])
+      ]));
+    });
+    r.fora.forEach(function (o) {
+      linhas.appendChild(h("div", {"class": "en-ruim-linha", role: "group", "aria-label": o.x.nome, "data-fora": o.perde ? null : ""}, [
+        h("div", {"class": "en-ruim-nome"}, [h("b", {text: o.x.nome}), h("small", {text: "fora da pilha"})]),
+        h("div", {"class": "en-ruim-val"}, [h("span", {"class": "en-ruim-rotulo", text: "Perderia"}), o.perde ? h("b", {"data-tom": "atencao", text: "tudo: não volta"}) : h("b", {"data-tom": "nada", text: "não é atingida"})].concat(o.perde ? [barra(1, "atencao")] : [])),
+        h("div", {"class": "en-ruim-val"}, [h("span", {"class": "en-ruim-rotulo", text: "Demoraria"}), h("b", {"data-tom": o.perde ? "atencao" : "nada", text: o.perde ? "não volta" : "—"})]),
+        h("div", {"class": "en-ruim-de"}, [h("span", {"class": "en-ruim-rotulo", text: "Onde mora"}), o.x.onde])
+      ]));
+    });
+    // o que encurtaria
+    // por gravidade: primeiro o que não volta, depois o que nunca voltou do lugar que sobra, por último o ensaio vencido;
+    // só entra fonte atingida neste cenário, e nada é cortado
+    var aj = limpar($("#en-ajuda")), itens = [];
+    r.afetadas.filter(function (x) { return x.perda === null; }).forEach(function (x) {
+      itens.push(["Dar " + aoNome(x.f) + " uma cópia fora da conta.", "Hoje as duas cópias moram onde o original mora.", "Anotar para o Davi", "anotar", x.f.id, null]);
+    });
+    r.fora.filter(function (o) { return o.perde; }).forEach(function (o) { itens.push(["Pôr os " + o.x.nome.toLowerCase() + " na pilha.", "Hoje estão " + o.x.onde + ".", "Anotar para o Davi", "anotar", o.x.id, null]); });
+    r.afetadas.filter(function (x) { return x.semEnsaioDali; }).forEach(function (x) {
+      itens.push(["Ensaiar " + oNome(x.f) + " a partir " + doLugar(x.lugarQueSobra) + ".", "É o único lugar que sobra aqui, e nunca voltou de lá.", "Ensaiar dali", "ensaiar", x.f.id, x.lugarQueSobra]);
+    });
+    r.afetadas.filter(function (x) { return !provada(x.f); }).forEach(function (x) {
+      var f = x.f;
+      itens.push([maiuscula(oNome(f)) + (plural(f) ? " estão" : " está") + " há " + diasSemEnsaio(f) + " dias sem ensaio.", "O tempo " + delaTxt(f) + " é de um ensaio antigo.", "Começar o ensaio", "ensaiar", f.id, null]);
+    });
+    if (!itens.length) aj.appendChild(h("li", {"class": "en-ajuda-vazio", text: "Nada a encurtar neste cenário: tudo o que é atingido tem cópia que sobra e tempo medido."}));
+    itens.forEach(function (it) {
+      aj.appendChild(h("li", null, [h("b", {text: it[0]}), h("span", {text: it[1]}), h("button", {type: "button", "class": "en-btn en-btn-sec", "data-acao": it[3], "data-fonte": it[4], "data-de": it[5]}, [it[3] === "ensaiar" ? ic("play") : ic("trilha"), it[2]])]));
+    });
+  }
+
+  // ── 2 · o ensaio guiado ──
+  // um progresso por fonte; o das inscrições já começou (Davi, 4 de 6 passos, 17:40 no relógio)
+  var PROG = {};
+  function agoraMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function prog(fid) {
+    if (!PROG[fid]) { var f = porId(fid); PROG[fid] = {feitos: [false, false, false, false, false, false], seg: 0, rodando: false, desde: 0, de: f.copias[0].lugar, concluido: null}; }
+    return PROG[fid];
+  }
+  PROG.inscricoes = {feitos: [true, true, true, true, false, false], seg: 17 * 60 + 40, rodando: true, desde: agoraMs(), de: "armazenamento", concluido: null};
+  function decorrido(p) { return p.seg + (p.rodando ? (agoraMs() - p.desde) / 1000 : 0); }
+  function relogio(seg) { seg = Math.floor(seg); return dd(Math.floor(seg / 60)) + ":" + dd(seg % 60); }
+  function ligar(p) { if (!p.rodando) { p.rodando = true; p.desde = agoraMs(); } girar(); }
+  function parar(p) { if (p.rodando) { p.seg = decorrido(p); p.rodando = false; } }
+  // caminho em mono: quebra só depois de "/" (nunca no meio de uma palavra)
+  function codigoCaminho(t) {
+    var c = h("code");
+    t.split("/").forEach(function (pd, i, todas) { c.appendChild(document.createTextNode(pd + (i < todas.length - 1 ? "/" : ""))); if (i < todas.length - 1) c.appendChild(h("wbr")); });
+    return c;
+  }
+  function passosDe(f, p) {
+    var c = CONFERE[f.id], copia = f.copias.filter(function (x) { return x.lugar === p.de; })[0] || f.copias[0], prontos = p.feitos;
+    var tam = tamanho(f, DIAS - 1);
+    return [
+      {t: "Escolher a cópia", det: [h("code", {text: copia.lugar + " · " + (copia.ha < 24 ? "hoje, " + horaMenos(copia.ha) : rotuloCopia(copia).replace("cópia de ", "")) + " · " + tam}), h("span", {text: " · " + (copia.fora ? "a mais nova fora da conta" : "a mais nova")})]},
+      {t: "Restaurar no ambiente de teste", det: ["Num banco vazio, isolado do site no ar. Nada toca o original."]},
+      {t: "Contar os " + f.unidade, det: [h("div", {"class": "en-igual"}, [h("b", {text: milhar(f.contagem)}), h("i", {text: prontos[2] ? "=" : "→"}), h("b", {text: prontos[2] ? milhar(f.contagem) : "…"}), h("small", {text: prontos[2] ? "no original · na cópia restaurada" : "a contar na cópia restaurada"})])]},
+      {t: "Conferir uma amostra de 5", det: [h("ul", {"class": "en-amostra", "aria-label": "Amostra sorteada, mascarada"}, c.amostra.map(function (a) { return h("li", null, [prontos[3] ? ic("check") : null, h("b", {text: a[0]}), a[1]]); }))]},
+      {t: "Achar o último registro", det: [h("code", {text: c.ultimo})]},
+      {t: "Abrir o site de teste", det: [codigoCaminho(c.site), h("span", {text: " · " + c.siteTxt})]}
+    ];
+  }
+  function desenharEnsaio() {
+    var f = porId(ui.fonte), p = prog(f.id), passos = passosDe(f, p), feitos = p.feitos.filter(Boolean).length, atual = p.feitos.indexOf(false);
+    texto("en-banc-olho", "Ensaio · " + f.curto);
+    texto("en-passos-titulo", "Ensaio guiado · " + f.curto);
+    texto("en-hist-titulo", "Ensaios anteriores · " + f.curto);
+    var lista = limpar($("#en-passos-lista"));
+    passos.forEach(function (ps, k) {
+      lista.appendChild(h("li", {"class": "en-passo", "data-feito": p.feitos[k] ? "" : null, "data-atual": k === atual && !p.concluido ? "" : null}, [
+        h("button", {type: "button", "class": "en-check", "data-acao": "passo", "data-k": k, "aria-pressed": String(p.feitos[k]), "aria-label": (p.feitos[k] ? "Desmarcar: " : "Marcar como feito: ") + ps.t},
+          h("span", {"class": "en-check-caixa"}, ic("check"))),
+        h("div", {"class": "en-passo-texto"}, [
+          h("div", {"class": "en-passo-titulo"}, [h("span", {text: ps.t}), h("small", {text: (k + 1) + " de 6"}), k === atual && !p.concluido ? h("span", {"class": "en-passo-agora", text: "agora"}) : null]),
+          h("div", {"class": "en-passo-det"}, ps.det)
+        ])
+      ]));
+    });
+    var pe = limpar($("#en-passos-pe"));
+    pe.appendChild(h("span", {text: "Davi Reis ensaia · cópia em " + p.de + " · conferência com nomes mascarados"}));
+    pe.appendChild(h("button", {type: "button", "class": "en-link en-t", "data-ir": "1"}, ["Ver na pilha", ic("seta")]));
+    // no celular o botão da bancada fica longe dos últimos passos: com os seis marcados, ele se repete aqui embaixo
+    if (feitos === 6 && !p.concluido) pe.appendChild(h("button", {type: "button", "class": "en-btn en-btn-pri en-concluir-pe", "data-acao": "concluir"}, [ic("check"), "Concluir e esmaltar"]));
+    var hist = limpar($("#en-hist-lista"));
+    f.historico.forEach(function (x) { hist.appendChild(h("li", null, [h("span", {"class": "en-mono", text: dataCurta(x.d) + "/" + dia(x.d).getFullYear()}), h("b", {text: fmtMin(x.min)}), h("span", {text: x.quem + ", de " + x.de})])); });
+    if (!f.historico.length) hist.appendChild(h("li", null, [h("span", {text: "Nenhum ensaio ainda."})]));
+    desenharPrato(f, p, feitos);
+    desenharRelogio();
+  }
+  function desenharPrato(f, p, feitos) {
+    var v = limpar($("#en-prato-svg")), C = 120, R = 112;
+    var g = s("g");
+    g.appendChild(s("circle", {"class": "en-pg-aba", cx: C, cy: C, r: 94}));
+    g.appendChild(s("circle", {"class": "en-pg-poco", cx: C, cy: C, r: 60}));
+    [[70, 58, 1.6], [168, 74, 1.3], [150, 176, 1.5], [62, 150, 1.2], [96, 42, 1.1], [182, 128, 1.4], [120, 196, 1.2], [44, 104, 1.3]].forEach(function (d) { g.appendChild(s("circle", {"class": "en-pg-grao", cx: d[0], cy: d[1], r: d[2]})); });
+    v.appendChild(g);
+    var esm = s("g", {"class": "en-pg-esmalte"});
+    esm.appendChild(s("circle", {"class": "en-pg-aba", cx: C, cy: C, r: 94}));
+    esm.appendChild(s("circle", {"class": "en-pg-poco", cx: C, cy: C, r: 60}));
+    esm.appendChild(s("path", {"class": "en-pg-brilho", d: "M58 86 A70 70 0 0 1 102 46"}));
+    esm.appendChild(s("path", {"class": "en-pg-brilho", d: "M74 74 A52 52 0 0 1 86 64", style: "stroke-width:2.5"}));
+    v.appendChild(esm);
+    var circ = 2 * Math.PI * R;
+    v.appendChild(s("circle", {"class": "en-pg-trilho", cx: C, cy: C, r: R}));
+    v.appendChild(s("circle", {"class": "en-pg-volta", cx: C, cy: C, r: R, transform: "rotate(-90 120 120)", "stroke-dasharray": circ.toFixed(1), "stroke-dashoffset": (circ * (1 - feitos / 6)).toFixed(1)}));
+    for (var k = 0; k < 6; k++) {
+      var a = (-90 + (k + 1) * 60) * Math.PI / 180;
+      v.appendChild(s("circle", {"class": "en-pg-marco", cx: (C + R * Math.cos(a)).toFixed(1), cy: (C + R * Math.sin(a)).toFixed(1), r: 5.5, "data-feito": p.feitos[k] ? "" : null}));
+    }
+    var caixa = $("#en-prato-caixa");
+    caixa.toggleAttribute("data-esmaltado", !!p.concluido);
+    var res = $("#en-resultado");
+    res.hidden = !p.concluido;
+    limpar(res);
+    if (p.concluido) {
+      res.appendChild(h("strong", {text: maiuscula(oNome(f)) + (plural(f) ? " estão " : " está ") + provadoTxt(f)}));
+      res.appendChild(document.createTextNode("Os " + fmtMin(p.concluido.min) + " medidos viram o tempo de volta" + (p.concluido.antes ? " (antes: " + fmtMin(p.concluido.antes.min) + ", de " + dataCurta(p.concluido.antes.d) + ")" : "") + ". O próximo ensaio, " + dataCurta(30) + ", vai ao Prazo como vencimento."));
+    }
+  }
+  function desenharRelogio() {
+    var p = prog(ui.fonte), feitos = p.feitos.filter(Boolean).length;
+    texto("en-tempo", p.concluido ? fmtMin(p.concluido.min) : relogio(decorrido(p)));
+    texto("en-rel-olho", p.concluido ? "tempo de volta" : "tempo do ensaio");
+    texto("en-rel-sub", p.concluido ? "provada hoje" : feitos + " de 6 passos");
+    var est = limpar($("#en-banc-estado")), b = $("#en-btn-pausar");
+    var chip = p.concluido ? estadoChip("ok", "provada") : p.rodando ? estadoChip("ok", "rodando") : decorrido(p) > 0 ? estadoChip("nada", "pausado") : estadoChip("nada", "não começou");
+    est.setAttribute("data-tipo", chip.getAttribute("data-tipo"));
+    while (chip.firstChild) est.appendChild(chip.firstChild);
+    limpar(b);
+    b.appendChild(ic(p.rodando ? "pausa" : "play"));
+    b.appendChild(h("span", {text: p.rodando ? "Pausar" : decorrido(p) > 0 ? "Continuar" : "Começar"}));
+    b.hidden = !!p.concluido;
+    $("#en-btn-concluir").hidden = !!p.concluido;
+  }
+  // o cronômetro: só anda com requestAnimationFrame, só na tela do ensaio e com a página à vista
+  var ultimoSeg = -1;
+  function girar() {
+    if (ui.quadro) return;
+    var passo = function () {
+      ui.quadro = 0;
+      var p = prog(ui.fonte);
+      if (ui.estado !== 2 || !p.rodando || document.hidden) return;
+      var sg = Math.floor(decorrido(p));
+      if (sg !== ultimoSeg) { ultimoSeg = sg; texto("en-tempo", relogio(sg)); }
+      ui.quadro = requestAnimationFrame(passo);
+    };
+    ui.quadro = requestAnimationFrame(passo);
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) girar(); });
+  function marcarPasso(k) {
+    var f = porId(ui.fonte), p = prog(f.id);
+    if (p.concluido) { avisar("Este ensaio já foi concluído. Para refazer, use Recomeçar."); return; }
+    p.feitos[k] = !p.feitos[k];
+    if (p.feitos[k] && !p.rodando) ligar(p);
+    desenharEnsaio();
+    var b = $('.en-check[data-k="' + k + '"]'); if (b) b.focus({preventScroll: true});
+  }
+  function concluir() {
+    var f = porId(ui.fonte), p = prog(f.id), faltam = p.feitos.map(function (x, k) { return x ? null : k; }).filter(function (x) { return x !== null; });
+    if (faltam.length) { avisar("Faltam " + faltam.length + (faltam.length === 1 ? " passo" : " passos") + ": " + passosDe(f, p)[faltam[0]].t.toLowerCase() + "."); return; }
+    // a cópia é tirada antes de parar: só esta ação parou o relógio, então só ela passa o sinal de religar
+    var copiaProg = JSON.parse(JSON.stringify(p)), rodava = p.rodando;
+    copiaProg.seg = decorrido(p);
+    parar(p);
+    var antes = ultimo(f) ? {min: ultimo(f).min, d: ultimo(f).d} : null, minutos = Math.max(1, Math.round(p.seg / 60));
+    var copiaHist = f.historico.slice();
+    f.historico.unshift({d: 0, min: minutos, quem: "Davi Reis", de: p.de});
+    p.concluido = {min: minutos, antes: antes};
+    ui.novo = f.id;
+    desenharEnsaio(); desenharPilha();
+    avisar(maiuscula(oNome(f)) + (plural(f) ? " foram " : " foi ") + provadoTxt(f) + " em " + fmtMin(minutos) + (antes ? ": o tempo de volta passa de " + fmtMin(antes.min) + " para " + fmtMin(minutos) : "") + ".", function () {
+      if (rodava) copiaProg.desde = agoraMs();
+      f.historico = copiaHist; PROG[f.id] = copiaProg; desenharEnsaio(); desenharPilha(); girar();
+    });
+  }
+  function recomecar() {
+    var f = porId(ui.fonte), p = prog(f.id), copia = JSON.parse(JSON.stringify(p)), rodava = p.rodando;
+    copia.seg = decorrido(p);
+    PROG[f.id] = {feitos: [false, false, false, false, false, false], seg: 0, rodando: false, desde: 0, de: p.de, concluido: null};
+    desenharEnsaio();
+    avisar("Ensaio de " + f.curto + " zerado.", function () { if (rodava) copia.desde = agoraMs(); PROG[f.id] = copia; desenharEnsaio(); girar(); });
+  }
+
+  // ── menus (escopo e fonte) ──
+  function fecharMenus(exceto) {
+    todos(".en-menu[data-aberto]").forEach(function (m) { if (m === exceto) return; m.removeAttribute("data-aberto"); var b = m.parentNode.querySelector("[aria-haspopup]"); if (b) b.setAttribute("aria-expanded", "false"); });
+  }
+  function abrirMenu(botao, menu, itens) {
+    var aberto = menu.hasAttribute("data-aberto");
+    fecharMenus();
+    if (aberto) return;
+    limpar(menu);
+    itens.forEach(function (it) { if (it === "-") menu.appendChild(h("hr")); else menu.appendChild(it); });
+    menu.setAttribute("data-aberto", ""); botao.setAttribute("aria-expanded", "true");
+    var marcado = menu.querySelector('[aria-checked="true"]') || menu.querySelector("button");
+    if (marcado) marcado.focus({preventScroll: true});
+  }
+  function menuEscopo() {
+    return ESCOPOS.map(function (e, i) {
+      var n = e.id === "todas" ? FONTES.length : FONTES.filter(function (f) { return f.escopos.indexOf(e.id) >= 0; }).length;
+      var it = h("button", {type: "button", role: "menuitemradio", "data-escopo": e.id, "aria-checked": String(ui.escopo === e.id)}, [h("span", {"class": "en-fav", style: "background:" + e.cor, text: e.letra}), e.nome, h("small", {text: n + (n === 1 ? " fonte" : " fontes")})]);
+      return i === 0 ? [it, "-"] : [it];
+    }).reduce(function (a, b) { return a.concat(b); }, []);
+  }
+  function menuFonte() {
+    return noEscopo(FONTES).map(function (f) {
+      var n = diasSemEnsaio(f);
+      return h("button", {type: "button", role: "menuitemradio", "data-fonte-ensaio": f.id, "aria-checked": String(ui.fonte === f.id)}, [f.nome, h("small", {text: n === 0 ? "hoje" : "há " + n + " dias"})]);
+    });
+  }
+  function trocarEscopo(id) {
+    ui.escopo = id;
+    var e = ESCOPOS.filter(function (x) { return x.id === id; })[0];
+    texto("en-escopo-nome", e.nome);
+    var fav = $("#en-escopo-fav"); fav.textContent = e.letra; fav.style.background = e.cor;
+    texto("en-escopo-curto", e.curto);
+    // o ensaio acompanha o escopo: se a fonte aberta não é deste escopo, abre a que está há mais tempo sem ensaio nele
+    var doEscopo = noEscopo(FONTES);
+    if (doEscopo.length && !doEscopo.some(function (f) { return f.id === ui.fonte; })) ui.fonte = piorFonte(doEscopo).id;
+    fecharMenus(); desenharTudo(); titulo(); girar();
+    $("#en-escopo-btn").focus({preventScroll: true});
+  }
+
+  // ── avisos com desfazer ──
+  function avisar(t, desfazer) {
+    var a = $("#en-aviso");
+    texto("en-aviso-txt", t);
+    a.querySelector('[data-acao="desfazer"]').hidden = !desfazer;
+    ui.desfazer = desfazer || null;
+    a.setAttribute("data-visivel", "");
+    clearTimeout(ui.relogioAviso);
+    ui.relogioAviso = setTimeout(function () { a.removeAttribute("data-visivel"); ui.desfazer = null; }, desfazer ? 7000 : 4600);
+  }
+
+  // ── a folha "De onde vêm os dados" ──
+  function desenharAzulejo() {
+    var z = limpar($("#en-azulejo")), p = provadas(FONTES), pf = piorFonte(FONTES), n = diasSemEnsaio(pf), todasOk = p === FONTES.length;
+    z.appendChild(h("span", {"class": "en-glifo", "aria-hidden": "true"}, ic("pilha")));
+    z.appendChild(h("span", {"class": "en-azulejo-nome", text: "Ensaio"}));
+    z.appendChild(h("b", {"class": "en-azulejo-num", text: p + " de " + FONTES.length + " fontes provadas"}));
+    z.appendChild(h("span", {"class": "en-azulejo-sub", text: todasOk ? "próximo: " + pf.curto + " em " + (30 - n) + " dias" : pf.curto + " há " + n + " dias sem ensaio"}));
+    z.appendChild(h("div", {"class": "en-azulejo-pe"}, [todasOk ? estadoChip("ok", "Calmo") : estadoChip("atencao", "Atenção"), h("span", {"class": "en-mono", text: "mudou às 08:00"}), h("button", {type: "button", "class": "en-link en-t", "data-acao": "fechar-folha", "data-ir": "1"}, ["Abrir", ic("seta")])]));
+  }
+  function abrirFolha() {
+    ui.ultimaFolha = document.activeElement;
+    fecharMenus(); fecharBalao(); esconderDica();
+    desenharAzulejo();
+    app.setAttribute("data-folha", "fontes");
+    $("#en-miolo").inert = true;
+    setTimeout(function () { $("#en-folha .en-fechar").focus({preventScroll: true}); }, calmo ? 0 : 60);
+  }
+  function fecharFolha() {
+    if (!app.hasAttribute("data-folha")) return;
+    app.removeAttribute("data-folha");
+    $("#en-miolo").inert = false;
+    if (ui.ultimaFolha && ui.ultimaFolha.focus && app.contains(ui.ultimaFolha)) ui.ultimaFolha.focus({preventScroll: true});
+  }
+
+  // ── os três estados ──
+  var TITULOS = {1: ["A pilha", "14 dias até sexta, 27/11 às 08:00"], 2: ["O ensaio", "hoje, 27/11 · a cópia volta num ambiente de teste"], 3: ["Dia ruim", "se fosse agora, sexta, 27/11 às 08:00"]};
+  function titulo() {
+    var e = ESCOPOS.filter(function (x) { return x.id === ui.escopo; })[0], t = TITULOS[ui.estado] || TITULOS[1];
+    var tt = $("#en-titulo"); limpar(tt);
+    tt.appendChild(document.createTextNode(t[0]));
+    tt.appendChild(h("small", {text: (ui.estado === 2 ? porId(ui.fonte).nome : e.nome) + " · " + t[1]}));
+  }
+  function desenharTudo() { desenharPilha(); desenharEnsaio(); desenharRuim(); }
+  function aplicarEstado(n) {
+    n = n === 2 || n === 3 ? n : 1;
+    if (n === ui.estado) return;
+    ui.estado = n;
+    if (String(n) !== app.getAttribute("data-estado")) app.setAttribute("data-estado", String(n));
+    fecharMenus(); fecharBalao(); esconderDica();
+    todos(".en-nav [data-ir]").forEach(function (b) { if (b.getAttribute("data-ir") === String(n)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    if (n === 1) desenharPilha(); else if (n === 2) { desenharEnsaio(); girar(); } else desenharRuim();
+    titulo();
+    var tela = $('.en-tela[data-tela="' + n + '"]');
+    todos(".en-tela[data-entra]").forEach(function (t) { t.removeAttribute("data-entra"); });
+    if (!calmo && tela) { void tela.offsetWidth; tela.setAttribute("data-entra", ""); }
+    $("#en-miolo").scrollTop = 0;
+  }
+  function irPara(n) { app.setAttribute("data-estado", String(n)); aplicarEstado(n); }
+  app.addEventListener("maquete:estado", function (e) { aplicarEstado(parseInt(e.detail && e.detail.estado, 10) || 1); });
+  new MutationObserver(function () { aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1); }).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+  app.addEventListener("animationend", function (e) { if (e.target.classList && e.target.classList.contains("en-tela")) e.target.removeAttribute("data-entra"); });
+
+  // ── eventos ──
+  app.addEventListener("click", function (e) {
+    var it = e.target.closest("[data-escopo]");
+    if (it) { trocarEscopo(it.getAttribute("data-escopo")); return; }
+    var fe = e.target.closest("[data-fonte-ensaio]");
+    if (fe) { ui.fonte = fe.getAttribute("data-fonte-ensaio"); fecharMenus(); desenharEnsaio(); titulo(); girar(); $("#en-fonte-btn").focus({preventScroll: true}); return; }
+    var q = e.target.closest(".en-q");
+    if (q) { abrirBalao(q); return; }
+    if (!e.target.closest(".en-balao")) fecharBalao();
+    if (!e.target.closest(".en-menu,[aria-haspopup]")) fecharMenus();
+    var b = e.target.closest("[data-acao],[data-ir]");
+    if (!b || !app.contains(b)) return;
+    var acao = b.getAttribute("data-acao");
+    if (acao === "fechar-folha") { fecharFolha(); if (b.hasAttribute("data-ir")) irPara(+b.getAttribute("data-ir")); return; }
+    if (!acao && b.hasAttribute("data-ir")) { irPara(+b.getAttribute("data-ir")); return; }
+    if (acao === "fontes") abrirFolha();
+    else if (acao === "menu-escopo") abrirMenu(b, $("#en-escopo-menu"), menuEscopo());
+    else if (acao === "menu-fonte") abrirMenu(b, $("#en-fonte-menu"), menuFonte());
+    else if (acao === "ensaiar") {
+      ui.fonte = b.getAttribute("data-fonte");
+      var p = prog(ui.fonte), de = b.getAttribute("data-de"), fd = porId(ui.fonte), trocou = null;
+      if (de && de !== p.de && fd.copias.some(function (c) { return c.lugar === de; })) {
+        if (p.concluido || p.feitos.some(Boolean) || decorrido(p) > 0) {
+          // o ensaio em andamento usava outra cópia: recomeça a partir da que sobra, com desfazer
+          var copiaDe = JSON.parse(JSON.stringify(p)), rodavaDe = p.rodando, fid = fd.id;
+          copiaDe.seg = decorrido(p);
+          PROG[fid] = {feitos: [false, false, false, false, false, false], seg: 0, rodando: false, desde: 0, de: de, concluido: null};
+          trocou = function () { if (rodavaDe) copiaDe.desde = agoraMs(); PROG[fid] = copiaDe; desenharEnsaio(); girar(); };
+        } else p.de = de;
+      }
+      if (ui.estado === 2) { desenharEnsaio(); titulo(); } else irPara(2);
+      if (trocou) avisar("Ensaio " + fd.partitivo + " recomeçado a partir da cópia " + noLugar(de) + ".", trocou);
+    }
+    else if (acao === "passo") marcarPasso(+b.getAttribute("data-k"));
+    else if (acao === "pausar") { var pp = prog(ui.fonte); if (pp.rodando) parar(pp); else ligar(pp); desenharRelogio(); }
+    else if (acao === "concluir") concluir();
+    else if (acao === "recomecar") recomecar();
+    else if (acao === "desfazer") { var d = ui.desfazer; $("#en-aviso").removeAttribute("data-visivel"); ui.desfazer = null; if (d) d(); }
+    else if (acao === "fechar-aviso") { $("#en-aviso").removeAttribute("data-visivel"); ui.desfazer = null; }
+    else if (acao === "painel") avisar("Maquete: aqui se volta para a entrada do painel.");
+    else if (acao === "csv") { var nc = noEscopo(FONTES).length * DIAS; avisar("Maquete: o CSV sairia com as " + nc + " cópias dos últimos 14 dias, uma por linha."); }
+    else if (acao === "como") avisar("Toda noite cada fonte vira um prato cru. Uma vez por mês um deles volta num teste; se as contas batem, esmalta e o tempo medido vira o tempo de volta.");
+    else if (acao === "por-na-pilha" || acao === "anotar") {
+      var alvo = porId(b.getAttribute("data-fonte") || "") || FORA.filter(function (x) { return x.id === (b.getAttribute("data-fora") || b.getAttribute("data-fonte")); })[0];
+      avisar("Maquete: o pedido «" + (acao === "anotar" && alvo && alvo.copias ? "cópia fora da conta para " + alvo.curto : "pôr na pilha: " + (alvo ? alvo.nome.toLowerCase() : "")) + "» iria para a trilha do painel, para o Davi.");
+    }
+  });
+  todos("#en-cenarios [data-cenario]").forEach(function (b) {
+    b.addEventListener("click", function () { ui.cenario = b.getAttribute("data-cenario"); fecharBalao(); desenharRuim(); b.focus({preventScroll: true}); });
+  });
+  $("#en-cenarios").addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].indexOf(e.key) < 0) return;
+    e.preventDefault();
+    var ids = Object.keys(CENARIOS), i = ids.indexOf(ui.cenario) + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1);
+    ui.cenario = ids[(i + ids.length) % ids.length]; desenharRuim();
+    $('#en-cenarios [data-cenario="' + ui.cenario + '"]').focus({preventScroll: true});
+  });
+  // a pilha: mouse, toque e setas
+  var pilhas = $("#en-pilhas");
+  pilhas.addEventListener("pointermove", function (e) { var c = e.target.closest(".en-pilha-caixa"); if (c && e.pointerType === "mouse") mostrarDica(c, pratoNoPonto(c, e)); });
+  pilhas.addEventListener("pointerdown", function (e) { var c = e.target.closest(".en-pilha-caixa"); if (c && e.pointerType !== "mouse") mostrarDica(c, pratoNoPonto(c, e)); });
+  pilhas.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse" && !pilhas.contains(document.activeElement)) esconderDica(); });
+  pilhas.addEventListener("focusin", function (e) { var c = e.target.closest(".en-pilha-caixa"); if (c) { var f = c.getAttribute("data-fonte"); mostrarDica(c, ui.escolhido[f] != null ? ui.escolhido[f] : DIAS - 1); } });
+  pilhas.addEventListener("focusout", function (e) { if (!pilhas.contains(e.relatedTarget)) esconderDica(); });
+  pilhas.addEventListener("keydown", function (e) {
+    var c = e.target.closest(".en-pilha-caixa"); if (!c) return;
+    var f = c.getAttribute("data-fonte"), i = ui.escolhido[f] != null ? ui.escolhido[f] : DIAS - 1;
+    if (e.key === "ArrowUp" || e.key === "ArrowLeft") i++;
+    else if (e.key === "ArrowDown" || e.key === "ArrowRight") i--;
+    else if (e.key === "Home") i = DIAS - 1; else if (e.key === "End") i = 0;
+    else if (e.key === "Escape") { esconderDica(); return; }
+    else return;
+    e.preventDefault(); mostrarDica(c, i);
+  });
+  $("#en-miolo").addEventListener("scroll", function () { fecharBalao(); }, {passive: true});
+  app.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (app.hasAttribute("data-folha")) { e.stopPropagation(); fecharFolha(); return; }
+      var m = $(".en-menu[data-aberto]");
+      if (m) { var bt = m.parentNode.querySelector("[aria-haspopup]"); fecharMenus(); if (bt) bt.focus({preventScroll: true}); return; }
+      if ($(".en-balao")) { var qa = $('.en-q[aria-expanded="true"]'); fecharBalao(); if (qa) qa.focus({preventScroll: true}); }
+      return;
+    }
+    if (e.key === "Tab" && app.hasAttribute("data-folha")) {
+      var foc = todos("#en-folha button").filter(function (x) { return x.offsetParent !== null; });
+      if (!foc.length) return;
+      var pri = foc[0], ult = foc[foc.length - 1];
+      if (e.shiftKey && (document.activeElement === pri || !$("#en-folha").contains(document.activeElement))) { e.preventDefault(); ult.focus(); }
+      else if (!e.shiftKey && document.activeElement === ult) { e.preventDefault(); pri.focus(); }
+    }
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && e.target.closest(".en-menu")) {
+      e.preventDefault();
+      var bs = todos("button", e.target.closest(".en-menu")), k = bs.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1);
+      bs[(k + bs.length) % bs.length].focus();
+    }
+  });
+  // arrastar a folha para baixo (no celular) fecha; soltar antes do limite devolve
+  (function () {
+    var folha = $("#en-folha"), y0 = null, dy = 0;
+    folha.addEventListener("pointerdown", function (e) {
+      if (!deitada() || !e.target.closest(".en-puxador,.en-folha-topo") || e.target.closest("button")) return;
+      y0 = e.clientY; dy = 0; folha.setPointerCapture(e.pointerId); folha.style.transition = "none";
+    });
+    folha.addEventListener("pointermove", function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); folha.style.transform = "translateY(" + dy + "px)"; });
+    function soltar() { if (y0 === null) return; y0 = null; folha.style.transition = ""; folha.style.transform = ""; if (dy > 90) fecharFolha(); }
+    folha.addEventListener("pointerup", soltar);
+    folha.addEventListener("pointercancel", soltar);
+  })();
+  // a pilha deita quando a largura cruza os 700 px
+  if (window.ResizeObserver) new ResizeObserver(function () { if (ui.deitada !== null && deitada() !== ui.deitada) { esconderDica(); desenharPilhas(); } }).observe(app);
+
+  desenharTudo();
+  aplicarEstado(parseInt(app.getAttribute("data-estado"), 10) || 1);
+})();
+</script>
+</body>
+</html>

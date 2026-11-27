@@ -1,0 +1,32 @@
+{
+  "name": "Rascunho",
+  "short_name": "Rascunho",
+  "description": "Uma calculadora que se escreve em linhas, em português: \"aluguel 2.400 dividido por 3\", \"12x de 249\", \"menos 15%\", \"total\"; cada linha ganha o resultado na margem vermelha do caderno, as linhas usam o nome das anteriores e mudar um número refaz a folha inteira. Para quem faz conta de reforma, de mercado, de viagem ou de oferta parcelada e perde o fio no terceiro número da calculadora do celular.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf4e1",
+  "theme_color": "#faf4e1",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "gerado_por": "laboratorio/publicar.py"
+}

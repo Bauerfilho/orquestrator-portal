@@ -1,0 +1,32 @@
+{
+  "name": "Sino",
+  "short_name": "Sino",
+  "description": "A central de avisos do painel: cada módulo toca o Sino, e o Sino decide quem recebe, por onde e em que horário, e sobe um degrau se ninguém responder. Só o que é grave acorda alguém; o resto espera o resumo das 7h. Para o dono que hoje recebe tudo ou nada e aprendeu a ignorar o celular.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "gerado_por": "laboratorio/publicar.py"
+}

@@ -1,0 +1,2371 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carimbo · Maquete</title>
+<script type="application/json" id="maquete-ficha">
+{
+  "id": "carimbo",
+  "nome": "Carimbo",
+  "ordem": 48,
+  "colecao": "casa",
+  "tipo": "Painel",
+  "tela": "ampla",
+  "origem": "Painel administrativo da casa (/admin), ao lado do Contagem",
+  "resumo": "A mesa de carimbos da casa: cada lugar onde a marca aparece, no papel ou na tela, ganha um link curto e um QR com etiqueta de campanha, e o Carimbo conta quantas leituras, visitas e compras cada um trouxe. Põe o cartaz da feira e o boletim lado a lado, coisa que nenhuma métrica de site faz sozinha.",
+  "proposta": "Pago",
+  "modelo_negocio": "Hipótese: R$ 19 por mês até 50 carimbos; R$ 49 por mês ilimitado e com domínio curto próprio. Paga quem divulga em muitos lugares, sobretudo impressos: artesão, restaurante, evento e quem imprime material.",
+  "referencias": [
+    {"nome": "Dub", "modelo": "open source", "licenca": "AGPL-3.0"},
+    {"nome": "Bitly", "modelo": "pago"}
+  ],
+  "direcao": "Mesa de expedição: o kraft de embalagem é o véu, o papel claro é o cartão e o vermelho-cinábrio é a única cor viva, a tinta do carimbo (o selo, a seleção, a leitura que acabou de chegar). A assinatura é o selo redondo de borracha, com o nome do lugar no anel, as leituras no miolo e a falha de tinta de verdade. Links em mono e números tabulares, como no Contagem; variação sempre com seta e texto, nunca com o vermelho. Em 1280 px a mesa abre com papel contra tela, o selo em destaque no centro e a grade de carimbos em quatro colunas; em 390 px o selo em destaque vem primeiro, a grade vira lista e o construtor vira passo a passo.",
+  "estados": [
+    {"nome": "Mesa de carimbos", "descricao": "Os carimbos em grade, cada um com o seu selo, o meio (impresso, digital, parceiro), leituras e compras de 30 dias. No topo, papel contra tela e o selo que acabou de ser lido; o mudo aparece desbotado. Filtra por site, meio e campanha, ordena, pausa, arquiva, copia o link e compara dois lado a lado. A cada 15 s uma leitura nova acende o seu selo."},
+    {"nome": "Novo carimbo", "descricao": "O construtor: destino (a página da caneca Cerrado), campanha, meio e lugar (cartão da caixa, lote de dezembro). O link curto se monta enquanto se digita, o QR real se redesenha ao vivo e a prova de impressão mostra o cartão, o cartaz e o adesivo de 2 cm, avisando quando o QR fica pequeno demais. No celular vira passo a passo."},
+    {"nome": "Carimbo em foco", "descricao": "O cartaz da feira de 14 a 16/11: leituras por hora com o pico no sábado às 11h, o caminho leitura, visita e compra, o que compraram, a comparação com o cartão da caixa e o atalho para a aba Campanha do Contagem já filtrada. Dali se copia, pausa ou arquiva o carimbo."}
+  ],
+  "paleta": [
+    {"nome": "Kraft (véu)", "hex": "#e6d7bf"},
+    {"nome": "Tinta", "hex": "#2b2118"},
+    {"nome": "Cinábrio (marca)", "hex": "#c23b18"},
+    {"nome": "Papel", "hex": "#fffaf2"},
+    {"nome": "Papel dobrado", "hex": "#f6eedf"},
+    {"nome": "Tinta suave", "hex": "#5e4b39"},
+    {"nome": "Cinábrio de texto", "hex": "#a52e12"},
+    {"nome": "Kraft escuro", "hex": "#1b1510"},
+    {"nome": "Cinábrio aceso", "hex": "#ff7a4f"}
+  ],
+  "tipografia": "Pilha do sistema (-apple-system, BlinkMacSystemFont, Segoe UI); títulos em 650 com tracking apertado, rótulos pequenos em caixa-alta com tracking aberto, números tabulares; links, etiquetas e horários em ui-monospace. O anel do selo é escrito em caixa-alta espaçada, ajustada à volta do círculo.",
+  "componentes": ["Barra do módulo com seletor de site", "Controle segmentado das três seções", "Selo de borracha com anel e miolo", "Papel contra tela", "Mural de leituras ao vivo", "Grade de carimbos com ações", "Faixa lado a lado", "Construtor com QR ao vivo", "Prova de impressão em três tamanhos", "Leituras por hora com leitura por teclado", "Caminho leitura, visita e compra", "Balão que explica cada número", "Folha De onde vêm os dados com o azulejo", "Aviso com desfazer"],
+  "replicar": [
+    "Modelo de dados: Carimbo {id, nome, meio (impresso|digital|parceiro), campanha, etiqueta, slug, destino, reserva, pausado, arquivado, criado_em}; Leitura {carimbo, hora, cidade aproximada}; Atribuição {pedido da loja, carimbo, regra 7 dias}. Leituras e visitas por dia ficam agregadas, nunca por pessoa.",
+    "Regras que pegam: uma compra vai para o último carimbo lido em até 7 dias (e a tela diz que é estimativa); carimbo sem leitura há 14 dias vira mudo; slug único em [a-z0-9-] até 32 caracteres; carimbo pausado continua redirecionando, só que para a página de reserva; QR abaixo de 2 cm ganha aviso de leitura.",
+    "Como se liga ao /admin: mora em /admin/carimbo/, atrás da conta da casa com permissão de administrador; o encurtador é uma função sem servidor que grava a leitura em armazenamento de objetos e redireciona; lê as visitas e metas do Contagem e os pedidos da loja com a etiqueta; lê do Farol se o destino caiu. Entrega à entrada o azulejo «Feira de novembro: 214 leituras, 9 compras» (estado calmo, com «1 carimbo mudo» quando houver), escreve a etiqueta de campanha que o Contagem lê na aba Campanha e recebe do Retorno a etiqueta da novidade.",
+    "Pilha sugerida: painel web estático como o Contagem (HTML, CSS e JS sem framework), funções sem servidor para o encurtador e a API, QR gerado no próprio navegador; leitor de iPhone em SwiftUI lendo a mesma API, com o azulejo como widget.",
+    "Corte do primeiro lançamento: criar, pausar e arquivar carimbos, QR em SVG para imprimir, contagem de leituras e visitas, compras atribuídas pela regra dos 7 dias, papel contra tela e o carimbo em foco. Fica para depois: domínio curto próprio, comparar mais de dois e exportar a prova em PDF."
+  ]
+}
+</script>
+<!-- stand:tema:inicio -->
+<script>
+// Stand · tema. Roda no <head>, antes da primeira pintura: o portal manda o tema no fragmento (#tema=claro|escuro);
+// aberto sozinho, segue o sistema. Nada de storage: dentro da moldura do portal (sandbox sem mesma origem) ele lança.
+(function () {
+  var m = /(?:^#|&)tema=(claro|escuro)/.exec(location.hash);
+  var escuro = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-tema", m ? m[1] : (escuro ? "escuro" : "claro"));
+  if (m) document.documentElement.setAttribute("data-portal", "");
+})();
+</script>
+<!-- stand:tema:fim -->
+<!-- stand:estilo:inicio -->
+<style>
+/* Stand · estilo. A moldura de cada maquete: barra de estados, palco (tela ampla ou celular), ficha e código.
+   Tudo com prefixo stand- e variáveis --st-*: o app de dentro tem as próprias e não deve sentir o stand. */
+:root{--st-fundo:#f4f3ee;--st-papel:#fff;--st-tinta:#15211a;--st-suave:#5a655e;--st-fio:rgba(21,33,26,.10);--st-fio-forte:rgba(21,33,26,.18);
+  --st-ouro:#8d6d26;--st-ouro-forma:#cfac69;--st-tingido:rgba(21,33,26,.05);--st-tingido-forte:rgba(21,33,26,.09);
+  --st-vidro:rgba(247,246,241,.82);--st-sombra:0 1px 2px rgba(21,33,26,.05),0 18px 48px rgba(21,33,26,.12);
+  --st-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --st-sans:"Avenir Next",Avenir,"Helvetica Neue","Segoe UI",system-ui,sans-serif;
+  --st-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+:root[data-tema=escuro]{--st-fundo:#10110f;--st-papel:#191a17;--st-tinta:#f0ebdf;--st-suave:#aaa69d;--st-fio:rgba(240,235,223,.10);--st-fio-forte:rgba(240,235,223,.2);
+  --st-ouro:#ead3a3;--st-ouro-forma:#cfac69;--st-tingido:rgba(240,235,223,.06);--st-tingido-forte:rgba(240,235,223,.11);
+  --st-vidro:rgba(22,23,20,.84);--st-sombra:0 1px 2px rgba(0,0,0,.3),0 24px 60px rgba(0,0,0,.45)}
+html,body{margin:0}
+body.stand-corpo{background:var(--st-fundo);min-height:100vh}
+.stand-barra,.stand-barra *,.stand-gaveta,.stand-gaveta *,.stand-pilula{box-sizing:border-box}
+.stand-barra{position:sticky;top:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:9px 16px;
+  background:var(--st-vidro);border-bottom:1px solid var(--st-fio);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  font:500 13px/1.3 var(--st-sans);color:var(--st-tinta);-webkit-font-smoothing:antialiased}
+.stand-barra button,.stand-gaveta button,.stand-pilula{font:inherit;color:inherit;cursor:pointer;border:0;background:none;margin:0}
+.stand-barra :focus-visible,.stand-gaveta :focus-visible,.stand-pilula:focus-visible{outline:2px solid var(--st-ouro-forma);outline-offset:2px}
+.stand-voltar{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:10px;background:var(--st-tingido);font-weight:600;white-space:nowrap}
+.stand-voltar:hover,.stand-acao:hover,.stand-seg button:hover{background:var(--st-tingido-forte)}
+.stand-id{display:flex;flex-direction:column;min-width:0;margin-right:auto}
+.stand-olho{font:700 9.5px/1.2 var(--st-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--st-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stand-nome{font:500 19px/1.15 var(--st-serif);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stand-estados{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--st-tingido);overflow-x:auto;scrollbar-width:none;max-width:100%}
+.stand-estados::-webkit-scrollbar{display:none}
+.stand-estado{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 6px;border-radius:9px;white-space:nowrap;color:var(--st-suave)}
+.stand-estado b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--st-tingido-forte);font:700 11px/1 var(--st-mono);color:var(--st-tinta)}
+.stand-estado[aria-pressed=true]{background:var(--st-papel);color:var(--st-tinta);box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.06)}
+.stand-estado[aria-pressed=true] b{background:var(--st-ouro-forma);color:#1b160a}
+.stand-acoes{display:flex;align-items:center;gap:6px}
+.stand-seg{display:flex;gap:2px;padding:3px;border-radius:11px;background:var(--st-tingido)}
+.stand-seg button{display:inline-grid;place-items:center;width:32px;height:28px;border-radius:8px;color:var(--st-suave)}
+.stand-seg button[aria-pressed=true]{background:var(--st-papel);color:var(--st-tinta);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.stand-acao{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:10px;background:var(--st-tingido);font-weight:600;white-space:nowrap}
+.stand-acao svg,.stand-seg svg,.stand-voltar svg{flex:none}
+.stand-acao.stand-icone{width:34px;padding:0;justify-content:center}
+html:not([data-tema=escuro]) .stand-tema .stand-sol,html[data-tema=escuro] .stand-tema .stand-lua{display:none}
+.stand-pilula{position:fixed;top:10px;right:10px;z-index:2147483000;display:none;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;
+  background:var(--st-vidro);border:1px solid var(--st-fio);box-shadow:var(--st-sombra);font:600 12px/1 var(--st-sans);color:var(--st-tinta);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.stand-recolhida .stand-barra{display:none}
+body.stand-recolhida .stand-pilula{display:inline-flex}
+
+/* palco: ampla = o app ocupa a largura; celular = moldura de 390 px, centrada, rolando por dentro */
+.stand-palco{position:relative}
+.stand-palco[data-tela=ampla]>#app{min-height:calc(100vh - var(--stand-barra, 54px))}
+.stand-palco[data-tela=celular]{display:flex;justify-content:center;align-items:flex-start;padding:28px 16px 48px;min-height:calc(100vh - var(--stand-barra, 54px));
+  background-image:radial-gradient(circle,var(--st-fio-forte) .8px,transparent 1px);background-size:18px 18px}
+.stand-palco[data-tela=celular]>#app{width:390px;max-width:100%;height:min(844px,calc(100vh - 110px));min-height:560px;overflow:auto;overscroll-behavior:contain;
+  border-radius:38px;box-shadow:0 0 0 10px #0d0e0c,0 0 0 11px rgba(255,255,255,.08),0 30px 80px rgba(0,0,0,.35);transform:translateZ(0)}
+
+/* gavetas: ficha e código */
+.stand-gaveta{position:fixed;inset:0 0 0 auto;margin:0;width:min(560px,100vw);max-width:100vw;height:100%;max-height:100%;padding:0;border:0;
+  background:var(--st-papel);color:var(--st-tinta);box-shadow:var(--st-sombra);font:400 14px/1.6 var(--st-sans);overflow:hidden}
+.stand-gaveta::backdrop{background:rgba(10,12,10,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.stand-gaveta[open]{display:flex;flex-direction:column}
+.stand-g-topo{display:flex;align-items:flex-start;gap:12px;padding:22px 24px 16px;border-bottom:1px solid var(--st-fio)}
+.stand-g-topo h2{margin:2px 0 0;font:500 26px/1.1 var(--st-serif);letter-spacing:-.015em}
+.stand-g-topo .stand-acao{margin-left:auto}
+.stand-g-corpo{flex:1;overflow:auto;padding:20px 24px 32px}
+.stand-g-corpo h3{margin:26px 0 10px;font:700 10px/1.2 var(--st-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--st-suave)}
+.stand-g-corpo h3:first-child{margin-top:0}
+.stand-g-corpo p{margin:0 0 10px}
+.stand-resumo{font:400 18px/1.45 var(--st-serif);margin:0 0 6px}
+.stand-chips{display:flex;flex-wrap:wrap;gap:6px}
+.stand-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--st-tingido);font-size:12.5px;font-weight:600}
+.stand-chip small{font-weight:500;color:var(--st-suave)}
+.stand-lista-estados{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stand-lista-estados li{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;padding:12px;border-radius:12px;background:var(--st-tingido)}
+.stand-lista-estados b{grid-row:span 2;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--st-ouro-forma);color:#1b160a;font:700 12px/1 var(--st-mono)}
+.stand-lista-estados strong{font-weight:650}
+.stand-lista-estados span{color:var(--st-suave);font-size:13.5px}
+.stand-paleta{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.stand-cor{border-radius:12px;overflow:hidden;border:1px solid var(--st-fio);background:var(--st-papel)}
+.stand-cor i{display:block;height:46px}
+.stand-cor span{display:block;padding:7px 9px 8px;font-size:12px;line-height:1.3}
+.stand-cor code{font:500 11px/1 var(--st-mono);color:var(--st-suave)}
+.stand-passos{margin:0;padding-left:20px}
+.stand-passos li{margin:0 0 6px}
+.stand-nota{font-size:12.5px;color:var(--st-suave)}
+.stand-codigo-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.stand-codigo-barra .stand-nota{margin:0 0 0 auto}
+.stand-codigo{display:block;width:100%;height:calc(100vh - 230px);min-height:280px;resize:none;margin:0;padding:14px 16px;border-radius:12px;border:1px solid var(--st-fio-forte);
+  background:var(--st-fundo);color:var(--st-tinta);font:400 12px/1.55 var(--st-mono);tab-size:2;white-space:pre;overflow:auto}
+.stand-primario{background:var(--st-ouro-forma)!important;color:#1b160a!important}
+
+@media (max-width:760px){
+  .stand-barra{padding:8px 12px;gap:8px 10px}
+  .stand-id{flex:1 1 0}
+  .stand-acoes{gap:4px}
+  .stand-estados{order:5;width:100%}
+  .stand-estado{flex:1 0 auto;justify-content:center}
+  .stand-seg{display:none}
+  .stand-barra .stand-acao .stand-rotulo{display:none}
+  .stand-barra .stand-acao{width:34px;padding:0;justify-content:center}
+  .stand-voltar .stand-rotulo{display:none}
+  .stand-voltar{width:34px;padding:0;justify-content:center}
+  .stand-nome{font-size:17px}
+  .stand-g-topo{padding:18px 18px 14px}
+  .stand-g-corpo{padding:16px 18px 28px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .stand-estado,.stand-seg button{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease}
+}
+</style>
+<!-- stand:estilo:fim -->
+<style id="app-estilo">
+/* TESE VISUAL: mesa de expedição. Kraft de embalagem como véu, papel claro como cartão, tinta marrom-escura para todo
+   texto e um acento só, o vermelho-cinábrio da almofada de carimbo, guardado para o selo, a seleção e a leitura que
+   acabou de chegar; cantos generosos, fios finos, sombra quase nenhuma, links em mono e números tabulares.
+   TESE DE INTERAÇÃO: o toque responde em 120 ms, telas e folhas entram em 250 a 320 ms com mola sem quique e saem mais
+   rápido; o selo só "carimba" quando chega leitura nova ou quando nasce um carimbo; nada pisca em redesenho, nada
+   depende de passar o mouse e o vermelho nunca significa queda. */
+:root{
+  --cb-veu:#e6d7bf;--cb-veu2:#ddccb0;--cb-papel:#fffaf2;--cb-papel2:#f6eedf;--cb-tinta:#2b2118;--cb-suave:#5e4b39;
+  --cb-fio:rgba(70,45,20,.16);--cb-fio2:rgba(70,45,20,.09);--cb-cin:#c23b18;--cb-cin-txt:#a52e12;--cb-sobre-cin:#ffffff;
+  --cb-cin-veu:rgba(194,59,24,.1);--cb-cin-veu2:rgba(194,59,24,.18);--cb-sombra:0 1px 2px rgba(60,35,10,.06),0 8px 24px -14px rgba(60,35,10,.22);
+  --cb-vidro:rgba(240,230,212,.94);--cb-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --cb-t1:120ms;--cb-t2:250ms;--cb-t3:320ms;--cb-t4:450ms;--cb-mola:cubic-bezier(.2,.8,.2,1);
+  --cb-fibra:rgba(120,80,30,.032);--cb-barra:#ddccb0;
+  --cb-grafico:#9c8060; /* barra de gráfico sem texto por cima: 3,6:1 contra o cartão, 3,2:1 contra o trilho */
+}
+:root[data-tema=escuro]{
+  --cb-veu:#1b1510;--cb-veu2:#231b14;--cb-papel:#271f17;--cb-papel2:#30261c;--cb-tinta:#f2e6d3;--cb-suave:#b8a48c;
+  --cb-fio:rgba(255,225,185,.14);--cb-fio2:rgba(255,225,185,.07);--cb-cin:#ff7a4f;--cb-cin-txt:#ff7a4f;--cb-sobre-cin:#1c1008;
+  --cb-cin-veu:rgba(255,122,79,.12);--cb-cin-veu2:rgba(255,122,79,.22);--cb-sombra:0 1px 2px rgba(0,0,0,.3),0 10px 28px -16px rgba(0,0,0,.7);
+  --cb-vidro:rgba(31,24,18,.95);--cb-barra:#5c4834;--cb-fibra:rgba(255,220,170,.025);--cb-grafico:#8a7254;
+}
+#app{container:app / inline-size;position:relative;height:100vh;height:calc(100dvh - var(--stand-barra,0px));overflow:hidden;
+  background:var(--cb-veu);color:var(--cb-tinta);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;color-scheme:light}
+:root[data-tema=escuro] #app{color-scheme:dark}
+#app *,#app *::before,#app *::after{box-sizing:border-box}
+#app button,#app input,#app select{font:inherit;color:inherit}
+#app button{cursor:pointer}
+#app :focus-visible{outline:2.5px solid var(--cb-cin);outline-offset:2px;border-radius:8px}
+#app .cb-casca{position:relative;height:100%;overflow:hidden}
+#app .cb-miolo{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  background-image:repeating-linear-gradient(83deg,var(--cb-fibra) 0 1px,transparent 1px 7px),repeating-linear-gradient(-12deg,var(--cb-fibra) 0 1px,transparent 1px 11px)}
+#app .cb-ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .cb-ic-p{width:16px;height:16px}
+#app .cb-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app .cb-mono{font-family:var(--cb-mono);font-size:.92em;letter-spacing:-.01em}
+#app .cb-num{font-variant-numeric:tabular-nums}
+
+/* ── volta e barra do módulo ── */
+#app .cb-volta{display:flex;align-items:center;max-width:1260px;margin:0 auto;padding:6px 28px 0}
+#app .cb-volta button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 4px;border:0;background:none;color:var(--cb-suave);font-size:13px;font-weight:550;border-radius:10px}
+#app .cb-topo{position:sticky;top:0;z-index:20;background:var(--cb-vidro);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--cb-fio)}
+#app .cb-topo-in{display:flex;align-items:center;gap:14px;max-width:1260px;margin:0 auto;padding:10px 28px;min-height:64px}
+#app .cb-marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
+#app .cb-glifo{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--cb-cin);color:var(--cb-sobre-cin)}
+#app .cb-glifo .cb-ic{width:22px;height:22px;stroke-width:2}
+#app .cb-escopo{position:relative}
+#app .cb-escopo-btn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:1px solid transparent;border-radius:12px;background:none;font-weight:600;max-width:260px}
+#app .cb-escopo-btn[aria-expanded=true]{background:var(--cb-papel);border-color:var(--cb-fio)}
+#app .cb-escopo-nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .cb-fav{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--cb-tinta);color:var(--cb-papel);font-size:12px;font-weight:700;flex:none}
+#app .cb-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:40;min-width:310px;padding:6px;border-radius:14px;background:var(--cb-papel);border:1px solid var(--cb-fio);box-shadow:0 18px 40px -18px rgba(40,20,5,.45);
+  opacity:0;transform:translateY(-4px) scale(.98);transform-origin:top left;visibility:hidden;transition:opacity var(--cb-t1),transform var(--cb-t1),visibility 0s linear var(--cb-t1)}
+#app .cb-menu[data-aberto]{opacity:1;transform:none;visibility:visible;transition:opacity var(--cb-t2) var(--cb-mola),transform var(--cb-t2) var(--cb-mola)}
+#app .cb-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:none;text-align:left}
+#app .cb-menu button[aria-checked=true]{background:var(--cb-cin-veu);font-weight:650}
+#app .cb-menu small{margin-left:auto;white-space:nowrap;padding-left:10px;color:var(--cb-suave);font-size:12px;font-variant-numeric:tabular-nums}
+#app .cb-nav{display:flex;gap:2px;margin-left:auto;padding:3px;border-radius:12px;background:var(--cb-veu2);border:1px solid var(--cb-fio2)}
+#app .cb-nav button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:9px;background:none;color:var(--cb-suave);font-weight:600;font-size:14px;white-space:nowrap;transition:background var(--cb-t1),color var(--cb-t1)}
+#app .cb-nav button[aria-current=page]{background:var(--cb-papel);color:var(--cb-tinta);box-shadow:0 1px 2px rgba(60,35,10,.12)}
+#app .cb-nav-curto{display:none}
+#app .cb-avatar{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#e9c9a6;color:#3a2412;font-weight:700;font-size:13px;flex:none}
+:root[data-tema=escuro] #app .cb-avatar{background:#5a3d25;color:#f6e3cc}
+
+/* ── página e linha de filtro ── */
+#app .cb-pagina{max-width:1260px;margin:0 auto;padding:22px 28px 8px}
+#app .cb-linha{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;margin-bottom:18px}
+#app .cb-titulo{margin:0;font-size:27px;line-height:1.15;font-weight:700;letter-spacing:-.025em}
+#app .cb-titulo small{display:inline-block;margin-left:10px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--cb-suave)}
+#app .cb-principio{display:inline-flex;align-items:center;gap:7px;margin-left:auto;font-size:13px;color:var(--cb-suave)}
+#app .cb-principio .cb-ic{width:16px;height:16px}
+#app .cb-olho{display:block;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--cb-suave)}
+#app .cb-cartao{position:relative;background:var(--cb-papel);border:1px solid var(--cb-fio);border-radius:18px;box-shadow:var(--cb-sombra)}
+#app .cb-cartao-cab{display:flex;align-items:center;gap:8px;padding:16px 18px 0}
+#app .cb-cartao-cab h2,#app .cb-cartao-cab h3{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em}
+#app .cb-cartao-cab .cb-acoes-cab{margin-left:auto;display:flex;gap:6px}
+#app .cb-explica{display:inline-grid;place-items:center;position:relative;width:22px;height:22px;border-radius:50%;border:1px solid var(--cb-fio);background:none;color:var(--cb-suave);font-size:12px;font-weight:700;padding:0;flex:none}
+#app .cb-explica::after{content:"";position:absolute;inset:-11px}
+#app .cb-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--cb-fio);background:var(--cb-papel);font-weight:600;font-size:14px;white-space:nowrap;transition:transform var(--cb-t1),background var(--cb-t1)}
+#app .cb-btn:active{transform:scale(.97)}
+#app .cb-btn-cin{background:var(--cb-cin);border-color:transparent;color:var(--cb-sobre-cin)}
+#app .cb-btn-leve{background:none;border-color:transparent;color:var(--cb-tinta)}
+#app .cb-btn[disabled]{opacity:.5;cursor:not-allowed}
+#app .cb-ibtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:0;background:none;color:var(--cb-suave);transition:background var(--cb-t1),color var(--cb-t1),transform var(--cb-t1)}
+#app .cb-ibtn:active{transform:scale(.94)}
+#app .cb-ibtn[aria-pressed=true]{background:var(--cb-cin-veu2);color:var(--cb-cin-txt)}
+@media (hover:hover) and (pointer:fine){
+  #app .cb-ibtn:hover,#app .cb-btn-leve:hover,#app .cb-menu button:hover,#app .cb-volta button:hover{background:var(--cb-fio2)}
+  #app .cb-nav button:hover{color:var(--cb-tinta)}
+  #app .cb-item:hover{border-color:var(--cb-cin-veu2)}
+  #app .cb-escopo-btn:hover{background:var(--cb-papel)}
+}
+
+/* ── telas ── */
+#app .cb-tela{display:none}
+#app[data-estado="1"] .cb-tela[data-tela="1"],#app[data-estado="2"] .cb-tela[data-tela="2"],#app[data-estado="3"] .cb-tela[data-tela="3"]{display:block}
+#app .cb-tela[data-entra]{animation:cb-entra var(--cb-t3) var(--cb-mola) both}
+@keyframes cb-entra{from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── o selo (assinatura) ── */
+#app .cb-selo{position:relative;display:block;color:var(--cb-cin)}
+#app .cb-selo svg{display:block;width:100%;height:auto;overflow:visible}
+#app .cb-selo .cb-s-anel{font-weight:800;letter-spacing:.06em;fill:var(--cb-cin-txt)}
+#app .cb-selo .cb-s-num{font-weight:800;fill:var(--cb-cin-txt);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#app .cb-selo .cb-s-rot{font-weight:800;letter-spacing:.16em;fill:var(--cb-cin-txt)}
+#app .cb-selo[data-mudo]{color:var(--cb-suave)}
+#app .cb-selo[data-mudo] .cb-s-anel,#app .cb-selo[data-mudo] .cb-s-num,#app .cb-selo[data-mudo] .cb-s-rot{fill:var(--cb-suave)}
+#app .cb-selo[data-pausado]{color:var(--cb-suave)}
+#app .cb-selo[data-pausado] .cb-s-anel,#app .cb-selo[data-pausado] .cb-s-num,#app .cb-selo[data-pausado] .cb-s-rot{fill:var(--cb-suave)}
+#app .cb-selo::after{content:"";position:absolute;inset:4%;border-radius:50%;border:3px solid var(--cb-cin);opacity:0;pointer-events:none}
+#app .cb-selo[data-acende] svg{animation:cb-carimba var(--cb-t4) var(--cb-mola)}
+#app .cb-selo[data-acende]::after{animation:cb-halo var(--cb-t4) ease-out}
+@keyframes cb-carimba{0%{transform:scale(1.14) rotate(-3deg);opacity:.35}60%{transform:scale(.98);opacity:1}100%{transform:none}}
+@keyframes cb-halo{0%{opacity:.55;transform:scale(.92)}100%{opacity:0;transform:scale(1.22)}}
+
+/* ── 1 · mesa ── */
+#app .cb-hero{display:grid;grid-template-columns:1.2fr 1fr .95fr;gap:16px;margin-bottom:16px}
+#app .cb-pxt{padding-bottom:18px}
+#app .cb-pxt-linhas{display:grid;gap:16px;padding:16px 18px 0}
+#app .cb-pxt-linha{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
+#app .cb-pxt-rot{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;grid-column:1/-1}
+#app .cb-pxt-rot small{font-weight:500;color:var(--cb-suave);font-size:13px}
+#app .cb-pxt-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--cb-veu);color:var(--cb-tinta)}
+#app .cb-pxt-ic .cb-ic{width:17px;height:17px}
+#app .cb-barra-rot{font-size:12px;color:var(--cb-suave);width:64px}
+#app .cb-barra{position:relative;height:22px;border-radius:6px;background:var(--cb-papel2);overflow:hidden}
+#app .cb-barra i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--cb-barra);transform-origin:left;transition:width var(--cb-t3) var(--cb-mola)}
+#app .cb-barra[data-tipo=compra] i{background:var(--cb-cin)}
+#app .cb-barra b{position:relative;display:block;padding:0 8px;line-height:22px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--cb-tinta)}
+#app .cb-barra[data-tipo=compra] b{color:var(--cb-tinta)}
+#app .cb-barra[data-tipo=compra] b[data-dentro]{color:var(--cb-sobre-cin)}
+#app .cb-pxt-conclusao{margin:16px 18px 0;padding:12px 14px;border-radius:12px;background:var(--cb-papel2);font-size:14px;line-height:1.45}
+#app .cb-pxt-conclusao strong{font-weight:700}
+#app .cb-pxt-top{margin:16px 18px 0}
+#app .cb-pxt-top ol{list-style:none;margin:6px 0 0;padding:0}
+#app .cb-pxt-top li{display:grid;grid-template-columns:minmax(0,1fr) 34% 52px;gap:10px;align-items:center;border-bottom:1px solid var(--cb-fio2)}
+#app .cb-pxt-top li:last-child{border-bottom:0}
+#app .cb-pxt-top button{min-height:44px;padding:0;border:0;background:none;text-align:left;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+#app .cb-pxt-top b{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+#app .cb-pxt-mini{height:8px;border-radius:4px;background:var(--cb-papel2);overflow:hidden}
+#app .cb-pxt-mini i{display:block;height:100%;border-radius:4px;background:var(--cb-cin)}
+#app .cb-destaque{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 18px 18px}
+#app .cb-destaque .cb-olho{align-self:stretch;text-align:left;text-wrap:balance}
+#app .cb-destaque-selo{width:min(230px,78%);margin:10px auto 8px}
+#app .cb-destaque h2{margin:0;font-size:18px;letter-spacing:-.015em}
+#app .cb-destaque p{margin:2px 0 12px;color:var(--cb-suave);font-size:13.5px}
+#app .cb-destaque-nums{display:flex;gap:18px;justify-content:center;margin-bottom:12px}
+#app .cb-destaque-nums div{display:flex;flex-direction:column;align-items:center}
+#app .cb-destaque-nums b{font-size:22px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#app .cb-destaque-nums span{font-size:12px;color:var(--cb-suave)}
+#app .cb-mural{display:flex;flex-direction:column;padding-bottom:12px}
+#app .cb-mural-vivo{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;font-weight:650;color:var(--cb-cin-txt)}
+#app .cb-ponto{width:8px;height:8px;border-radius:50%;background:var(--cb-cin);box-shadow:0 0 0 3px var(--cb-cin-veu2)}
+#app .cb-feed{list-style:none;margin:8px 0 0;padding:0 8px}
+#app .cb-feed li{display:grid;grid-template-columns:44px 1fr;gap:2px 8px;align-items:center;padding:7px 10px;border-radius:10px}
+#app .cb-feed li[data-novo]{animation:cb-novo var(--cb-t4) var(--cb-mola)}
+#app .cb-feed li:first-child{background:var(--cb-cin-veu)}
+#app .cb-feed li.cb-feed-vazio{display:block;grid-column:1/-1;padding:12px 10px;background:none}
+@keyframes cb-novo{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+#app .cb-feed time{font-family:var(--cb-mono);font-size:12.5px;color:var(--cb-suave);grid-row:span 2}
+#app .cb-feed strong{font-size:13.5px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .cb-feed span{font-size:12.5px;color:var(--cb-suave)}
+#app .cb-mudo{display:flex;gap:10px;align-items:flex-start;margin:auto 12px 0;padding:12px;border-radius:12px;border:1.5px dashed var(--cb-fio);font-size:13px;line-height:1.4}
+#app .cb-mudo .cb-ic{margin-top:1px;color:var(--cb-suave)}
+#app .cb-mudo strong{display:block;font-size:13.5px}
+#app .cb-mudo button{margin-top:6px;min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--cb-fio);background:var(--cb-papel);font-size:13px;font-weight:600;position:relative}
+#app .cb-mudo button::after{content:"";position:absolute;inset:-5px 0}
+#app .cb-ferramentas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 14px}
+#app .cb-seg{display:flex;padding:3px;border-radius:12px;background:var(--cb-veu2);border:1px solid var(--cb-fio2)}
+#app .cb-seg button{min-height:38px;padding:0 13px;border:0;border-radius:9px;background:none;color:var(--cb-suave);font-weight:600;font-size:13.5px;white-space:nowrap;position:relative}
+#app .cb-seg button::after{content:"";position:absolute;inset:-3px 0}
+#app .cb-seg button[aria-pressed=true]{background:var(--cb-papel);color:var(--cb-tinta);box-shadow:0 1px 2px rgba(60,35,10,.12)}
+#app .cb-sel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--cb-suave)}
+#app .cb-sel select{min-height:44px;padding:0 30px 0 12px;border-radius:12px;border:1px solid var(--cb-fio);background:var(--cb-papel);color:var(--cb-tinta);font-weight:600;font-size:13.5px;-webkit-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+#app .cb-arquivo-btn{margin-left:auto}
+#app .cb-arquivo-btn[aria-pressed=true]{background:var(--cb-tinta);color:var(--cb-papel);border-color:transparent}
+#app .cb-contagem{font-size:13px;color:var(--cb-suave);width:100%;margin-top:-4px}
+#app .cb-contagem b{color:var(--cb-tinta);font-variant-numeric:tabular-nums}
+#app .cb-lado{display:grid;grid-template-columns:1fr auto 1fr;gap:0;margin-bottom:16px;overflow:hidden}
+#app .cb-lado[hidden]{display:none}
+#app .cb-lado-col{display:grid;grid-template-columns:84px 1fr;gap:4px 14px;align-items:center;padding:16px 18px}
+#app .cb-lado-col .cb-selo{grid-row:span 2}
+#app .cb-lado-col h3{margin:0;font-size:15px;line-height:1.25}
+#app .cb-lado-meio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 6px;border-inline:1px dashed var(--cb-fio);min-width:140px}
+#app .cb-lado-tab{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;border-top:1px solid var(--cb-fio2)}
+#app .cb-lado-tab div{display:contents}
+#app .cb-lado-tab span{padding:9px 18px;border-bottom:1px solid var(--cb-fio2);font-variant-numeric:tabular-nums;font-weight:650}
+#app .cb-lado-tab span:nth-child(2){text-align:center;font-weight:500;color:var(--cb-suave);font-size:13px;padding-inline:8px}
+#app .cb-lado-tab span:nth-child(3){text-align:right}
+#app .cb-lado-tab [data-ganha]::before{content:"▲ ";font-size:10px;color:var(--cb-cin-txt)}
+#app .cb-lado-pe{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;font-size:13.5px}
+#app .cb-lado-pe p{margin:0;flex:1}
+#app .cb-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#app .cb-item{display:flex;flex-direction:column;padding:14px 14px 6px;transition:border-color var(--cb-t1),transform var(--cb-t1)}
+#app .cb-item[data-escolhido]{border-color:var(--cb-cin);box-shadow:0 0 0 1px var(--cb-cin),var(--cb-sombra)}
+#app .cb-item[data-mudo],#app .cb-item[data-arquivado]{background:var(--cb-papel2)}
+#app .cb-item-topo{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center}
+#app .cb-item-nums{display:grid;gap:6px}
+#app .cb-item-nums div{display:flex;flex-direction:column;line-height:1.1}
+#app .cb-item-nums b{font-size:22px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#app .cb-item-nums span{font-size:12px;color:var(--cb-suave)}
+#app .cb-item-abrir{display:block;margin:12px 0 2px;padding:0;border:0;background:none;text-align:left;font-weight:650;font-size:15px;line-height:1.3;letter-spacing:-.01em;min-height:40px;position:relative}
+#app .cb-item-abrir::after{content:"";position:absolute;inset:-6px -4px}
+#app .cb-item-link{font-family:var(--cb-mono);font-size:12.5px;color:var(--cb-cin-txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app .cb-item[data-mudo] .cb-item-link,#app .cb-item[data-pausado] .cb-item-link{color:var(--cb-suave)}
+#app .cb-etqs{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 4px}
+#app .cb-etq{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--cb-veu);font-size:11.5px;font-weight:650;color:var(--cb-tinta)}
+#app .cb-etq .cb-ic{width:13px;height:13px}
+#app .cb-etq[data-tom=alerta]{background:transparent;border:1px solid var(--cb-suave)}
+#app .cb-item-ult{font-size:12.5px;color:var(--cb-suave);padding-bottom:8px}
+#app .cb-item-acoes{display:flex;align-items:center;margin:auto -6px 0;padding-top:4px;border-top:1px solid var(--cb-fio2)}
+#app .cb-item-acoes .cb-ibtn:last-child{margin-left:auto}
+#app .cb-vazio{display:flex;flex-direction:column;align-items:center;text-align:center;padding:42px 20px;gap:6px}
+#app .cb-vazio[hidden]{display:none}
+#app .cb-vazio h3{margin:8px 0 0;font-size:17px}
+#app .cb-vazio p{margin:0 0 10px;color:var(--cb-suave);max-width:360px}
+#app .cb-vazio-selo{width:120px;color:var(--cb-suave);opacity:.9}
+
+/* ── 2 · novo carimbo ── */
+#app .cb-construtor{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+#app .cb-form{padding:6px 0 8px}
+#app .cb-passo{padding:16px 20px 18px;border-bottom:1px solid var(--cb-fio2)}
+#app .cb-passo:last-of-type{border-bottom:0}
+#app .cb-passo-cab{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#app .cb-passo-cab b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--cb-cin);color:var(--cb-cin-txt);font-size:13px;font-weight:800}
+#app .cb-passo-cab h3{margin:0;font-size:16px;font-weight:650}
+#app .cb-campo{display:grid;gap:6px;margin-bottom:12px}
+#app .cb-campo:last-child{margin-bottom:0}
+#app .cb-campo>span{font-size:13px;font-weight:600;color:var(--cb-suave)}
+#app .cb-campo input,#app .cb-campo select{width:100%;min-height:46px;padding:0 13px;border-radius:12px;border:1px solid var(--cb-fio);background:var(--cb-papel2);color:var(--cb-tinta);font-size:15px;-webkit-appearance:none;appearance:none}
+#app .cb-campo input:focus,#app .cb-campo select:focus{outline:2.5px solid var(--cb-cin);outline-offset:1px;background:var(--cb-papel)}
+#app .cb-campo small{font-size:12.5px;color:var(--cb-suave)}
+#app .cb-campo small[data-erro]{color:var(--cb-tinta);font-weight:650}
+#app .cb-slug{display:flex;align-items:stretch;border-radius:12px;border:1px solid var(--cb-fio);background:var(--cb-papel2);overflow:hidden}
+#app .cb-slug:focus-within{outline:2.5px solid var(--cb-cin);outline-offset:1px}
+#app .cb-slug span{display:flex;align-items:center;padding:0 2px 0 13px;font-family:var(--cb-mono);font-size:14px;color:var(--cb-suave)}
+#app .cb-slug input{border:0;border-radius:0;background:none;padding-left:0;font-family:var(--cb-mono);font-size:14px;outline:none}
+#app .cb-slug input:focus{outline:none;background:none}
+#app .cb-sugestoes{display:flex;flex-wrap:wrap;gap:6px}
+#app .cb-sugestoes button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--cb-fio);background:none;font-size:13px;font-weight:600;position:relative}
+#app .cb-sugestoes button::after{content:"";position:absolute;inset:-5px 0}
+#app .cb-sugestoes button[aria-pressed=true]{background:var(--cb-cin-veu2);border-color:var(--cb-cin)}
+#app .cb-form-pe{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px 12px;border-top:1px solid var(--cb-fio2)}
+#app .cb-prova{padding:18px 20px 20px}
+#app .cb-prova-topo{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:22px;align-items:center;margin-top:6px}
+#app .cb-qr-folha{position:relative;padding:18px 18px 78px;border-radius:14px;background:#fffdf8;border:1px solid rgba(70,45,20,.18);box-shadow:0 10px 30px -18px rgba(60,35,10,.5)}
+#app .cb-qr-folha svg{display:block;width:100%;height:auto}
+#app .cb-qr-folha .cb-selo{position:absolute;right:16px;bottom:8px;width:66px;color:#c23b18;transform:rotate(-8deg)}
+#app .cb-qr-folha .cb-selo .cb-s-anel,#app .cb-qr-folha .cb-selo .cb-s-num,#app .cb-qr-folha .cb-selo .cb-s-rot{fill:#a52e12}
+#app .cb-prova-link{font-family:var(--cb-mono);font-size:22px;font-weight:650;letter-spacing:-.02em;color:var(--cb-cin-txt);word-break:break-all;line-height:1.25;margin:4px 0 10px}
+#app .cb-prova dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:13.5px}
+#app .cb-prova dt{color:var(--cb-suave)}
+#app .cb-prova dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+#app .cb-prova dd code{font-family:var(--cb-mono);font-weight:500;font-size:13px}
+#app .cb-tamanhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+#app .cb-tam{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 12px;border-radius:14px;background:var(--cb-papel2);text-align:center}
+#app .cb-tam-palco{display:grid;place-items:center;height:118px;width:100%}
+#app .cb-tam-peca{display:grid;place-items:center;background:#fffdf8;border:1px solid rgba(70,45,20,.2);box-shadow:0 4px 12px -8px rgba(60,35,10,.5)}
+#app .cb-tam-peca svg{display:block}
+#app .cb-tam b{font-size:14px}
+#app .cb-tam span{font-size:12.5px;color:var(--cb-suave);font-variant-numeric:tabular-nums}
+#app .cb-tam[data-aviso]{outline:1.5px dashed var(--cb-suave);outline-offset:-1.5px}
+#app .cb-aviso-qr{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:11px 13px;border-radius:12px;border:1px solid var(--cb-fio);font-size:13.5px;line-height:1.4}
+#app .cb-aviso-qr .cb-ic{margin-top:1px}
+#app .cb-previa{display:none}
+#app .cb-passos-nav{display:none}
+#app .cb-passos-trilho{display:none}
+
+/* ── 3 · carimbo em foco ── */
+#app .cb-foco-cab{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:24px;align-items:center;padding:20px 22px;margin-bottom:16px}
+#app .cb-foco-cab h2{margin:4px 0 2px;font-size:26px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+#app .cb-foco-link{font-family:var(--cb-mono);font-size:14px;color:var(--cb-cin-txt)}
+#app .cb-foco-destino{font-size:13px;color:var(--cb-suave);margin-top:2px;overflow-wrap:anywhere}
+#app .cb-foco-kpis{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:14px}
+#app .cb-foco-kpis div{display:flex;flex-direction:column;line-height:1.15}
+#app .cb-foco-kpis b{font-size:28px;font-weight:750;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#app .cb-foco-kpis span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--cb-suave)}
+#app .cb-foco-acoes{display:grid;gap:8px;align-self:start}
+#app .cb-foco-acoes .cb-btn{justify-content:flex-start}
+#app .cb-foco-troca{margin-bottom:12px}
+#app .cb-foco-grade{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+#app .cb-c8{grid-column:span 8}#app .cb-c4{grid-column:span 4}#app .cb-c6{grid-column:span 6}
+#app .cb-horas{position:relative;padding:4px 16px 14px}
+#app .cb-horas-svg{display:block;width:100%;height:230px;border-radius:10px}
+#app .cb-horas-svg .cb-b{fill:var(--cb-grafico);transition:fill var(--cb-t1)}
+#app .cb-horas-svg .cb-b[data-pico]{fill:var(--cb-cin)}
+#app .cb-horas-svg .cb-b[data-ativo]{fill:var(--cb-tinta)}
+#app .cb-horas-svg text{fill:var(--cb-suave);font-size:11px;font-variant-numeric:tabular-nums}
+#app .cb-horas-svg .cb-dia{fill:var(--cb-tinta);font-weight:650;font-size:12px}
+#app .cb-horas-svg line{stroke:var(--cb-fio)}
+#app .cb-dica{position:absolute;z-index:3;pointer-events:none;padding:7px 10px;border-radius:10px;background:var(--cb-tinta);color:var(--cb-papel);font-size:12.5px;line-height:1.3;white-space:nowrap;opacity:0;transform:translate(-50%,-100%);transition:opacity var(--cb-t1)}
+#app .cb-dica[data-visivel]{opacity:1}
+#app .cb-horas-nota{margin:6px 2px 0;font-size:12.5px;color:var(--cb-suave)}
+#app .cb-funil{padding-bottom:16px}
+#app .cb-funil ol{list-style:none;margin:14px 18px 0;padding:0;display:grid;gap:12px}
+#app .cb-funil li{display:grid;gap:4px}
+#app .cb-funil-rot{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+#app .cb-funil-rot b{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#app .cb-funil-barra{height:28px;border-radius:8px;background:var(--cb-papel2);overflow:hidden}
+#app .cb-funil-barra i{display:block;height:100%;border-radius:8px;background:var(--cb-grafico)}
+#app .cb-funil li:last-child .cb-funil-barra i{background:var(--cb-cin)}
+#app .cb-funil-taxa{font-size:12.5px;color:var(--cb-suave)}
+#app .cb-estimativa{display:flex;gap:8px;align-items:flex-start;margin:14px 18px 0;padding:10px 12px;border-radius:12px;background:var(--cb-papel2);font-size:12.5px;line-height:1.4;color:var(--cb-tinta)}
+#app .cb-estimativa .cb-ic{width:16px;height:16px;margin-top:1px}
+#app .cb-compras ul{list-style:none;margin:10px 0 0;padding:0 18px}
+#app .cb-compras li{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--cb-fio2);font-size:14px}
+#app .cb-compras li span{color:var(--cb-suave);font-variant-numeric:tabular-nums;font-size:13px}
+#app .cb-compras li b{font-variant-numeric:tabular-nums;font-weight:650;min-width:78px;text-align:right}
+#app .cb-compras-total{display:flex;justify-content:space-between;padding:12px 18px 16px;font-weight:700}
+#app .cb-compras-total span{font-variant-numeric:tabular-nums}
+#app .cb-compras .cb-vazio{padding:26px 18px}
+#app .cb-versus{padding-bottom:16px}
+#app .cb-versus-tab{display:grid;grid-template-columns:1fr auto 1fr;margin:12px 18px 0}
+#app .cb-versus-tab>div{display:contents}
+#app .cb-versus-tab span{padding:9px 4px;border-bottom:1px solid var(--cb-fio2);font-variant-numeric:tabular-nums;font-weight:650}
+#app .cb-versus-tab span:nth-child(2){text-align:center;color:var(--cb-suave);font-weight:500;font-size:13px;padding-inline:10px}
+#app .cb-versus-tab span:nth-child(3){text-align:right}
+#app .cb-versus-tab [data-ganha]::before{content:"▲ ";font-size:10px;color:var(--cb-cin-txt)}
+#app .cb-versus-cab{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:12px 18px 0}
+#app .cb-versus-cab div{display:flex;align-items:center;gap:10px;font-weight:650;font-size:14px;line-height:1.25}
+#app .cb-versus-cab div:last-child{flex-direction:row-reverse;text-align:right}
+#app .cb-versus-cab .cb-selo{width:56px;flex:none}
+#app .cb-versus-cab em{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--cb-suave)}
+#app .cb-veredito{margin:14px 18px 0;font-size:14px;line-height:1.45}
+#app .cb-farol{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--cb-tinta);background:var(--cb-papel);font-size:14px}
+#app .cb-farol[hidden]{display:none}
+
+/* ── rodapé ── */
+#app .cb-rodape{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;max-width:1260px;margin:22px auto 0;padding:16px 28px 30px;border-top:1px solid var(--cb-fio);font-size:13px;color:var(--cb-suave)}
+#app .cb-rodape .cb-principio{margin-left:0}
+#app .cb-rodape-acoes{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+#app .cb-rodape .cb-btn{font-size:13px}
+
+/* ── véu, folha, aviso, balão ── */
+#app .cb-veu{position:absolute;inset:0;z-index:50;background:rgba(35,20,8,.38);opacity:0;visibility:hidden;transition:opacity var(--cb-t2),visibility 0s linear var(--cb-t2)}
+#app[data-folha] .cb-veu{opacity:1;visibility:visible;transition:opacity var(--cb-t3) var(--cb-mola)}
+#app .cb-folha{position:absolute;z-index:51;top:0;right:0;bottom:0;width:440px;max-width:100%;display:flex;flex-direction:column;background:var(--cb-papel);border-left:1px solid var(--cb-fio);box-shadow:-20px 0 50px -30px rgba(30,15,5,.6);
+  transform:translateX(104%);visibility:hidden;transition:transform var(--cb-t2) ease-in,visibility 0s linear var(--cb-t2)}
+#app[data-folha] .cb-folha{transform:none;visibility:visible;transition:transform var(--cb-t3) var(--cb-mola)}
+#app .cb-puxador{display:none}
+#app .cb-folha-topo{display:flex;align-items:center;gap:10px;padding:14px 12px 10px 20px;border-bottom:1px solid var(--cb-fio2)}
+#app .cb-folha-topo h2{margin:0;font-size:18px;letter-spacing:-.015em;flex:1}
+#app .cb-folha-corpo{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 20px 26px}
+#app .cb-folha-corpo:focus-visible{outline-offset:-3px;border-radius:4px}
+#app .cb-folha h3{margin:18px 0 8px;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--cb-suave)}
+#app .cb-fontes{list-style:none;margin:0;padding:0}
+#app .cb-fontes li{display:grid;grid-template-columns:32px 1fr;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--cb-fio2)}
+#app .cb-fontes li>.cb-pxt-ic{grid-row:span 2}
+#app .cb-fontes b{font-size:14.5px}
+#app .cb-fontes span{font-size:13px;color:var(--cb-suave);line-height:1.4}
+#app .cb-nunca{margin:0;padding:12px 14px;border-radius:12px;background:var(--cb-papel2);font-size:14px;line-height:1.5}
+#app .cb-azulejo{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;padding:16px;border-radius:16px;background:var(--cb-veu);border:1px solid var(--cb-fio)}
+#app .cb-azulejo .cb-glifo{width:30px;height:30px}
+#app .cb-azulejo-nome{align-self:center;font-weight:700}
+#app .cb-azulejo-txt{grid-column:1/-1;font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.3;text-wrap:balance}
+#app .cb-azulejo-pe{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12.5px;color:var(--cb-suave)}
+#app .cb-estado-calmo{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--cb-papel);font-weight:700;color:var(--cb-tinta)}
+#app .cb-troca{margin:10px 0 0;padding:0;list-style:none;font-size:13.5px;line-height:1.45}
+#app .cb-troca li{padding:7px 0;border-bottom:1px solid var(--cb-fio2)}
+#app .cb-troca b{font-weight:650}
+#app .cb-aviso{position:absolute;z-index:60;left:50%;bottom:22px;display:flex;align-items:center;gap:12px;max-width:calc(100% - 28px);padding:8px 8px 8px 16px;border-radius:14px;background:var(--cb-tinta);color:var(--cb-papel);font-size:14px;box-shadow:0 16px 36px -16px rgba(20,10,0,.6);
+  opacity:0;transform:translate(-50%,14px);visibility:hidden;transition:opacity var(--cb-t2),transform var(--cb-t2),visibility 0s linear var(--cb-t2)}
+#app .cb-aviso[data-visivel]{opacity:1;transform:translate(-50%,0);visibility:visible;transition:opacity var(--cb-t3) var(--cb-mola),transform var(--cb-t3) var(--cb-mola)}
+#app .cb-aviso p{margin:0;min-width:0}
+#app .cb-aviso button{min-height:40px;padding:0 12px;border-radius:10px;border:0;background:none;color:var(--cb-papel);font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;position:relative}
+#app .cb-aviso button::after{content:"";position:absolute;inset:-2px 0}
+#app .cb-aviso button[hidden]{display:none}
+#app .cb-balao{position:absolute;z-index:45;width:260px;padding:11px 13px;border-radius:12px;background:var(--cb-tinta);color:var(--cb-papel);font-size:13px;line-height:1.45;box-shadow:0 14px 30px -14px rgba(20,10,0,.6);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity var(--cb-t1),transform var(--cb-t1),visibility 0s linear var(--cb-t1)}
+#app .cb-balao[data-visivel]{opacity:1;visibility:visible;transform:none;transition:opacity var(--cb-t2) var(--cb-mola),transform var(--cb-t2) var(--cb-mola)}
+
+/* ── 820 px: duas colunas ── */
+@container app (max-width:1100px){
+  #app .cb-hero{grid-template-columns:1fr 1fr}
+  #app .cb-mural{grid-column:1/-1}
+  #app .cb-feed{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+  #app .cb-mudo{margin-top:10px}
+  #app .cb-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .cb-construtor{grid-template-columns:1fr 1fr}
+  #app .cb-prova-topo{grid-template-columns:1fr}
+  #app .cb-qr-folha{max-width:300px;margin:0 auto}
+  #app .cb-foco-cab{grid-template-columns:170px minmax(0,1fr)}
+  #app .cb-foco-acoes{grid-column:1/-1;grid-template-columns:repeat(4,auto);justify-content:start}
+  #app .cb-c8,#app .cb-c4{grid-column:1/-1}
+  #app .cb-versus-cab div,#app .cb-versus-cab div:last-child{flex-direction:column;text-align:center;gap:6px}
+  #app .cb-nav-longo{display:none}#app .cb-nav-curto{display:inline}
+}
+/* ── 390 px: uma coluna, construtor passo a passo ── */
+@container app (max-width:700px){
+  #app .cb-volta{padding:4px 12px 0}
+  #app .cb-topo-in{flex-wrap:wrap;gap:4px 8px;padding:6px 12px 8px;min-height:0}
+  #app .cb-marca span.cb-marca-nome{display:none}
+  #app .cb-escopo{flex:1;min-width:0}
+  #app .cb-escopo-btn{max-width:100%}
+  #app .cb-avatar{width:34px;height:34px}
+  #app .cb-nav{order:5;width:100%;margin-left:0}
+  #app .cb-nav button{flex:1;padding:0 6px}
+  #app .cb-menu{min-width:0;width:calc(100cqw - 24px)}
+  #app .cb-pagina{padding:14px 12px 6px}
+  #app .cb-linha{margin-bottom:12px;gap:4px 10px}
+  #app .cb-titulo{font-size:23px}
+  #app .cb-titulo small{display:block;margin:4px 0 0}
+  #app .cb-principio{margin-left:0}
+  #app .cb-hero{grid-template-columns:1fr;gap:12px}
+  #app .cb-destaque{order:-1}
+  #app .cb-destaque-selo{width:200px;margin-top:4px}
+  #app .cb-feed{grid-template-columns:1fr}
+  #app .cb-feed li:nth-child(n+5){display:none}
+  #app .cb-ferramentas{gap:8px}
+  #app .cb-seg{width:100%}
+  #app .cb-seg button{flex:1;padding:0 4px}
+  #app .cb-sel{flex:1 1 calc(50% - 4px);min-width:0}
+  #app .cb-sel select{font-size:13px;padding:0 26px 0 10px}
+  #app .cb-arquivo-btn{flex:1 1 100%}
+  #app .cb-sel select{width:100%}
+  #app .cb-sel>span{display:none}
+  #app .cb-arquivo-btn{margin-left:0}
+  #app .cb-grade{grid-template-columns:1fr;gap:10px}
+  #app .cb-item{padding:12px 12px 4px}
+  #app .cb-item-topo{grid-template-columns:72px 1fr}
+  #app .cb-item-nums{grid-template-columns:1fr 1fr}
+  #app .cb-item-abrir{margin-top:8px}
+  #app .cb-lado{grid-template-columns:1fr 1fr}
+  #app .cb-lado-meio{display:none}
+  #app .cb-lado-col{grid-template-columns:1fr;justify-items:center;text-align:center;padding:14px 10px}
+  #app .cb-lado-col .cb-selo{width:72px;grid-row:auto}
+  #app .cb-lado-col h3{font-size:14px}
+  #app .cb-lado-tab span{padding:8px 10px}
+  #app .cb-lado-pe{flex-wrap:wrap}
+  #app .cb-construtor{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;gap:12px;min-height:calc(var(--cb-alto,720px) - 250px)}
+  #app .cb-construtor[data-passo="4"]{grid-template-rows:auto 1fr}
+  #app .cb-passos-nav{align-self:end}
+  #app .cb-foco-troca{width:100%;margin-left:0 !important}
+  #app .cb-foco-troca>span{display:none}
+  #app .cb-foco-troca select{width:100%}
+  #app .cb-passos-trilho{display:flex;gap:6px;padding:14px 16px 0}
+  #app .cb-passos-trilho i{flex:1;height:4px;border-radius:2px;background:var(--cb-barra)}
+  #app .cb-passos-trilho i[data-feito]{background:var(--cb-cin)}
+  #app .cb-previa{display:flex;align-items:center;gap:12px;padding:12px 14px}
+  #app .cb-previa-qr{width:64px;flex:none;padding:5px;border-radius:8px;background:#fffdf8;border:1px solid rgba(70,45,20,.18)}
+  #app .cb-previa-qr svg{display:block;width:100%;height:auto}
+  #app .cb-previa div{min-width:0}
+  #app .cb-previa b{display:block;font-family:var(--cb-mono);font-size:15px;color:var(--cb-cin-txt);overflow-wrap:anywhere}
+  #app .cb-previa span{font-size:12.5px;color:var(--cb-suave)}
+  #app .cb-construtor[data-passo="4"] .cb-previa{display:none}
+  #app .cb-passo{display:none;border-bottom:0}
+  #app .cb-construtor[data-passo="1"] .cb-passo[data-n="1"],#app .cb-construtor[data-passo="2"] .cb-passo[data-n="2"],#app .cb-construtor[data-passo="3"] .cb-passo[data-n="3"]{display:block}
+  #app .cb-construtor[data-passo="4"] .cb-form{display:none}
+  #app .cb-prova{display:none}
+  #app .cb-construtor[data-passo="4"] .cb-prova{display:block}
+  #app .cb-form-pe{display:none}
+  #app .cb-passos-nav{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;padding:12px 0 14px;background:linear-gradient(to bottom,transparent,var(--cb-veu) 30%)}
+  #app .cb-passos-nav .cb-btn{flex:1}
+  #app .cb-prova-link{font-size:19px}
+  #app .cb-qr-folha{max-width:250px}
+  #app .cb-tamanhos{grid-template-columns:1fr;gap:8px}
+  #app .cb-tam{display:grid;grid-template-columns:96px 1fr;text-align:left;align-items:center;gap:2px 12px;padding:10px 12px}
+  #app .cb-tam-palco{grid-row:span 2;height:84px}
+  #app .cb-foco-cab{grid-template-columns:1fr;justify-items:center;text-align:center;gap:12px;padding:18px 14px}
+  #app .cb-foco-cab .cb-selo{width:190px}
+  #app .cb-foco-cab h2{font-size:22px}
+  #app .cb-foco-kpis{justify-content:center;gap:8px 20px}
+  #app .cb-foco-kpis b{font-size:24px}
+  #app .cb-foco-acoes{grid-template-columns:1fr 1fr;width:100%}
+  #app .cb-foco-acoes .cb-btn{justify-content:center}
+  #app .cb-foco-acoes .cb-btn-cin{grid-column:1/-1;order:-1}
+  #app .cb-c6{grid-column:1/-1}
+  #app .cb-foco-grade{gap:12px}
+  #app .cb-horas{padding:4px 8px 12px}
+  #app .cb-rodape{padding:14px 12px 26px;margin-top:16px}
+  #app .cb-rodape-acoes{margin-left:0;width:100%}
+  #app .cb-folha{top:auto;left:0;width:100%;max-height:88%;border-left:0;border-radius:22px 22px 0 0;box-shadow:0 -20px 50px -30px rgba(30,15,5,.6);transform:translateY(104%)}
+  #app .cb-puxador{display:block;width:100%;height:44px;border:0;background:none;padding:0;position:relative;touch-action:none}
+  #app .cb-puxador::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--cb-fio)}
+  #app .cb-folha-topo{padding-top:0}
+  #app .cb-aviso{bottom:16px;width:calc(100% - 24px)}
+  #app .cb-aviso p{flex:1}
+  #app .cb-balao{width:min(260px,calc(100cqw - 24px))}
+}
+@media (prefers-reduced-motion:reduce){
+  #app *,#app *::before,#app *::after{animation-duration:1ms !important;animation-iteration-count:1 !important;transition-duration:1ms !important}
+}
+</style>
+</head>
+<body>
+<main id="app" data-estado="1">
+<svg class="cb-oculto" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="cb-i-selo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21"/></symbol>
+    <symbol id="cb-i-voltar" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="cb-i-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="cb-i-abrir" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="cb-i-copiar" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/></symbol>
+    <symbol id="cb-i-pausar" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+    <symbol id="cb-i-retomar" viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z"/></symbol>
+    <symbol id="cb-i-arquivar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol>
+    <symbol id="cb-i-desarquivar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M12 17.5v-5.5M9.5 14.5L12 12l2.5 2.5"/></symbol>
+    <symbol id="cb-i-comparar" viewBox="0 0 24 24"><rect x="3" y="5" width="7.5" height="14" rx="1.6"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.6"/></symbol>
+    <symbol id="cb-i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="cb-i-impresso" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v3h3M9 12h6M9 16h4"/></symbol>
+    <symbol id="cb-i-digital" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="cb-i-parceiro" viewBox="0 0 24 24"><path d="M4 10h16M5 10l1.2-5h11.6L19 10M6 10v10h12V10M10 20v-5h4v5"/></symbol>
+    <symbol id="cb-i-escudo" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="cb-i-fontes" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></symbol>
+    <symbol id="cb-i-exportar" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 19.5h14"/></symbol>
+    <symbol id="cb-i-alerta" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.3v.2"/></symbol>
+    <symbol id="cb-i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+    <symbol id="cb-i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="cb-i-grafico" viewBox="0 0 24 24"><path d="M5 19v-7M10 19V5M15 19v-5M20 19V9"/></symbol>
+    <symbol id="cb-i-sacola" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+    <symbol id="cb-i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2M17.5 14H20M14 20h2"/></symbol>
+    <symbol id="cb-i-mapa" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <filter id="cb-tinta-1" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="onda"/>
+      <feDisplacementMap in="SourceGraphic" in2="onda" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="torto"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="1" seed="11" result="grao"/>
+      <feColorMatrix in="grao" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5" result="furos"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="1" seed="7" result="pressao"/>
+      <feColorMatrix in="pressao" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.2" result="falha"/>
+      <feComposite in="torto" in2="furos" operator="in" result="t1"/>
+      <feComposite in="t1" in2="falha" operator="in"/>
+    </filter>
+    <filter id="cb-tinta-2" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="19" result="onda"/>
+      <feDisplacementMap in="SourceGraphic" in2="onda" scale="4" xChannelSelector="R" yChannelSelector="G" result="torto"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="2" result="grao"/>
+      <feColorMatrix in="grao" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5" result="furos"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.013" numOctaves="1" seed="31" result="pressao"/>
+      <feColorMatrix in="pressao" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.2" result="falha"/>
+      <feComposite in="torto" in2="furos" operator="in" result="t1"/>
+      <feComposite in="t1" in2="falha" operator="in"/>
+    </filter>
+    <filter id="cb-tinta-3" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="27" result="onda"/>
+      <feDisplacementMap in="SourceGraphic" in2="onda" scale="5" xChannelSelector="R" yChannelSelector="G" result="torto"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.66" numOctaves="1" seed="5" result="grao"/>
+      <feColorMatrix in="grao" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5" result="furos"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="1" seed="13" result="pressao"/>
+      <feColorMatrix in="pressao" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -7 0 0 0 5.2" result="falha"/>
+      <feComposite in="torto" in2="furos" operator="in" result="t1"/>
+      <feComposite in="t1" in2="falha" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+<div class="cb-casca">
+  <div class="cb-miolo">
+    <div class="cb-volta"><button type="button" data-acao="volta-painel"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-voltar"/></svg>Painel administrativo</button></div>
+    <header class="cb-topo">
+      <div class="cb-topo-in">
+        <span class="cb-marca"><span class="cb-glifo" aria-hidden="true"><svg class="cb-ic"><use href="#cb-i-selo"/></svg></span><span class="cb-marca-nome">Carimbo</span></span>
+        <div class="cb-escopo">
+          <button type="button" class="cb-escopo-btn" data-acao="escopo" aria-haspopup="menu" aria-expanded="false" aria-label="Escolher o site"><span class="cb-fav" id="cb-escopo-fav">T</span><span class="cb-escopo-nome" id="cb-escopo-nome">Todos os sites</span><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-baixo"/></svg></button>
+          <div class="cb-menu" role="menu" aria-label="Sites" id="cb-escopo-menu"></div>
+        </div>
+        <nav class="cb-nav" aria-label="Seções do Carimbo">
+          <button type="button" data-ir="1"><span class="cb-nav-longo">Mesa de carimbos</span><span class="cb-nav-curto">Mesa</span></button>
+          <button type="button" data-ir="2"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-mais"/></svg><span class="cb-nav-longo">Novo carimbo</span><span class="cb-nav-curto">Novo</span></button>
+          <button type="button" data-ir="3"><span class="cb-nav-longo">Carimbo em foco</span><span class="cb-nav-curto">Em foco</span></button>
+        </nav>
+        <button type="button" class="cb-ibtn" data-acao="fontes" aria-label="De onde vêm os dados" title="De onde vêm os dados"><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-fontes"/></svg></button>
+        <span class="cb-avatar" title="Lia Fernandes · Terra Ateliê">LF</span>
+      </div>
+    </header>
+
+    <div class="cb-pagina">
+      <!-- 1 · mesa de carimbos -->
+      <section class="cb-tela" data-tela="1" aria-labelledby="cb-t1">
+        <div class="cb-linha">
+          <h1 class="cb-titulo" id="cb-t1">Mesa de carimbos<small id="cb-periodo">29/10 a 27/11 · últimos 30 dias</small></h1>
+          <span class="cb-principio"><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-escudo"/></svg>Conta leituras, não pessoas · sem cookies</span>
+        </div>
+        <div class="cb-hero">
+          <article class="cb-cartao cb-pxt" aria-labelledby="cb-pxt-t">
+            <div class="cb-cartao-cab"><h2 id="cb-pxt-t">Papel contra tela</h2><button type="button" class="cb-explica" data-acao="explica" data-chave="pxt" aria-label="Como se conta papel contra tela">?</button></div>
+            <div class="cb-pxt-linhas" id="cb-pxt"></div>
+            <p class="cb-pxt-conclusao" id="cb-pxt-conclusao"></p>
+            <div class="cb-pxt-top"><span class="cb-olho">Quem mais vende por leitura</span><ol id="cb-pxt-top"></ol></div>
+          </article>
+          <article class="cb-cartao cb-destaque" aria-labelledby="cb-dest-t" id="cb-destaque">
+            <span class="cb-olho">A pergunta da semana: valeu a feira?</span>
+            <div class="cb-destaque-selo" id="cb-dest-selo"></div>
+            <h2 id="cb-dest-t"></h2>
+            <p id="cb-dest-sub"></p>
+            <div class="cb-destaque-nums" id="cb-dest-nums"></div>
+            <button type="button" class="cb-btn" data-acao="foco" id="cb-dest-abrir">Abrir em foco<svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-abrir"/></svg></button>
+          </article>
+          <article class="cb-cartao cb-mural" aria-labelledby="cb-mural-t">
+            <div class="cb-cartao-cab"><h2 id="cb-mural-t">Leituras de hoje</h2><span class="cb-mural-vivo"><span class="cb-ponto" aria-hidden="true"></span><span id="cb-hoje">0</span>&nbsp;hoje</span></div>
+            <ol class="cb-feed" id="cb-feed" aria-live="polite"></ol>
+            <div class="cb-mudo" id="cb-mudo"></div>
+          </article>
+        </div>
+        <div class="cb-ferramentas" role="group" aria-label="Filtrar e ordenar">
+          <div class="cb-seg" id="cb-meios" role="group" aria-label="Meio"></div>
+          <label class="cb-sel"><span>Campanha</span><select id="cb-campanha" aria-label="Campanha"></select></label>
+          <label class="cb-sel"><span>Ordenar</span><select id="cb-ordem" aria-label="Ordenar por">
+            <option value="leituras">Mais leituras</option><option value="compras">Mais compras</option><option value="taxa">Compra por leitura</option><option value="recente">Leitura mais recente</option><option value="nome">Nome</option>
+          </select></label>
+          <button type="button" class="cb-btn cb-arquivo-btn" data-acao="ver-arquivo" aria-pressed="false" id="cb-arquivo-btn"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-arquivar"/></svg><span id="cb-arquivo-txt">Arquivados</span></button>
+          <p class="cb-contagem" id="cb-contagem" aria-live="polite"></p>
+        </div>
+        <article class="cb-cartao cb-lado" id="cb-lado" hidden aria-label="Dois carimbos lado a lado"></article>
+        <div class="cb-grade" id="cb-grade"></div>
+        <div class="cb-cartao cb-vazio" id="cb-vazio" hidden>
+          <div class="cb-vazio-selo" id="cb-vazio-selo"></div>
+          <h3 id="cb-vazio-t">Nenhum carimbo aqui</h3>
+          <p id="cb-vazio-p">Nada combina com este filtro.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="cb-btn" data-acao="limpar-filtros">Limpar filtros</button><button type="button" class="cb-btn cb-btn-cin" data-ir="2"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-mais"/></svg>Novo carimbo</button></div>
+        </div>
+      </section>
+
+      <!-- 2 · novo carimbo -->
+      <section class="cb-tela" data-tela="2" aria-labelledby="cb-t2">
+        <div class="cb-linha">
+          <h1 class="cb-titulo" id="cb-t2">Novo carimbo<small>o link curto e o QR nascem aqui</small></h1>
+          <span class="cb-principio"><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-qr"/></svg>O QR é gerado no painel, sem serviço de fora</span>
+        </div>
+        <div class="cb-construtor" id="cb-construtor" data-passo="1">
+          <div class="cb-cartao cb-previa" aria-hidden="true"><div class="cb-previa-qr" id="cb-previa-qr"></div><div><b id="cb-previa-link">terra.ink/caixa-dez</b><span id="cb-previa-passo">Passo 1 de 4 · Destino</span></div></div>
+          <div class="cb-cartao cb-form">
+            <div class="cb-passos-trilho" aria-hidden="true"><i data-p="1"></i><i data-p="2"></i><i data-p="3"></i><i data-p="4"></i></div>
+            <div class="cb-passo" data-n="1">
+              <div class="cb-passo-cab"><b>1</b><h3>Destino</h3></div>
+              <label class="cb-campo"><span>Para onde a leitura leva</span><select id="cb-destino"></select><small id="cb-destino-msg"></small></label>
+            </div>
+            <div class="cb-passo" data-n="2">
+              <div class="cb-passo-cab"><b>2</b><h3>Campanha e meio</h3></div>
+              <label class="cb-campo"><span>Campanha</span><input type="text" id="cb-camp-in" value="Caixas do mês" maxlength="40" autocomplete="off"></label>
+              <div class="cb-campo"><span>Campanhas que já existem</span><div class="cb-sugestoes" id="cb-sugestoes"></div></div>
+              <div class="cb-campo"><span id="cb-meio-rot">Meio</span><div class="cb-seg" id="cb-meio-novo" role="group" aria-labelledby="cb-meio-rot"></div></div>
+            </div>
+            <div class="cb-passo" data-n="3">
+              <div class="cb-passo-cab"><b>3</b><h3>Lugar e link</h3></div>
+              <label class="cb-campo"><span>Onde a marca vai aparecer</span><input type="text" id="cb-lugar" value="Cartão da caixa, lote de dezembro" maxlength="60" autocomplete="off"></label>
+              <div class="cb-campo"><span id="cb-slug-rot">Link curto</span><div class="cb-slug"><span>terra.ink/</span><input type="text" id="cb-slug" value="caixa-dez" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" aria-labelledby="cb-slug-rot" aria-describedby="cb-slug-msg"></div><small id="cb-slug-msg">Letras minúsculas, números e hífen.</small></div>
+            </div>
+            <div class="cb-form-pe"><button type="button" class="cb-btn cb-btn-leve" data-ir="1">Cancelar</button><button type="button" class="cb-btn cb-btn-cin" data-acao="criar" id="cb-criar"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-selo"/></svg>Criar carimbo</button></div>
+          </div>
+          <article class="cb-cartao cb-prova" data-n="4" aria-labelledby="cb-prova-t">
+            <div class="cb-cartao-cab" style="padding:0"><h2 id="cb-prova-t">Prova de impressão</h2><span class="cb-olho" style="margin-left:auto">QR real · nível M</span></div>
+            <div class="cb-prova-topo">
+              <div class="cb-qr-folha"><div id="cb-qr-grande" role="img" aria-label="QR do link curto"></div><div class="cb-selo" id="cb-prova-selo" aria-hidden="true"></div></div>
+              <div>
+                <span class="cb-olho">O link que vai impresso</span>
+                <div class="cb-prova-link" id="cb-prova-link">terra.ink/caixa-dez</div>
+                <dl>
+                  <dt>Leva para</dt><dd id="cb-prova-destino"></dd>
+                  <dt>Etiqueta</dt><dd><code id="cb-prova-etq"></code></dd>
+                  <dt>Meio</dt><dd id="cb-prova-meio"></dd>
+                  <dt>Lugar</dt><dd id="cb-prova-lugar"></dd>
+                  <dt>Grade</dt><dd id="cb-prova-grade"></dd>
+                </dl>
+              </div>
+            </div>
+            <div class="cb-tamanhos" id="cb-tamanhos"></div>
+            <div class="cb-aviso-qr" id="cb-aviso-qr"><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-alerta"/></svg><span id="cb-aviso-qr-txt"></span></div>
+          </article>
+          <div class="cb-passos-nav"><button type="button" class="cb-btn" data-acao="passo-ant" id="cb-passo-ant">Cancelar</button><button type="button" class="cb-btn cb-btn-cin" data-acao="passo-prox" id="cb-passo-prox">Próximo</button></div>
+        </div>
+      </section>
+
+      <!-- 3 · carimbo em foco -->
+      <section class="cb-tela" data-tela="3" aria-labelledby="cb-t3">
+        <div class="cb-linha">
+          <h1 class="cb-titulo" id="cb-t3">Carimbo em foco<small id="cb-foco-periodo"></small></h1>
+          <label class="cb-sel cb-foco-troca" style="margin-left:auto"><span>Ver</span><select id="cb-foco-sel" aria-label="Escolher o carimbo em foco"></select></label>
+        </div>
+        <div class="cb-farol" id="cb-farol" hidden><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-alerta"/></svg><span id="cb-farol-txt"></span></div>
+        <article class="cb-cartao cb-foco-cab" aria-labelledby="cb-foco-nome">
+          <div class="cb-selo" id="cb-foco-selo"></div>
+          <div>
+            <span class="cb-olho" id="cb-foco-olho"></span>
+            <h2 id="cb-foco-nome"></h2>
+            <div class="cb-foco-link" id="cb-foco-link"></div>
+            <div class="cb-foco-destino" id="cb-foco-destino"></div>
+            <div class="cb-foco-kpis" id="cb-foco-kpis"></div>
+          </div>
+          <div class="cb-foco-acoes">
+            <button type="button" class="cb-btn cb-btn-cin" data-acao="contagem"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-grafico"/></svg>Ver no Contagem</button>
+            <button type="button" class="cb-btn" data-acao="copiar" id="cb-foco-copiar"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-copiar"/></svg>Copiar link</button>
+            <button type="button" class="cb-btn" data-acao="pausar" id="cb-foco-pausar"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-pausar"/></svg><span>Pausar</span></button>
+            <button type="button" class="cb-btn" data-acao="arquivar" id="cb-foco-arquivar"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-arquivar"/></svg><span>Arquivar</span></button>
+          </div>
+        </article>
+        <div class="cb-foco-grade">
+          <article class="cb-cartao cb-horas cb-c8" aria-labelledby="cb-horas-t">
+            <div class="cb-cartao-cab" style="padding:16px 2px 6px"><h3 id="cb-horas-t">Leituras por hora</h3><button type="button" class="cb-explica" data-acao="explica" data-chave="horas" aria-label="Como se contam as leituras">?</button></div>
+            <div id="cb-horas-caixa" style="position:relative"><div class="cb-dica" id="cb-dica" aria-hidden="true"></div></div>
+            <p class="cb-horas-nota" id="cb-horas-nota"></p>
+            <span class="cb-oculto" id="cb-horas-voz" aria-live="polite"></span>
+          </article>
+          <article class="cb-cartao cb-funil cb-c4" aria-labelledby="cb-funil-t">
+            <div class="cb-cartao-cab"><h3 id="cb-funil-t">Leitura, visita, compra</h3><button type="button" class="cb-explica" data-acao="explica" data-chave="funil" aria-label="Como se atribui a compra">?</button></div>
+            <ol id="cb-funil"></ol>
+            <p class="cb-estimativa"><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-relogio"/></svg><span>Estimativa: a compra vai para o último carimbo lido em até 7 dias. Leitura não é pessoa.</span></p>
+          </article>
+          <article class="cb-cartao cb-compras cb-c6" aria-labelledby="cb-compras-t">
+            <div class="cb-cartao-cab"><h3 id="cb-compras-t">O que compraram</h3></div>
+            <ul id="cb-compras-lista"></ul>
+            <div class="cb-compras-total" id="cb-compras-total"></div>
+          </article>
+          <article class="cb-cartao cb-versus cb-c6" aria-labelledby="cb-versus-t">
+            <div class="cb-cartao-cab"><h3 id="cb-versus-t">Lado a lado</h3></div>
+            <div id="cb-versus"></div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <footer class="cb-rodape">
+      <span class="cb-principio"><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-escudo"/></svg>Conta leituras, não pessoas · sem cookies</span>
+      <span>atualizado às <span class="cb-mono" id="cb-atualizado">10:24</span></span>
+      <div class="cb-rodape-acoes">
+        <button type="button" class="cb-btn cb-btn-leve" data-acao="fontes"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-fontes"/></svg>De onde vêm os dados</button>
+        <button type="button" class="cb-btn cb-btn-leve" data-acao="exportar"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-exportar"/></svg>Exportar CSV</button>
+        <button type="button" class="cb-btn cb-btn-leve" data-acao="como"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-relogio"/></svg>Como funciona</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="cb-veu" data-acao="fechar-folha"></div>
+  <aside class="cb-folha" role="dialog" aria-modal="true" aria-labelledby="cb-folha-t" id="cb-folha">
+    <div class="cb-puxador" aria-hidden="true" title="Arraste para fechar"></div>
+    <div class="cb-folha-topo"><h2 id="cb-folha-t">De onde vêm os dados</h2><button type="button" class="cb-ibtn" data-acao="fechar-folha" aria-label="Fechar"><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-fechar"/></svg></button></div>
+    <div class="cb-folha-corpo" tabindex="0" role="region" aria-labelledby="cb-folha-t">
+      <h3>Fontes</h3>
+      <ul class="cb-fontes">
+        <li><span class="cb-pxt-ic"><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-selo"/></svg></span><b>O encurtador terra.ink</b><span>Cada leitura do link ou do QR passa por uma função sem servidor, que anota o carimbo, a hora e a cidade aproximada e redireciona. Na hora.</span></li>
+        <li><span class="cb-pxt-ic"><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-grafico"/></svg></span><b>Contagem</b><span>Visitas e metas que chegaram com a etiqueta de campanha. A cada 5 minutos.</span></li>
+        <li><span class="cb-pxt-ic"><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-sacola"/></svg></span><b>A loja</b><span>Pedidos com a etiqueta do último carimbo lido em até 7 dias. A cada 15 minutos.</span></li>
+        <li><span class="cb-pxt-ic"><svg class="cb-ic" aria-hidden="true"><use href="#cb-i-alerta"/></svg></span><b>Farol</b><span>Se a página de destino de um carimbo caiu. A cada 15 minutos.</span></li>
+      </ul>
+      <h3>O que não se guarda</h3>
+      <p class="cb-nunca">Nenhum cookie, nenhum endereço de rede, nenhum aparelho. Uma leitura é só o carimbo, a hora e a cidade aproximada: dá para contar o que voltou sem saber quem é.</p>
+      <h3 id="cb-como">Como funciona</h3>
+      <p class="cb-nunca">Cada carimbo é um link curto e um QR. Quem lê passa pelo encurtador, que conta a leitura e leva ao destino com a etiqueta da campanha. A compra vai para o último carimbo lido em até 7 dias antes do pedido: é estimativa, e a tela diz isso.</p>
+      <h3>O azulejo</h3>
+      <div class="cb-azulejo" id="cb-azulejo">
+        <span class="cb-glifo" aria-hidden="true"><svg class="cb-ic"><use href="#cb-i-selo"/></svg></span><span class="cb-azulejo-nome">Carimbo</span>
+        <span class="cb-azulejo-txt" id="cb-azulejo-txt"></span>
+        <span class="cb-azulejo-pe"><span class="cb-estado-calmo"><svg class="cb-ic cb-ic-p" aria-hidden="true"><use href="#cb-i-escudo"/></svg>Calmo</span><span id="cb-azulejo-mudo"></span><span id="cb-azulejo-quando"></span><span class="cb-mono">/admin/carimbo/</span></span>
+      </div>
+      <h3>Troca com</h3>
+      <ul class="cb-troca">
+        <li><b>Contagem</b> recebe a etiqueta de campanha de cada carimbo e mostra na aba Campanha; devolve as visitas.</li>
+        <li><b>Retorno</b> entrega a etiqueta da novidade («turma aos sábados») para medir quem veio pelo aviso.</li>
+        <li><b>Farol</b> avisa quando o destino de um carimbo falha.</li>
+        <li><b>Mosaico</b> lê o azulejo na entrada do painel.</li>
+      </ul>
+    </div>
+  </aside>
+  <div class="cb-balao" id="cb-balao" role="tooltip"></div>
+  <div class="cb-aviso" id="cb-aviso" role="status" aria-live="polite"><p id="cb-aviso-txt"></p><button type="button" data-acao="desfazer" id="cb-desfazer" hidden>Desfazer</button></div>
+</div>
+</main>
+<template id="maquete-miniatura">
+<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Miniatura do Carimbo: a mesa de carimbos com o selo vermelho no centro">
+  <rect width="320" height="180" fill="#e6d7bf"/>
+  <rect width="320" height="24" fill="#f0e6d4"/>
+  <rect x="12" y="6" width="12" height="12" rx="3" fill="#c23b18"/>
+  <rect x="30" y="9" width="34" height="6" rx="3" fill="#2b2118"/>
+  <rect x="214" y="7" width="72" height="10" rx="5" fill="#ddccb0"/><rect x="216" y="8.5" width="26" height="7" rx="3.5" fill="#fffaf2"/>
+  <circle cx="302" cy="12" r="6" fill="#e9c9a6"/>
+  <rect x="12" y="32" width="104" height="80" rx="9" fill="#fffaf2"/>
+  <rect x="22" y="44" width="40" height="5" rx="2.5" fill="#2b2118"/>
+  <rect x="22" y="58" width="80" height="9" rx="3" fill="#f6eedf"/><rect x="22" y="58" width="26" height="9" rx="3" fill="#ddccb0"/>
+  <rect x="22" y="70" width="80" height="9" rx="3" fill="#f6eedf"/><rect x="22" y="70" width="44" height="9" rx="3" fill="#c23b18"/>
+  <rect x="22" y="86" width="80" height="9" rx="3" fill="#f6eedf"/><rect x="22" y="86" width="80" height="9" rx="3" fill="#ddccb0"/>
+  <rect x="22" y="98" width="80" height="9" rx="3" fill="#f6eedf"/><rect x="22" y="98" width="30" height="9" rx="3" fill="#c23b18"/>
+  <rect x="124" y="32" width="96" height="80" rx="9" fill="#fffaf2"/>
+  <g transform="rotate(-7 172 72)" fill="none" stroke="#c23b18">
+    <circle cx="172" cy="72" r="33" stroke-width="3.4" stroke-dasharray="70 4 40 6 90 3"/>
+    <circle cx="172" cy="72" r="24" stroke-width="1.6"/>
+    <circle cx="172" cy="72" r="28.5" stroke-width="4" stroke-dasharray="3 2.2" opacity=".75"/>
+  </g>
+  <text x="172" y="77" text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif" font-size="16" font-weight="800" fill="#a52e12">214</text>
+  <rect x="228" y="32" width="80" height="80" rx="9" fill="#fffaf2"/>
+  <rect x="236" y="42" width="64" height="12" rx="4" fill="#f3dfd3"/>
+  <rect x="236" y="60" width="52" height="5" rx="2.5" fill="#5e4b39"/><rect x="236" y="72" width="58" height="5" rx="2.5" fill="#5e4b39"/><rect x="236" y="84" width="44" height="5" rx="2.5" fill="#5e4b39"/>
+  <rect x="12" y="120" width="68" height="52" rx="8" fill="#fffaf2"/><circle cx="32" cy="140" r="12" fill="none" stroke="#c23b18" stroke-width="2.6"/>
+  <rect x="88" y="120" width="68" height="52" rx="8" fill="#fffaf2"/><circle cx="108" cy="140" r="12" fill="none" stroke="#c23b18" stroke-width="2.6"/>
+  <rect x="164" y="120" width="68" height="52" rx="8" fill="#fffaf2"/><circle cx="184" cy="140" r="12" fill="none" stroke="#c23b18" stroke-width="2.6"/>
+  <rect x="240" y="120" width="68" height="52" rx="8" fill="#f6eedf"/><circle cx="260" cy="140" r="12" fill="none" stroke="#5e4b39" stroke-width="2.6" stroke-dasharray="6 4"/>
+  <rect x="20" y="158" width="44" height="4" rx="2" fill="#2b2118"/><rect x="96" y="158" width="44" height="4" rx="2" fill="#2b2118"/><rect x="172" y="158" width="44" height="4" rx="2" fill="#2b2118"/><rect x="248" y="158" width="44" height="4" rx="2" fill="#5e4b39"/>
+</svg>
+</template>
+<!-- stand:captura:inicio -->
+<script>
+// Stand · captura. Fica logo antes do script do app: neste instante o DOM ainda é exatamente a marcação escrita no
+// arquivo (o app não rodou). É daqui que sai o código do botão "Código", sem guardar uma segunda cópia no arquivo.
+window.__standFonte = "<!doctype html>\n" + document.documentElement.outerHTML;
+</script>
+<!-- stand:captura:fim -->
+<script id="app-script">
+// Carimbo: a mesa de carimbos da casa. Funciona sozinho, sem o stand. Mudar de estado = escrever data-estado no #app.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var calmo = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // ── ajudantes de DOM: texto entra sempre por textContent ──
+  function h(tag, attrs, filhos) {
+    var n = document.createElement(tag), k;
+    for (k in attrs || {}) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    [].concat(filhos || []).forEach(function (f) { if (f != null && f !== false) n.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+    return n;
+  }
+  function s(tag, attrs, filhos) {
+    var n = document.createElementNS(SVGNS, tag), k;
+    for (k in attrs || {}) { if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); }
+    [].concat(filhos || []).forEach(function (f) { if (f) n.appendChild(f); });
+    return n;
+  }
+  function ic(nome, classe) {
+    var e = s("svg", {"class": "cb-ic" + (classe ? " " + classe : ""), "aria-hidden": "true"});
+    e.appendChild(s("use", {href: "#cb-i-" + nome}));
+    return e;
+  }
+  function $(sel, raiz) { return (raiz || app).querySelector(sel); }
+  function todos(sel, raiz) { return Array.prototype.slice.call((raiz || app).querySelectorAll(sel)); }
+  function limpar(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function mil(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+  function pct(a, b, casas) { if (!b) return "0%"; var v = a / b * 100; return v.toFixed(casas == null ? 1 : casas).replace(".", ",") + "%"; }
+  function reais(v) { return "R$ " + mil(v); }
+  function hash(t) { var x = 2166136261, i; for (i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 16777619); } return x >>> 0; }
+  function sorteador(semente) { var a = semente || 1; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  // manter = true guarda as palavras pequenas (a etiqueta de campanha se l\u00ea como frase: "sempre-no-ar", n\u00e3o "sempre-ar")
+  function slugificar(t, max, manter) {
+    var base = String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    var fora = manter ? {} : {de: 1, da: 1, do: 1, das: 1, dos: 1, e: 1, a: 1, o: 1, no: 1, na: 1, para: 1, com: 1};
+    var partes = base.split("-").filter(function (p) { return p && !fora[p]; }), r = "";
+    partes.forEach(function (p) { if ((r ? r.length + 1 : 0) + p.length <= (max || 24)) r = r ? r + "-" + p : p; });
+    return r || base.slice(0, max || 24);
+  }
+
+  // ── o dia: sexta, 27/11/2026; a janela de 30 dias vai de 29/10 (índice 0) a 27/11 (índice 29) ──
+  var DIAS = 30, HOJE = 29;
+  var INICIO = new Date(2026, 9, 29);
+  function dataDe(i) { var d = new Date(INICIO); d.setDate(d.getDate() + i); return d; }
+  function ddmm(i) { var d = dataDe(i); return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2); }
+  var SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  var relogioBase = 10 * 60 + 24, relogioT0 = Date.now();
+  function agoraMin() { return relogioBase + Math.floor((Date.now() - relogioT0) / 60000); }
+  function hhmm(m) { return ("0" + Math.floor(m / 60) % 24).slice(-2) + ":" + ("0" + m % 60).slice(-2); }
+
+  var MEIOS = {impresso: "Impresso", digital: "Digital", parceiro: "Parceiro"};
+  var SITES = [
+    {id: "todos", nome: "Todos os sites", fav: "T", cor: "#2b2118"},
+    {id: "terraatelie.com.br", nome: "terraatelie.com.br", fav: "T", cor: "#8a4a22"},
+    {id: "cafecomprosa.com.br", nome: "cafecomprosa.com.br", fav: "C", cor: "#5b4630"},
+    {id: "oficinasdoterra.com.br", nome: "oficinasdoterra.com.br", fav: "O", cor: "#3f5a3a"},
+    {id: "app", nome: "App Terra Oficinas", fav: "A", cor: "#4a3f63"}
+  ];
+  var DESTINOS = [
+    {id: "caneca-cerrado", nome: "Caneca Cerrado", site: "terraatelie.com.br", caminho: "/loja/caneca-cerrado"},
+    {id: "clube", nome: "Clube do Barro", site: "terraatelie.com.br", caminho: "/clube-do-barro"},
+    {id: "apostila", nome: "Apostila digital", site: "terraatelie.com.br", caminho: "/loja/apostila"},
+    {id: "boletim", nome: "Assinar o boletim", site: "cafecomprosa.com.br", caminho: "/boletim"},
+    {id: "turmas", nome: "Turmas abertas", site: "oficinasdoterra.com.br", caminho: "/turmas"},
+    {id: "inscricao", nome: "Inscrição nas oficinas", site: "oficinasdoterra.com.br", caminho: "/inscricao", farol: true},
+    {id: "app-loja", nome: "App Terra Oficinas na loja de apps", site: "app", caminho: ""}
+  ];
+  // endereço legível do destino: o app não tem caminho de site, tem a página dele na loja de apps
+  function enderecoDe(x) { return x.site === "app" ? "a página do app Terra Oficinas na loja de apps" : x.site + x.caminho; }
+  var RESERVA = "terraatelie.com.br/em-breve";
+  var PRODUTOS = [
+    {nome: "Caneca Cerrado", preco: 89}, {nome: "Prato raso Pequi", preco: 120}, {nome: "Apostila digital", preco: 49},
+    {nome: "Vaso Buriti", preco: 210}, {nome: "Clube do Barro (1º mês)", preco: 95}, {nome: "Oficina de torno", preco: 180}
+  ];
+  var CIDADES = ["Goiânia", "Brasília", "Pirenópolis", "Anápolis", "Recife", "Goiânia", "Brasília", "Uberlândia", "São Paulo", "Goiás"];
+
+  // leituras de 30 dias são a fonte; os totais de toda tela saem daqui
+  function C(o) {
+    o.pausado = !!o.pausado; o.arquivado = !!o.arquivado; o.escolhido = false;
+    return o;
+  }
+  var carimbos = [
+    C({id: "bio", nome: "Bio das redes", curto: "Bio das redes", meio: "digital", campanha: "Sempre no ar", slug: "bio", site: "terraatelie.com.br", caminho: "/", leituras: 1137, visitas: 948, compras: 14, peso: 1.0}),
+    C({id: "boletim", nome: "Boletim Café com Prosa · novembro", curto: "Boletim de novembro", meio: "digital", campanha: "Boletim de novembro", slug: "prosa-nov", site: "cafecomprosa.com.br", caminho: "/boletim/novembro", leituras: 486, visitas: 402, compras: 11, onda: [6, 7, 8, 9], peso: .7}),
+    C({id: "sabados", nome: "Aviso da turma aos sábados", curto: "Turma aos sábados", meio: "digital", campanha: "Novidade: turma aos sábados", slug: "sabados", site: "oficinasdoterra.com.br", caminho: "/turmas/sabados", leituras: 142, visitas: 120, compras: 5, desde: 14, origem: "Retorno", peso: .5}),
+    C({id: "feira", nome: "Cartaz da feira de novembro", curto: "Feira de novembro", meio: "impresso", campanha: "Feira de novembro", slug: "feira-nov", site: "terraatelie.com.br", caminho: "/feira", leituras: 214, visitas: 131, compras: 9, peso: 0,
+      fixa: {16: 104, 17: 59, 18: 51}, diasFeira: [16, 17, 18],
+      horas: [[4, 8, 12, 19, 15, 10, 9, 8, 7, 6, 4, 2], [2, 3, 5, 6, 7, 6, 5, 6, 7, 6, 4, 2], [3, 5, 6, 8, 7, 6, 5, 4, 3, 2, 1, 1]],
+      compraram: [[0, 3], [1, 2], [2, 2], [3, 1], [4, 1]]}),
+    C({id: "cafe", nome: "Café da Praça (parceiro)", curto: "Café da Praça", meio: "parceiro", campanha: "Parceiros", slug: "cafe-praca", site: "oficinasdoterra.com.br", caminho: "/turmas", leituras: 96, visitas: 74, compras: 3, peso: .4}),
+    C({id: "caixa", nome: "Cartão da caixa · outubro", curto: "Cartão da caixa", meio: "impresso", campanha: "Caixas do mês", slug: "caixa-out", site: "terraatelie.com.br", caminho: "/clube-do-barro", leituras: 73, visitas: 61, compras: 6, peso: .3,
+      compraram: [[4, 3], [0, 2], [3, 1]]}),
+    C({id: "caneca", nome: "Adesivo no fundo da caneca", curto: "Fundo da caneca", meio: "impresso", campanha: "Peças da loja", slug: "caneca", site: "terraatelie.com.br", caminho: "/cuidados", leituras: 58, visitas: 52, compras: 2, peso: .25}),
+    C({id: "raku", nome: "Panfleto da turma de raku", curto: "Turma de raku", meio: "impresso", campanha: "Turma de raku", slug: "raku", site: "oficinasdoterra.com.br", caminho: "/inscricao/raku", leituras: 4, visitas: 3, compras: 0, peso: 0,
+      fixa: {3: 1, 5: 1, 8: 1, 10: 1}, farol: "A jornada de inscrição nas oficinas falhou no Farol às 09h00: quem ler este panfleto hoje pode cair numa página quebrada."}),
+    C({id: "inverno", nome: "Etiqueta da feira de inverno", curto: "Feira de inverno", meio: "impresso", campanha: "Feira de inverno", slug: "feira-jul", site: "terraatelie.com.br", caminho: "/feira", leituras: 0, visitas: 0, compras: 0, peso: 0, arquivado: true, fixa: {}, ultimaFora: "02/08"})
+  ];
+
+  // as primeiras leituras de hoje (as mais novas primeiro): também estão somadas no dia de hoje de cada carimbo
+  var feed = [
+    {id: "bio", m: 10 * 60 + 21, cidade: "Goiânia"}, {id: "boletim", m: 10 * 60 + 17, cidade: "Brasília"},
+    {id: "cafe", m: 10 * 60 + 9, cidade: "Pirenópolis"}, {id: "bio", m: 10 * 60 + 2, cidade: "Anápolis"},
+    {id: "sabados", m: 9 * 60 + 55, cidade: "Goiânia"}, {id: "caixa", m: 9 * 60 + 48, cidade: "Recife"},
+    {id: "caneca", m: 9 * 60 + 31, cidade: "Brasília"}
+  ];
+
+  // série diária de cada carimbo: soma exatamente as leituras de 30 dias (maior resto)
+  function montarSerie(c) {
+    var i, serie = [];
+    if (c.fixa) { for (i = 0; i < DIAS; i++) serie.push(c.fixa[i] || 0); c.serie = serie; return; }
+    var r = sorteador(hash(c.id)), pesos = [], soma = 0;
+    for (i = 0; i < DIAS; i++) {
+      var w = (c.desde != null && i < c.desde) ? 0 : (0.75 + 0.5 * r()) * (1 + 0.35 * Math.sin(i * 0.8 + hash(c.id) % 7));
+      if (c.onda && c.onda.indexOf(i) >= 0) w *= 4;
+      var dSem = dataDe(i).getDay(); if (dSem === 0 || dSem === 6) w *= 1.25;
+      if (i === HOJE) w *= 0.42;
+      pesos.push(w); soma += w;
+    }
+    var resto = [], total = 0;
+    for (i = 0; i < DIAS; i++) { var v = c.leituras * pesos[i] / soma; serie.push(Math.floor(v)); total += Math.floor(v); resto.push([v - Math.floor(v), i]); }
+    resto.sort(function (a, b) { return b[0] - a[0]; });
+    for (i = 0; total < c.leituras; i++, total++) serie[resto[i % DIAS][1]]++;
+    c.serie = serie;
+  }
+  carimbos.forEach(montarSerie);
+  // hoje tem de ter pelo menos as leituras que o mural mostra
+  feed.forEach(function (f) {
+    var c = porId(f.id), precisa = feed.filter(function (g) { return g.id === f.id; }).length;
+    if (c.serie[HOJE] < precisa) { var falta = precisa - c.serie[HOJE]; c.serie[HOJE] += falta; c.serie[HOJE - 1] = Math.max(0, c.serie[HOJE - 1] - falta); }
+  });
+
+  function porId(id) { for (var i = 0; i < carimbos.length; i++) if (carimbos[i].id === id) return carimbos[i]; return null; }
+  function ultimoDia(c) { for (var i = DIAS - 1; i >= 0; i--) if (c.serie[i] > 0) return i; return -1; }
+  function diasSemLeitura(c) { var u = ultimoDia(c); return u < 0 ? 99 : HOJE - u; }
+  function mudo(c) { return !c.arquivado && !c.pausado && !c.novo && diasSemLeitura(c) >= 14; }
+  function taxa(c) { return c.leituras ? c.compras / c.leituras : 0; }
+  function ultimaTexto(c) {
+    var f = feed.filter(function (x) { return x.id === c.id; })[0];
+    if (f) return "última leitura hoje, " + hhmm(f.m);
+    var u = ultimoDia(c);
+    if (u < 0) return c.ultimaFora ? "última leitura em " + c.ultimaFora : "ainda sem leitura";
+    if (u === HOJE) return "última leitura hoje";
+    if (u === HOJE - 1) return "última leitura ontem";
+    return "última leitura em " + ddmm(u) + " · há " + (HOJE - u) + " dias";
+  }
+  function linkDe(c) { return "terra.ink/" + c.slug; }
+  function etiquetaDe(campanha) { return slugificar(campanha, 28, true) || "sem-campanha"; }
+  function ativos() { return carimbos.filter(function (c) { return !c.arquivado; }); }
+  function feiraDaSemana() { return porId("feira"); }
+
+  // ── QR de verdade: modo byte, correção M, versões 1 a 6 (escrito do zero a partir da estrutura do padrão) ──
+  var QR_M = [null, [26, 10, 1], [44, 16, 1], [70, 26, 1], [100, 18, 2], [134, 24, 2], [172, 16, 4]];
+  var QR_ALINHA = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
+  var GF_EXP = [], GF_LOG = [];
+  (function () { var x = 1, i; for (i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; } for (i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255]; })();
+  function gfMul(a, b) { return (a && b) ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0; }
+  function rsGerador(n) {
+    var g = [1], i, j;
+    for (i = 0; i < n; i++) {
+      var prox = new Array(g.length + 1).fill(0);
+      for (j = 0; j < g.length; j++) { prox[j] ^= g[j]; prox[j + 1] ^= gfMul(g[j], GF_EXP[i]); }
+      g = prox;
+    }
+    return g;
+  }
+  function rsResto(dados, n) {
+    var g = rsGerador(n), r = new Array(n).fill(0), i, j;
+    for (i = 0; i < dados.length; i++) {
+      var fator = dados[i] ^ r[0];
+      r.shift(); r.push(0);
+      for (j = 0; j < n; j++) r[j] ^= gfMul(g[j + 1], fator);
+    }
+    return r;
+  }
+  function qrMatriz(texto) {
+    var bytes = Array.prototype.slice.call(new TextEncoder().encode(texto)), v, i, j;
+    for (v = 1; v <= 6; v++) if (bytes.length <= QR_M[v][0] - QR_M[v][1] * QR_M[v][2] - 2) break;
+    if (v > 6) return null;
+    var tab = QR_M[v], blocos = tab[2], ecPorBloco = tab[1], totalDados = tab[0] - ecPorBloco * blocos;
+    var bits = [];
+    function por(valor, n) { for (var k = n - 1; k >= 0; k--) bits.push((valor >>> k) & 1); }
+    por(4, 4); por(bytes.length, 8); bytes.forEach(function (b) { por(b, 8); });
+    por(0, Math.min(4, totalDados * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    var dados = [];
+    for (i = 0; i < bits.length; i += 8) { var b = 0; for (j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; dados.push(b); }
+    for (i = 0; dados.length < totalDados; i++) dados.push(i % 2 ? 0x11 : 0xEC);
+    var porBloco = totalDados / blocos, bd = [], be = [];
+    for (i = 0; i < blocos; i++) { var fatia = dados.slice(i * porBloco, (i + 1) * porBloco); bd.push(fatia); be.push(rsResto(fatia, ecPorBloco)); }
+    var final = [];
+    for (j = 0; j < porBloco; j++) for (i = 0; i < blocos; i++) final.push(bd[i][j]);
+    for (j = 0; j < ecPorBloco; j++) for (i = 0; i < blocos; i++) final.push(be[i][j]);
+
+    var n = v * 4 + 17, m = [], f = [];
+    for (i = 0; i < n; i++) { m.push(new Array(n).fill(false)); f.push(new Array(n).fill(false)); }
+    function pf(lin, col, escuro) { m[lin][col] = escuro; f[lin][col] = true; }
+    function localizador(l0, c0) {
+      for (var dl = -1; dl <= 7; dl++) for (var dc = -1; dc <= 7; dc++) {
+        var l = l0 + dl, c = c0 + dc; if (l < 0 || c < 0 || l >= n || c >= n) continue;
+        var dentro = dl >= 0 && dl <= 6 && dc >= 0 && dc <= 6;
+        var escuro = dentro && (dl === 0 || dl === 6 || dc === 0 || dc === 6 || (dl >= 2 && dl <= 4 && dc >= 2 && dc <= 4));
+        pf(l, c, escuro);
+      }
+    }
+    localizador(0, 0); localizador(0, n - 7); localizador(n - 7, 0);
+    for (i = 8; i < n - 8; i++) { pf(6, i, i % 2 === 0); pf(i, 6, i % 2 === 0); }
+    var pos = QR_ALINHA[v];
+    pos.forEach(function (a) { pos.forEach(function (b) {
+      if ((a === 6 && b === 6) || (a === 6 && b === n - 7) || (a === n - 7 && b === 6)) return;
+      for (var dl = -2; dl <= 2; dl++) for (var dc = -2; dc <= 2; dc++) pf(a + dl, b + dc, Math.max(Math.abs(dl), Math.abs(dc)) !== 1);
+    }); });
+    // reserva do formato (preenchido depois) e o módulo escuro
+    for (i = 0; i < 9; i++) { if (!f[8][i]) pf(8, i, false); if (!f[i][8]) pf(i, 8, false); }
+    for (i = 0; i < 8; i++) { pf(8, n - 1 - i, false); pf(n - 1 - i, 8, false); }
+    pf(n - 8, 8, true);
+    // dados em zigue-zague, de baixo para cima a partir da direita
+    var k = 0, total = final.length * 8;
+    for (var dir = n - 1; dir >= 1; dir -= 2) {
+      if (dir === 6) dir = 5;
+      for (var vert = 0; vert < n; vert++) for (j = 0; j < 2; j++) {
+        var col = dir - j, sobe = ((dir + 1) & 2) === 0, lin = sobe ? n - 1 - vert : vert;
+        if (f[lin][col]) continue;
+        m[lin][col] = k < total ? ((final[k >>> 3] >>> (7 - (k & 7))) & 1) === 1 : false;
+        k++;
+      }
+    }
+    var MASCARAS = [
+      function (l, c) { return (l + c) % 2 === 0; }, function (l) { return l % 2 === 0; },
+      function (l, c) { return c % 3 === 0; }, function (l, c) { return (l + c) % 3 === 0; },
+      function (l, c) { return (Math.floor(l / 2) + Math.floor(c / 3)) % 2 === 0; },
+      function (l, c) { return (l * c) % 2 + (l * c) % 3 === 0; },
+      function (l, c) { return ((l * c) % 2 + (l * c) % 3) % 2 === 0; },
+      function (l, c) { return ((l + c) % 2 + (l * c) % 3) % 2 === 0; }
+    ];
+    function formato(mk, alvo) {
+      var d = (0 << 3) | mk, r = d, q; // nível M = 00
+      for (q = 0; q < 10; q++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      var b = ((d << 10) | (r & 0x3ff)) ^ 0x5412;
+      function bit(x) { return ((b >>> x) & 1) === 1; }
+      for (q = 0; q <= 5; q++) alvo[q][8] = bit(q);
+      alvo[7][8] = bit(6); alvo[8][8] = bit(7); alvo[8][7] = bit(8);
+      for (q = 9; q < 15; q++) alvo[8][14 - q] = bit(q);
+      for (q = 0; q < 8; q++) alvo[8][n - 1 - q] = bit(q);
+      for (q = 8; q < 15; q++) alvo[n - 15 + q][8] = bit(q);
+      alvo[n - 8][8] = true;
+    }
+    function penalidade(a) {
+      var p = 0, l, c, corrida, cor;
+      for (l = 0; l < n; l++) { corrida = 1; for (c = 1; c <= n; c++) { if (c < n && a[l][c] === a[l][c - 1]) corrida++; else { if (corrida >= 5) p += corrida - 2; corrida = 1; } } }
+      for (c = 0; c < n; c++) { corrida = 1; for (l = 1; l <= n; l++) { if (l < n && a[l][c] === a[l - 1][c]) corrida++; else { if (corrida >= 5) p += corrida - 2; corrida = 1; } } }
+      for (l = 0; l < n - 1; l++) for (c = 0; c < n - 1; c++) { cor = a[l][c]; if (cor === a[l][c + 1] && cor === a[l + 1][c] && cor === a[l + 1][c + 1]) p += 3; }
+      var escuros = 0; for (l = 0; l < n; l++) for (c = 0; c < n; c++) if (a[l][c]) escuros++;
+      p += Math.floor(Math.abs(escuros * 20 - n * n * 10) / (n * n)) * 10;
+      return p;
+    }
+    var melhor = null, melhorP = Infinity;
+    for (var mk = 0; mk < 8; mk++) {
+      var a = m.map(function (linha) { return linha.slice(); });
+      for (i = 0; i < n; i++) for (j = 0; j < n; j++) if (!f[i][j] && MASCARAS[mk](i, j)) a[i][j] = !a[i][j];
+      formato(mk, a);
+      var pp = penalidade(a);
+      if (pp < melhorP) { melhorP = pp; melhor = a; }
+    }
+    return {n: n, versao: v, m: melhor};
+  }
+  // o QR é sempre tinta escura sobre papel claro, nos dois temas: é o que vai para a gráfica
+  function qrSvg(texto, rotulo) {
+    var q = qrMatriz(texto), margem = 4;
+    if (!q) return s("svg", {viewBox: "0 0 10 10"});
+    var lado = q.n + margem * 2, d = "", l, c;
+    for (l = 0; l < q.n; l++) for (c = 0; c < q.n; c++) if (q.m[l][c]) d += "M" + (c + margem) + " " + (l + margem) + "h1v1h-1z";
+    var e = s("svg", {viewBox: "0 0 " + lado + " " + lado, "shape-rendering": "crispEdges", role: "img", "aria-label": rotulo || ("QR de " + texto)});
+    e.appendChild(s("rect", {width: lado, height: lado, fill: "#fffdf8"}));
+    e.appendChild(s("path", {d: d, fill: "#20150c"}));
+    e._qr = q;
+    return e;
+  }
+
+  // ── estado da interface ──
+  var ui = {site: "todos", meio: "todos", campanha: "todas", ordem: "leituras", arquivo: false, escolha: [], focoId: "feira", passo: 1,
+    tela: null, desfazer: null, avisoT: null, ultimoFoco: null, barra: null, balaoDe: null};
+
+  // ── o selo de borracha (assinatura): anel com o nome do lugar, leituras no miolo, tinta falhada ──
+  var contaSelo = 0;
+  function anelTexto(c) {
+    var partes = [c.curto, MEIOS[c.meio], "terra.ink/" + c.slug], t = partes.join(" · ");
+    if (t.length > 46) t = [c.curto, "terra.ink/" + c.slug].join(" · ");
+    if (t.length > 46) t = c.curto.slice(0, 40);
+    return t.toUpperCase() + " · ";
+  }
+  function tamanhoNumero(txt) { return txt.length <= 3 ? 52 : txt.length === 4 ? 46 : txt.length === 5 ? 40 : 34; }
+  function seloSvg(c, o) {
+    o = o || {};
+    var id = "cb-anel-" + (++contaSelo), giro = (hash(c.id + "g") % 15) - 7, filtro = "url(#cb-tinta-" + (hash(c.id) % 3 + 1) + ")";
+    var num = o.numero != null ? o.numero : c.leituras, numTxt = mil(num);
+    var topo = o.topo || (c.arquivado ? "ARQUIVADO" : c.pausado ? "PAUSADO" : mudo(c) ? "MUDO" : "30 DIAS");
+    var e = s("svg", {viewBox: "0 0 200 200"});
+    if (o.rotulo) { e.setAttribute("role", "img"); e.setAttribute("aria-label", o.rotulo); } else e.setAttribute("aria-hidden", "true");
+    var g = s("g", {transform: "rotate(" + giro + " 100 100)", filter: filtro});
+    g.appendChild(s("circle", {cx: 100, cy: 100, r: 93, fill: "none", stroke: "currentColor", "stroke-width": 6.5}));
+    g.appendChild(s("circle", {cx: 100, cy: 100, r: 65, fill: "none", stroke: "currentColor", "stroke-width": 2.4}));
+    g.appendChild(s("path", {id: id, d: "M 100 100 m -79 0 a 79 79 0 1 1 158 0 a 79 79 0 1 1 -158 0", fill: "none"}));
+    var anel = s("text", {"class": "cb-s-anel", "font-size": "14.5"});
+    anel.appendChild(s("textPath", {href: "#" + id, startOffset: "0", textLength: "484", lengthAdjust: "spacing", text: anelTexto(c)}));
+    g.appendChild(anel);
+    g.appendChild(s("text", {"class": "cb-s-rot", x: 100, y: 80, "text-anchor": "middle", "font-size": "11", text: topo}));
+    g.appendChild(s("text", {"class": "cb-s-num", x: 100, y: 120, "text-anchor": "middle", "font-size": tamanhoNumero(numTxt), text: numTxt}));
+    // os dois traços ladeiam "LEITURAS" (o texto vai de x≈63 a x≈135), entre a palavra e o anel de dentro
+    g.appendChild(s("path", {d: "M49 134h9M140 134h9", stroke: "currentColor", "stroke-width": 2}));
+    g.appendChild(s("text", {"class": "cb-s-rot", x: 100, y: 138, "text-anchor": "middle", "font-size": "11.5", text: "LEITURAS"}));
+    e.appendChild(g);
+    return e;
+  }
+  function selo(c, o) {
+    var w = h("div", {"class": "cb-selo", "data-selo": c.id, "data-mudo": mudo(c) || c.arquivado || null, "data-pausado": c.pausado || null});
+    w.appendChild(seloSvg(c, o));
+    return w;
+  }
+  function acender(id) {
+    todos('[data-selo="' + id + '"]').forEach(function (w) {
+      w.removeAttribute("data-acende"); void w.offsetWidth; w.setAttribute("data-acende", "");
+      setTimeout(function () { w.removeAttribute("data-acende"); }, 520);
+    });
+  }
+
+  // ── filtros ──
+  function base() {
+    return carimbos.filter(function (c) {
+      return ui.site === "todos" || c.site === ui.site;
+    });
+  }
+  function visiveis() {
+    var lista = base().filter(function (c) {
+      if (ui.arquivo ? !c.arquivado : c.arquivado) return false;
+      if (ui.meio !== "todos" && c.meio !== ui.meio) return false;
+      if (ui.campanha !== "todas" && c.campanha !== ui.campanha) return false;
+      return true;
+    });
+    var ord = {
+      leituras: function (a, b) { return b.leituras - a.leituras; }, compras: function (a, b) { return b.compras - a.compras || b.leituras - a.leituras; },
+      taxa: function (a, b) { return taxa(b) - taxa(a); }, recente: function (a, b) { return ultimoDia(b) - ultimoDia(a) || b.leituras - a.leituras; },
+      nome: function (a, b) { return a.nome.localeCompare(b.nome, "pt-BR"); }
+    }[ui.ordem];
+    return lista.sort(function (a, b) { return (b.novo ? 1 : 0) - (a.novo ? 1 : 0) || ord(a, b); });
+  }
+  function somar(lista, campo) { return lista.reduce(function (t, c) { return t + c[campo]; }, 0); }
+
+  // ── 1 · mesa ──
+  function desenharPxt() {
+    var lista = base().filter(function (c) { return !c.arquivado; });
+    var papel = lista.filter(function (c) { return c.meio !== "digital"; }), tela = lista.filter(function (c) { return c.meio === "digital"; });
+    var lados = [
+      {nome: "Papel", sub: "impresso e parceiros", ic: "impresso", l: somar(papel, "leituras"), c: somar(papel, "compras"), n: papel.length},
+      {nome: "Tela", sub: "digital", ic: "digital", l: somar(tela, "leituras"), c: somar(tela, "compras"), n: tela.length}
+    ];
+    var maxL = Math.max(1, lados[0].l, lados[1].l), maxC = Math.max(1, lados[0].c, lados[1].c), caixa = limpar($("#cb-pxt"));
+    lados.forEach(function (x) {
+      var linha = h("div", {"class": "cb-pxt-linha"}, [
+        h("div", {"class": "cb-pxt-rot"}, [h("span", {"class": "cb-pxt-ic"}, ic(x.ic)), x.nome, h("small", {text: x.sub + " · " + x.n + (x.n === 1 ? " carimbo" : " carimbos")})]),
+        h("span", {"class": "cb-barra-rot", text: "leituras"}),
+        barra(x.l / maxL, mil(x.l), "leitura"),
+        h("span", {"class": "cb-barra-rot", text: "compras"}),
+        barra(x.c / maxC, mil(x.c) + " · " + pct(x.c, x.l) + " das leituras", "compra")
+      ]);
+      caixa.appendChild(linha);
+    });
+    var top = limpar($("#cb-pxt-top")), bons = lista.filter(function (c) { return c.leituras >= 20; }).sort(function (a, b) { return taxa(b) - taxa(a); }).slice(0, 3);
+    var maxT = bons.length ? taxa(bons[0]) || 1 : 1;
+    bons.forEach(function (c) {
+      top.appendChild(h("li", {}, [h("button", {type: "button", "data-acao": "foco", "data-id": c.id, text: c.curto}), h("span", {"class": "cb-pxt-mini"}, h("i", {style: "width:" + Math.max(4, Math.round(taxa(c) / maxT * 100)) + "%"})), h("b", {text: pct(c.compras, c.leituras)})]));
+    });
+    if (!bons.length) top.appendChild(h("li", {}, h("span", {text: "Nenhum carimbo com leituras suficientes."})));
+    var p = lados[0], t = lados[1], conc = limpar($("#cb-pxt-conclusao"));
+    if (!p.l || !t.l) { conc.textContent = !p.l && !t.l ? "Sem leituras neste site nos últimos 30 dias." : (!p.l ? "Nenhum carimbo de papel leva a este site." : "Nenhum carimbo digital leva a este site."); return; }
+    var tp = p.c / p.l, tt = t.c / t.l, maisLido = t.l >= p.l ? t : p, menosLido = maisLido === t ? p : t;
+    var vezes = (maisLido.l / menosLido.l).toFixed(1).replace(".", ",");
+    if ((tp > tt) === (maisLido === t)) {
+      var melhor = tp > tt ? p : t, pior = melhor === p ? t : p, r = ((melhor.c / melhor.l) / Math.max(1e-9, pior.c / pior.l)).toFixed(1).replace(".", ",");
+      conc.appendChild(h("span", {text: "A " + maisLido.nome.toLowerCase() + " leu " + vezes + " vezes mais. "}));
+      conc.appendChild(h("strong", {text: "O " + melhor.nome.toLowerCase() + " converte " + r + " vezes melhor: "}));
+      conc.appendChild(h("span", {text: pct(melhor.c, melhor.l) + " das leituras viram compra, contra " + pct(pior.c, pior.l) + "."}));
+    } else {
+      conc.appendChild(h("strong", {text: maisLido.nome + " na frente nas duas: "}));
+      conc.appendChild(h("span", {text: vezes + " vezes mais leituras e " + pct(maisLido.c, maisLido.l) + " de compra por leitura, contra " + pct(menosLido.c, menosLido.l) + "."}));
+    }
+  }
+  function barra(fracao, txt, tipo) {
+    var w = fracao > 0 ? Math.max(3, Math.round(fracao * 100)) : 0, dentro = tipo === "compra" && w >= 55;
+    return h("div", {"class": "cb-barra", "data-tipo": tipo}, [h("i", {style: "width:" + w + "%"}),
+      h("b", {"data-dentro": dentro || null, style: tipo === "compra" && !dentro ? "padding-left:calc(" + w + "% + 8px)" : null, text: txt})]);
+  }
+  // o destaque, o mural, o contador de hoje e o mudo obedecem ao site escolhido, como a grade e o papel contra tela
+  function desenharDestaque() {
+    var lista = base().filter(function (c) { return !c.arquivado; }), f = feiraDaSemana(), daFeira = lista.indexOf(f) >= 0;
+    var c = daFeira ? f : lista.slice().sort(function (a, b) { return b.leituras - a.leituras; })[0], sl = limpar($("#cb-dest-selo"));
+    var st = SITES.filter(function (x) { return x.id === ui.site; })[0] || SITES[0], btn = limpar($("#cb-dest-abrir"));
+    var nums = limpar($("#cb-dest-nums"));
+    if (!c) {
+      $(".cb-destaque .cb-olho").textContent = "A pergunta da semana: valeu a feira?";
+      sl.appendChild(selo({id: "vazio", curto: st.nome, meio: "impresso", slug: "...", leituras: 0, serie: [], arquivado: true}, {topo: "NADA AQUI"}));
+      $("#cb-dest-t").textContent = (st.id === "app" ? "Nenhum carimbo leva ao app ainda" : "Nenhum carimbo leva a " + st.nome + " ainda");
+      $("#cb-dest-sub").textContent = "A feira de novembro leva a " + f.site + ".";
+      btn.appendChild(document.createTextNode("Ver a feira em foco")); btn.appendChild(ic("abrir", "cb-ic-p"));
+      btn.setAttribute("data-id", f.id);
+      return;
+    }
+    $(".cb-destaque .cb-olho").textContent = daFeira ? "A pergunta da semana: valeu a feira?" : "O mais lido de " + st.nome;
+    sl.appendChild(selo(c, {rotulo: "Selo do " + c.nome + ": " + mil(c.leituras) + " leituras"}));
+    $("#cb-dest-t").textContent = c.nome;
+    $("#cb-dest-sub").textContent = linkDe(c) + (daFeira ? " · feira de 14 a 16/11" : " · " + c.campanha.toLowerCase());
+    [[c.leituras, "leituras"], [c.visitas, "visitas"], [c.compras, "compras"]].forEach(function (x) { nums.appendChild(h("div", {}, [h("b", {text: mil(x[0])}), h("span", {text: x[1]})])); });
+    btn.appendChild(document.createTextNode("Abrir em foco")); btn.appendChild(ic("abrir", "cb-ic-p"));
+    btn.setAttribute("data-id", c.id);
+  }
+  function desenharMural(novo) {
+    var ol = limpar($("#cb-feed")), escopo = base(), ids = escopo.map(function (c) { return c.id; });
+    feed.filter(function (f) { return ids.indexOf(f.id) >= 0; }).slice(0, 6).forEach(function (f) {
+      var c = porId(f.id); if (!c) return;
+      ol.appendChild(h("li", {"data-novo": (novo && f === novo) || null}, [h("time", {text: hhmm(f.m)}), h("strong", {text: c.curto}), h("span", {text: f.cidade + " · " + MEIOS[c.meio].toLowerCase()})]));
+    });
+    if (!ol.firstChild) ol.appendChild(h("li", {"class": "cb-feed-vazio"}, h("span", {text: escopo.length ? "Nenhuma leitura deste site hoje, até agora." : "Nenhum carimbo leva a este site: não há o que ler."})));
+    $("#cb-hoje").textContent = mil(somar(escopo, "hojeConta"));
+    var mudos = escopo.filter(mudo), caixa = limpar($("#cb-mudo"));
+    if (!mudos.length) { caixa.appendChild(ic("escudo")); caixa.appendChild(h("div", {}, [h("strong", {text: "Nenhum carimbo mudo"}), escopo.length ? "Todos foram lidos nos últimos 14 dias." : "Nenhum carimbo neste site ainda."])); return; }
+    var m = mudos[0];
+    caixa.appendChild(ic("relogio"));
+    caixa.appendChild(h("div", {}, [
+      h("strong", {text: m.curto + ": mudo há " + diasSemLeitura(m) + " dias"}),
+      m.farol ? "E o destino falhou no Farol às 09h00." : "Ninguém lê este carimbo há duas semanas.",
+      h("br"), h("button", {type: "button", "data-acao": "foco", "data-id": m.id, text: "Ver o carimbo"})
+    ]));
+  }
+  function contarHoje() { carimbos.forEach(function (c) { c.hojeConta = c.serie[HOJE]; }); }
+
+  function desenharFerramentas() {
+    var seg = limpar($("#cb-meios"));
+    [["todos", "Todos"], ["impresso", "Impresso"], ["digital", "Digital"], ["parceiro", "Parceiro"]].forEach(function (m) {
+      seg.appendChild(h("button", {type: "button", "data-acao": "meio", "data-meio": m[0], "aria-pressed": String(ui.meio === m[0]), text: m[1]}));
+    });
+    var sel = limpar($("#cb-campanha")), vistas = {};
+    sel.appendChild(h("option", {value: "todas", text: "Todas as campanhas"}));
+    carimbos.forEach(function (c) { if (!vistas[c.campanha]) { vistas[c.campanha] = 1; sel.appendChild(h("option", {value: c.campanha, text: c.campanha})); } });
+    sel.value = ui.campanha;
+    $("#cb-ordem").value = ui.ordem;
+    var arq = carimbos.filter(function (c) { return c.arquivado; }).length;
+    $("#cb-arquivo-txt").textContent = ui.arquivo ? "Voltar à mesa" : "Arquivados · " + arq;
+    $("#cb-arquivo-btn").setAttribute("aria-pressed", String(ui.arquivo));
+  }
+
+  function desenharMesa() {
+    var ativo = document.activeElement, chave = null, rolo = $(".cb-miolo").scrollTop;
+    if (ativo && app.contains(ativo) && ativo.closest(".cb-item")) chave = [ativo.getAttribute("data-acao"), ativo.closest(".cb-item").getAttribute("data-id")];
+    contarHoje(); desenharPxt(); desenharDestaque(); desenharMural(false); desenharFerramentas(); desenharLista(); desenharLado();
+    $(".cb-miolo").scrollTop = rolo;
+    if (chave) { var alvo = $('.cb-item[data-id="' + chave[1] + '"] [data-acao="' + chave[0] + '"]'); if (alvo) alvo.focus({preventScroll: true}); }
+  }
+  // a linha de contagem tem um escritor só (a mesa e a leitura nova chamam o mesmo)
+  function escreverContagem(lista) {
+    var linha = limpar($("#cb-contagem"));
+    if (!lista.length) return;
+    linha.appendChild(h("b", {text: lista.length + (lista.length === 1 ? " carimbo" : " carimbos")}));
+    linha.appendChild(document.createTextNode(" · "));
+    linha.appendChild(h("b", {text: mil(somar(lista, "leituras"))}));
+    linha.appendChild(document.createTextNode(" leituras · "));
+    linha.appendChild(h("b", {text: mil(somar(lista, "compras"))}));
+    linha.appendChild(document.createTextNode(" compras em 30 dias" + (ui.arquivo ? "" : ui.escolha.length === 1 ? " · marque mais um para comparar" : ui.escolha.length === 2 ? " · dois lado a lado abaixo do filtro" : " · marque dois para comparar")));
+  }
+  function desenharLista() {
+    var lista = visiveis(), grade = limpar($("#cb-grade")), vazio = $("#cb-vazio");
+    lista.forEach(function (c) { grade.appendChild(cartao(c)); });
+    escreverContagem(lista);
+    vazio.hidden = !!lista.length;
+    if (!lista.length) {
+      var vs = limpar($("#cb-vazio-selo"));
+      vs.appendChild(selo({id: "vazio", curto: "Mesa vazia", meio: "impresso", slug: "...", leituras: 0, serie: [], arquivado: true}, {topo: "NADA AQUI"}));
+      var t = "Nenhum carimbo neste filtro", p = "Nada combina com o meio, a campanha ou o site escolhidos.";
+      if (ui.site === "app") { t = "Nenhum carimbo leva ao app ainda"; p = "Um carimbo pode levar à página do Terra Oficinas na loja de apps: crie um e imprima no material da turma."; }
+      else if (ui.arquivo) { t = "Nada arquivado"; p = "Carimbos arquivados saem da mesa e das contas, mas guardam o histórico. Desarquivar devolve tudo."; }
+      $("#cb-vazio-t").textContent = t; $("#cb-vazio-p").textContent = p;
+    }
+  }
+  function cartao(c) {
+    var m = mudo(c), esc = ui.escolha.indexOf(c.id) >= 0;
+    var etqs = [h("span", {"class": "cb-etq"}, [ic(c.meio, "cb-ic-p"), MEIOS[c.meio]]), h("span", {"class": "cb-etq", text: c.campanha})];
+    if (c.pausado) etqs.push(h("span", {"class": "cb-etq", "data-tom": "alerta"}, [ic("pausar", "cb-ic-p"), "pausado · leva à reserva"]));
+    if (m) etqs.push(h("span", {"class": "cb-etq", "data-tom": "alerta"}, [ic("relogio", "cb-ic-p"), "mudo há " + diasSemLeitura(c) + " dias"]));
+    if (m && c.farol) etqs.push(h("span", {"class": "cb-etq", "data-tom": "alerta"}, [ic("alerta", "cb-ic-p"), "destino falhou"]));
+    if (c.origem) etqs.push(h("span", {"class": "cb-etq", text: "etiqueta do " + c.origem}));
+    if (c.novo) etqs.push(h("span", {"class": "cb-etq", "data-tom": "alerta", text: "novo"}));
+    var acoes = h("div", {"class": "cb-item-acoes"});
+    acoes.appendChild(h("button", {type: "button", "class": "cb-ibtn", "data-acao": "copiar", "aria-label": "Copiar o link " + linkDe(c), title: "Copiar link"}, ic("copiar")));
+    if (!c.arquivado) {
+      acoes.appendChild(h("button", {type: "button", "class": "cb-ibtn", "data-acao": "pausar", "aria-label": (c.pausado ? "Retomar " : "Pausar ") + c.curto, title: c.pausado ? "Retomar" : "Pausar"}, ic(c.pausado ? "retomar" : "pausar")));
+      acoes.appendChild(h("button", {type: "button", "class": "cb-ibtn", "data-acao": "arquivar", "aria-label": "Arquivar " + c.curto, title: "Arquivar"}, ic("arquivar")));
+      acoes.appendChild(h("button", {type: "button", "class": "cb-ibtn", "data-acao": "comparar", "aria-pressed": String(esc), "aria-label": "Comparar " + c.curto, title: "Comparar"}, ic("comparar")));
+    } else {
+      acoes.appendChild(h("button", {type: "button", "class": "cb-ibtn", "data-acao": "arquivar", "aria-label": "Desarquivar " + c.curto, title: "Desarquivar"}, ic("desarquivar")));
+    }
+    acoes.appendChild(h("button", {type: "button", "class": "cb-ibtn", "data-acao": "foco", "aria-label": "Abrir " + c.curto + " em foco", title: "Abrir em foco"}, ic("abrir")));
+    return h("article", {"class": "cb-cartao cb-item", "data-id": c.id, "data-mudo": m || null, "data-pausado": c.pausado || null, "data-arquivado": c.arquivado || null, "data-escolhido": esc || null}, [
+      h("div", {"class": "cb-item-topo"}, [selo(c), h("div", {"class": "cb-item-nums"}, [
+        h("div", {}, [h("b", {"data-num": "leituras", text: mil(c.leituras)}), h("span", {text: "leituras"})]),
+        h("div", {}, [h("b", {"data-num": "compras", text: mil(c.compras)}), h("span", {text: "compras"})])
+      ])]),
+      h("button", {type: "button", "class": "cb-item-abrir", "data-acao": "foco", text: c.nome}),
+      h("div", {"class": "cb-item-link", text: linkDe(c)}),
+      h("div", {"class": "cb-etqs"}, etqs),
+      h("p", {"class": "cb-item-ult", "data-num": "ultima", style: "margin:0", text: c.arquivado && c.ultimaFora ? "arquivado · última leitura em " + c.ultimaFora : ultimaTexto(c)}),
+      acoes
+    ]);
+  }
+  function linhasComparar(a, b) {
+    return [
+      ["Leituras", a.leituras, b.leituras, mil], ["Visitas", a.visitas, b.visitas, mil], ["Compras", a.compras, b.compras, mil],
+      ["Compra por leitura", taxa(a), taxa(b), function (v) { return (v * 100).toFixed(1).replace(".", ",") + "%"; }],
+      ["Visita por leitura", a.leituras ? a.visitas / a.leituras : 0, b.leituras ? b.visitas / b.leituras : 0, function (v) { return Math.round(v * 100) + "%"; }]
+    ];
+  }
+  function tabelaComparar(a, b, classe) {
+    var tab = h("div", {"class": classe});
+    linhasComparar(a, b).forEach(function (r) {
+      var fa = r[3](r[1]), fb = r[3](r[2]);
+      tab.appendChild(h("div", {}, [
+        h("span", {"data-ganha": (r[1] > r[2]) || null, text: fa}), h("span", {text: r[0]}), h("span", {"data-ganha": (r[2] > r[1]) || null, text: fb})
+      ]));
+    });
+    return tab;
+  }
+  function veredito(a, b) {
+    var ta = taxa(a), tb = taxa(b), maisGente = a.leituras >= b.leituras ? a : b, outro = maisGente === a ? b : a;
+    if (!a.leituras && !b.leituras) return "Nenhum dos dois foi lido ainda.";
+    if (taxa(maisGente) >= taxa(outro)) return maisGente.curto + " ganha nas duas: trouxe mais gente e vende mais por leitura.";
+    return maisGente.curto + " trouxe mais gente; " + outro.curto + " vende mais por leitura (" + pct(outro.compras, outro.leituras) + " contra " + pct(maisGente.compras, maisGente.leituras) + ").";
+  }
+  function desenharLado() {
+    var lado = limpar($("#cb-lado")), par = ui.escolha.map(porId).filter(Boolean);
+    lado.hidden = par.length !== 2 || ui.arquivo;
+    if (lado.hidden) return;
+    var a = par[0], b = par[1];
+    function col(c) { return h("div", {"class": "cb-lado-col"}, [selo(c), h("h3", {text: c.nome}), h("div", {"class": "cb-item-link", text: linkDe(c)})]); }
+    lado.appendChild(col(a));
+    lado.appendChild(h("div", {"class": "cb-lado-meio"}, [h("span", {"class": "cb-olho", text: "lado a lado"}), ic("comparar")]));
+    lado.appendChild(col(b));
+    lado.appendChild(tabelaComparar(a, b, "cb-lado-tab"));
+    lado.appendChild(h("div", {"class": "cb-lado-pe"}, [h("p", {text: veredito(a, b)}), h("button", {type: "button", "class": "cb-btn cb-btn-leve", "data-acao": "limpar-comparar", text: "Limpar comparação"})]));
+  }
+
+  // ── leitura nova a cada 15 s: acende o selo e soma no contador ──
+  function leituraNova() {
+    if (document.hidden) return;
+    var elegiveis = carimbos.filter(function (c) { return !c.arquivado && !c.pausado && c.peso > 0; });
+    if (!elegiveis.length) return;
+    var total = elegiveis.reduce(function (t, c) { return t + c.peso; }, 0), r = Math.random() * total, c = elegiveis[0], i;
+    for (i = 0; i < elegiveis.length; i++) { r -= elegiveis[i].peso; if (r <= 0) { c = elegiveis[i]; break; } }
+    c.leituras++; c.serie[HOJE]++; if (Math.random() < .8) c.visitas++;
+    var f0 = {id: c.id, m: agoraMin(), cidade: CIDADES[Math.floor(Math.random() * CIDADES.length)]};
+    feed.unshift(f0);
+    if (feed.length > 12) feed.length = 12;
+    $("#cb-atualizado").textContent = hhmm(agoraMin());
+    if (ui.tela === 1) {
+      contarHoje(); desenharMural(f0); desenharPxt();
+      var card = $('.cb-item[data-id="' + c.id + '"]');
+      if (card) {
+        $('[data-num="leituras"]', card).textContent = mil(c.leituras);
+        $('[data-num="ultima"]', card).textContent = ultimaTexto(c);
+        var n = $('.cb-selo .cb-s-num', card); if (n) { n.textContent = mil(c.leituras); n.setAttribute("font-size", tamanhoNumero(mil(c.leituras))); }
+      }
+      escreverContagem(visiveis());
+      if (ui.escolha.indexOf(c.id) >= 0) desenharLado();
+    } else if (ui.tela === 3 && ui.focoId === c.id) desenharFoco();
+    acender(c.id);
+  }
+
+  // ── 2 · novo carimbo ──
+  var novo = {destino: "caneca-cerrado", campanha: "Caixas do mês", meio: "impresso", lugar: "Cartão da caixa, lote de dezembro", slug: "caixa-dez", slugMexido: false};
+  var PASSOS = ["Destino", "Campanha e meio", "Lugar e link", "Prova de impressão"];
+  function destinoDe(id) { for (var i = 0; i < DESTINOS.length; i++) if (DESTINOS[i].id === id) return DESTINOS[i]; return DESTINOS[0]; }
+  function curtoDe(t) { var r = ""; String(t).split(/[\s,]+/).forEach(function (p) { if (p && (r ? r.length + 1 : 0) + p.length <= 22) r = r ? r + " " + p : p; }); return r || String(t).slice(0, 22); }
+  function slugValido() {
+    var sl = novo.slug;
+    if (!sl) return "Escolha um link curto.";
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(sl)) return "Só letras minúsculas, números e hífen entre palavras.";
+    if (carimbos.some(function (c) { return c.slug === sl; })) return "terra.ink/" + sl + " já é de outro carimbo.";
+    return "";
+  }
+  function montarConstrutor() {
+    var sel = limpar($("#cb-destino"));
+    // a opção leva só o nome (cabe em 390 px); o endereço inteiro vai na linha de baixo do campo
+    DESTINOS.forEach(function (d) { sel.appendChild(h("option", {value: d.id, text: d.nome})); });
+    sel.value = novo.destino;
+    var seg = limpar($("#cb-meio-novo"));
+    ["impresso", "digital", "parceiro"].forEach(function (m) { seg.appendChild(h("button", {type: "button", "data-acao": "meio-novo", "data-meio": m, "aria-pressed": String(novo.meio === m), text: MEIOS[m]})); });
+    var sug = limpar($("#cb-sugestoes")), vistas = {};
+    carimbos.forEach(function (c) { if (!vistas[c.campanha] && !c.arquivado) { vistas[c.campanha] = 1; sug.appendChild(h("button", {type: "button", "data-acao": "campanha-sug", "aria-pressed": String(novo.campanha === c.campanha), text: c.campanha})); } });
+  }
+  function atualizarConstrutor() {
+    var d = destinoDe(novo.destino), link = "terra.ink/" + (novo.slug || "…"), erro = slugValido();
+    var msgD = limpar($("#cb-destino-msg"));
+    msgD.appendChild(h("span", {"class": "cb-mono", text: d.site === "app" ? "loja de apps · Terra Oficinas 2.4.0" : d.site + d.caminho}));
+    msgD.appendChild(document.createTextNode(d.farol ? " · o Farol viu esta página falhar às 09h00 de hoje: confira antes de imprimir." : d.site === "app" ? " · página do app na loja, fora da vigia do Farol." : " · o Farol vigia esta página: no ar."));
+    msgD.toggleAttribute("data-erro", !!d.farol);
+    var msg = $("#cb-slug-msg");
+    var embranco = !novo.slug && !novo.slugMexido;
+    msg.textContent = embranco ? "Escreva o lugar acima: o link curto se monta sozinho." : erro || "Livre. Letras minúsculas, números e hífen.";
+    msg.toggleAttribute("data-erro", !!erro && !embranco);
+    var pronto = !erro && novo.lugar.trim().length > 0;
+    $("#cb-criar").disabled = !pronto;
+    var q = qrSvg(link, "QR que leva a " + link);
+    limpar($("#cb-qr-grande")).appendChild(q);
+    limpar($("#cb-previa-qr")).appendChild(qrSvg(link, "QR"));
+    $("#cb-previa-link").textContent = link;
+    $("#cb-prova-link").textContent = link;
+    $("#cb-prova-destino").textContent = enderecoDe(d);
+    $("#cb-prova-etq").textContent = etiquetaDe(novo.campanha) + " · " + novo.meio;
+    $("#cb-prova-meio").textContent = MEIOS[novo.meio];
+    $("#cb-prova-lugar").textContent = novo.lugar || "(sem lugar)";
+    var n = q._qr ? q._qr.n : 25, ver = q._qr ? q._qr.versao : 2;
+    $("#cb-prova-grade").textContent = n + " × " + n + " módulos (versão " + ver + ")";
+    var fake = {id: "novo-" + novo.slug, curto: curtoDe(novo.lugar || "Novo carimbo"), meio: novo.meio, slug: novo.slug || "novo", leituras: 0, serie: [0], pausado: false, arquivado: false};
+    limpar($("#cb-prova-selo")).appendChild(seloSvg(fake, {topo: "NOVO"}));
+    desenharTamanhos(link, n);
+    var ant = $("#cb-passo-ant"), prox = $("#cb-passo-prox");
+    ant.textContent = ui.passo === 1 ? "Cancelar" : "Voltar";
+    prox.textContent = ui.passo === 4 ? "Criar carimbo" : "Próximo";
+    prox.disabled = ui.passo === 4 ? !pronto : (ui.passo === 3 && !!erro);
+    $("#cb-construtor").setAttribute("data-passo", String(ui.passo));
+    todos(".cb-passos-trilho i").forEach(function (i) { i.toggleAttribute("data-feito", +i.getAttribute("data-p") <= ui.passo); });
+    $("#cb-previa-passo").textContent = "Passo " + ui.passo + " de 4 · " + PASSOS[ui.passo - 1];
+  }
+  function mm(cm, n) { return (cm * 10 / (n + 8)).toFixed(2).replace(".", ","); }
+  function desenharTamanhos(link, n) {
+    var caixa = limpar($("#cb-tamanhos"));
+    function peca(w, hgt, raio, qrLado, qx, qy, extras) {
+      var e = s("svg", {width: w, height: hgt, viewBox: "0 0 " + w + " " + hgt, "aria-hidden": "true"});
+      e.appendChild(s(raio === "circulo" ? "circle" : "rect", raio === "circulo" ? {cx: w / 2, cy: hgt / 2, r: w / 2 - 1, fill: "#fffdf8", stroke: "rgba(70,45,20,.3)"} : {width: w, height: hgt, rx: raio, fill: "#fffdf8"}));
+      (extras || []).forEach(function (x) { e.appendChild(x); });
+      var q = qrSvg(link); q.setAttribute("x", qx); q.setAttribute("y", qy); q.setAttribute("width", qrLado); q.setAttribute("height", qrLado); q.removeAttribute("role"); q.removeAttribute("aria-label");
+      e.appendChild(q);
+      return e;
+    }
+    var tam = [
+      {nome: "Cartão da caixa", medida: "9 × 5 cm · QR de 2,5 cm", cm: 2.5,
+        svg: peca(108, 62, 4, 40, 62, 11, [s("rect", {x: 10, y: 14, width: 40, height: 5, rx: 2.5, fill: "#2b2118"}), s("rect", {x: 10, y: 25, width: 34, height: 3.5, rx: 1.75, fill: "#8a7560"}), s("rect", {x: 10, y: 32, width: 38, height: 3.5, rx: 1.75, fill: "#8a7560"}), s("circle", {cx: 20, cy: 49, r: 7, fill: "none", stroke: "#c23b18", "stroke-width": 1.8})])},
+      {nome: "Cartaz da feira", medida: "A3 · QR de 8 cm", cm: 8,
+        svg: peca(76, 106, 3, 34, 34, 62, [s("rect", {x: 0, y: 0, width: 76, height: 22, fill: "#c23b18"}), s("rect", {x: 8, y: 30, width: 50, height: 6, rx: 3, fill: "#2b2118"}), s("rect", {x: 8, y: 41, width: 40, height: 4, rx: 2, fill: "#8a7560"}), s("rect", {x: 8, y: 49, width: 30, height: 4, rx: 2, fill: "#8a7560"})])},
+      {nome: "Adesivo no fundo", medida: "2 cm · QR de 1,6 cm", cm: 1.6,
+        svg: peca(46, 46, "circulo", 30, 8, 8)}
+    ];
+    tam.forEach(function (t) {
+      var mod = t.cm * 10 / (n + 8), apertado = mod < 0.5;
+      caixa.appendChild(h("div", {"class": "cb-tam", "data-aviso": apertado || null}, [
+        h("div", {"class": "cb-tam-palco"}, h("div", {"class": "cb-tam-peca", style: t.nome === "Adesivo no fundo" ? "border-radius:50%" : ""}, t.svg)),
+        h("b", {text: t.nome}),
+        h("span", {text: t.medida + " · módulo de " + mm(t.cm, n) + " mm" + (apertado ? " · no limite" : "")})
+      ]));
+    });
+    $("#cb-aviso-qr-txt").textContent = "No adesivo de 2 cm cada quadradinho do QR fica com " + mm(1.6, n) + " mm. Abaixo de 2 cm a câmera pode não ler: link mais curto, QR com menos módulos.";
+  }
+  function irPasso(p) {
+    ui.passo = Math.max(1, Math.min(4, p));
+    atualizarConstrutor();
+    var alvo = ui.passo === 1 ? $("#cb-destino") : ui.passo === 2 ? $("#cb-camp-in") : ui.passo === 3 ? $("#cb-lugar") : $("#cb-passo-prox");
+    $(".cb-miolo").scrollTop = 0;
+    if (alvo) alvo.focus({preventScroll: true});
+  }
+  function criar() {
+    if (slugValido() || !novo.lugar.trim()) { atualizarConstrutor(); return; }
+    var d = destinoDe(novo.destino);
+    var c = C({id: "n" + Date.now().toString(36), nome: novo.lugar.trim(), curto: curtoDe(novo.lugar.trim()), meio: novo.meio, campanha: novo.campanha.trim() || "Sem campanha",
+      slug: novo.slug, site: d.site, caminho: d.caminho, leituras: 0, visitas: 0, compras: 0, peso: .35, novo: true, fixa: {}});
+    montarSerie(c);
+    carimbos.unshift(c);
+    ui.meio = "todos"; ui.campanha = "todas"; ui.arquivo = false; ui.site = "todos";
+    atualizarEscopo();
+    irPara(1);
+    $(".cb-miolo").scrollTop = 0;
+    var card = $('.cb-item[data-id="' + c.id + '"]');
+    if (card) { setTimeout(function () { card.scrollIntoView({block: "nearest", behavior: calmo ? "auto" : "smooth"}); acender(c.id); var b = $(".cb-item-abrir", card); if (b) b.focus({preventScroll: true}); }, 60); }
+    avisar("Carimbo criado: " + linkDe(c) + ". O QR está pronto para imprimir.", function () {
+      carimbos = carimbos.filter(function (x) { return x !== c; });
+      ui.escolha = ui.escolha.filter(function (x) { return x !== c.id; });
+      if (ui.focoId === c.id) ui.focoId = "feira";
+      redesenhar();
+    });
+    // o construtor volta pronto para o próximo: destino, campanha e meio ficam; lugar e link curto recomeçam em branco
+    ui.passo = 1;
+    novo.lugar = ""; novo.slug = ""; novo.slugMexido = false;
+    $("#cb-lugar").value = ""; $("#cb-slug").value = "";
+    montarConstrutor(); atualizarConstrutor();
+  }
+
+  // ── 3 · carimbo em foco ──
+  function focoAtual() { return porId(ui.focoId) || feiraDaSemana(); }
+  function desenharFoco() {
+    var c = focoAtual(), sel = limpar($("#cb-foco-sel"));
+    carimbos.forEach(function (x) { sel.appendChild(h("option", {value: x.id, text: x.curto + (x.arquivado ? " (arquivado)" : "")})); });
+    sel.value = c.id;
+    $("#cb-foco-periodo").textContent = c.horas ? "14 a 16/11 · os três dias da feira" : "29/10 a 27/11 · últimos 30 dias";
+    var farol = $("#cb-farol"); farol.hidden = !c.farol; $("#cb-farol-txt").textContent = c.farol || "";
+    var ls = limpar($("#cb-foco-selo")); ls.setAttribute("data-selo", c.id);
+    ls.toggleAttribute("data-mudo", mudo(c) || c.arquivado); ls.toggleAttribute("data-pausado", c.pausado);
+    // no foco da feira o período são os três dias: o anel de cima diz isso, não "30 dias" (pausado e arquivado continuam ditos)
+    ls.appendChild(seloSvg(c, {rotulo: "Selo de " + c.nome + ": " + mil(c.leituras) + " leituras", topo: c.horas && !c.pausado && !c.arquivado ? "14 A 16/11" : null}));
+    $("#cb-foco-olho").textContent = MEIOS[c.meio] + " · " + c.campanha + (c.arquivado ? " · arquivado" : c.pausado ? " · pausado" : "");
+    $("#cb-foco-nome").textContent = c.nome;
+    $("#cb-foco-link").textContent = linkDe(c);
+    var fd = limpar($("#cb-foco-destino"));
+    fd.appendChild(document.createTextNode((c.pausado ? "Pausado: hoje leva para " + RESERVA + " (o destino era " + enderecoDe(c) + ")" : "Leva para " + enderecoDe(c)) + " · "));
+    fd.appendChild(h("span", {style: "white-space:nowrap", text: "etiqueta " + etiquetaDe(c.campanha)}));
+    var k = limpar($("#cb-foco-kpis"));
+    [[mil(c.leituras), "leituras"], [mil(c.visitas), "visitas"], [mil(c.compras), "compras", "compras"], [pct(c.compras, c.leituras), "compra por leitura"]].forEach(function (x) {
+      var rot = h("span", {text: x[1]});
+      if (x[2]) rot.appendChild(h("button", {type: "button", "class": "cb-explica", "data-acao": "explica", "data-chave": "funil", "aria-label": "Como se atribui a compra", text: "?"}));
+      k.appendChild(h("div", {}, [h("b", {text: x[0]}), rot]));
+    });
+    var bp = $("#cb-foco-pausar"); limpar(bp).appendChild(ic(c.pausado ? "retomar" : "pausar", "cb-ic-p")); bp.appendChild(h("span", {text: c.pausado ? "Retomar" : "Pausar"})); bp.disabled = c.arquivado;
+    var ba = $("#cb-foco-arquivar"); limpar(ba).appendChild(ic(c.arquivado ? "desarquivar" : "arquivar", "cb-ic-p")); ba.appendChild(h("span", {text: c.arquivado ? "Desarquivar" : "Arquivar"}));
+    desenharHoras(c); desenharFunil(c); desenharCompras(c); desenharVersus(c);
+  }
+  function serieFoco(c) {
+    if (c.horas) {
+      // o dia da semana sai da data (14/11/2026 é sábado), como no gráfico de 30 dias
+      var dias = c.diasFeira.map(function (i) { return SEMANA[dataDe(i).getDay()] + " " + ddmm(i); }), out = [];
+      c.horas.forEach(function (lin, d) { lin.forEach(function (v, i) { out.push({v: v, rot: dias[d] + ", " + (8 + i) + "h", grupo: d, inicio: i === 0, dia: dias[d]}); }); });
+      return {pontos: out, titulo: "Leituras por hora, 14 a 16/11", unidade: "hora"};
+    }
+    return {pontos: c.serie.map(function (v, i) { return {v: v, rot: SEMANA[dataDe(i).getDay()] + " " + ddmm(i), marca: i % 7 === 0 || i === HOJE, dia: ddmm(i)}; }), titulo: "Leituras por dia, 30 dias", unidade: "dia"};
+  }
+  function desenharHoras(c) {
+    var caixa = $("#cb-horas-caixa"), dica = $("#cb-dica"), sf = serieFoco(c), pts = sf.pontos;
+    $("#cb-horas-t").textContent = sf.titulo;
+    todos("svg", caixa).forEach(function (n) { n.remove(); });
+    var W = Math.max(280, caixa.clientWidth || 640), H = 230, esq = 34, dir = 6, topo = 14, pe = 36;
+    var max = Math.max(4, Math.max.apply(null, pts.map(function (p) { return p.v; })));
+    var passo = Math.pow(10, Math.floor(Math.log10(max))), teto = Math.ceil(max / passo) * passo; if (teto / passo <= 3) { passo /= 2; }
+    var e = s("svg", {"class": "cb-horas-svg", viewBox: "0 0 " + W + " " + H, tabindex: "0", role: "img", "aria-label": sf.titulo + ". Use as setas para ler barra por barra."});
+    for (var g = 0; g <= teto; g += passo) {
+      var y = topo + (H - topo - pe) * (1 - g / teto);
+      e.appendChild(s("line", {x1: esq, x2: W - dir, y1: y, y2: y, "stroke-dasharray": g ? "2 4" : ""}));
+      e.appendChild(s("text", {x: esq - 6, y: y + 4, "text-anchor": "end", text: String(g)}));
+    }
+    var banda = (W - esq - dir) / pts.length, larg = Math.max(2, banda * (c.horas ? 0.7 : 0.62)), pico = 0;
+    pts.forEach(function (p, i) { if (p.v > pts[pico].v) pico = i; });
+    pts.forEach(function (p, i) {
+      var x = esq + banda * i + (banda - larg) / 2, hh = (H - topo - pe) * p.v / teto;
+      var r = s("rect", {"class": "cb-b", x: x, y: H - pe - hh, width: larg, height: Math.max(hh, p.v ? 1.5 : 0), rx: Math.min(3, larg / 3), "data-i": i});
+      if (i === pico && p.v) r.setAttribute("data-pico", "");
+      if (ui.barra === i) r.setAttribute("data-ativo", "");
+      e.appendChild(r);
+      if (c.horas && p.inicio) {
+        e.appendChild(s("text", {"class": "cb-dia", x: esq + banda * i + 2, y: H - pe + 17, text: p.dia}));
+        if (i) e.appendChild(s("line", {x1: esq + banda * i, x2: esq + banda * i, y1: topo, y2: H - pe + 22}));
+      } else if (!c.horas && p.marca) {
+        e.appendChild(s("text", {x: x + larg / 2, y: H - pe + 17, "text-anchor": "middle", text: i === HOJE ? "hoje" : p.dia}));
+      }
+    });
+    if (c.horas) pts.forEach(function (p, i) { if ((i % 12) % 4 === 3 && banda > 9) e.appendChild(s("text", {x: esq + banda * i + banda / 2, y: H - pe + 31, "text-anchor": "middle", text: (8 + i % 12) + "h"})); });
+    caixa.insertBefore(e, dica);
+    function mostrar(i, anunciar) {
+      ui.barra = i;
+      todos(".cb-b", e).forEach(function (b) { b.toggleAttribute("data-ativo", +b.getAttribute("data-i") === i); });
+      if (i == null) { dica.removeAttribute("data-visivel"); return; }
+      var p = pts[i], escala = caixa.clientWidth / W, x = (esq + banda * i + banda / 2) * escala, hh = (H - topo - pe) * p.v / teto, y = (H - pe - hh) * escala;
+      dica.textContent = p.rot + ": " + p.v + (p.v === 1 ? " leitura" : " leituras");
+      dica.style.left = Math.max(70, Math.min(caixa.clientWidth - 70, x)) + "px"; dica.style.top = (y - 8) + "px";
+      dica.setAttribute("data-visivel", "");
+      if (anunciar) $("#cb-horas-voz").textContent = dica.textContent;
+    }
+    e.addEventListener("pointermove", function (ev) {
+      var rr = e.getBoundingClientRect(), xi = (ev.clientX - rr.left) * W / rr.width, i = Math.floor((xi - esq) / banda);
+      if (i >= 0 && i < pts.length) mostrar(i, false); else mostrar(null);
+    });
+    e.addEventListener("pointerleave", function () { if (document.activeElement !== e) mostrar(null); });
+    e.addEventListener("blur", function () { mostrar(null); });
+    e.addEventListener("focus", function () { mostrar(ui.barra == null ? pico : ui.barra, true); });
+    e.addEventListener("keydown", function (ev) {
+      var i = ui.barra == null ? pico : ui.barra;
+      if (ev.key === "ArrowRight") i = Math.min(pts.length - 1, i + 1); else if (ev.key === "ArrowLeft") i = Math.max(0, i - 1);
+      else if (ev.key === "Home") i = 0; else if (ev.key === "End") i = pts.length - 1; else return;
+      ev.preventDefault(); mostrar(i, true);
+    });
+    if (ui.barra != null && ui.barra < pts.length && document.activeElement === e) mostrar(ui.barra, false);
+    var pk = pts[pico], soma = pts.reduce(function (t, p) { return t + p.v; }, 0);
+    $("#cb-horas-nota").textContent = !soma ? "Nenhuma leitura no período." : c.horas
+      ? "Pico no " + (pk.dia.indexOf("sáb") === 0 ? "sábado" : pk.dia) + " às " + pk.rot.split(", ")[1] + ": " + pk.v + " leituras. " + soma + " leituras nos três dias; o cartaz foi recolhido na segunda à noite, quando a feira acabou."
+      : "Melhor dia: " + pk.rot + ", com " + pk.v + (pk.v === 1 ? " leitura" : " leituras") + ". Hoje, até agora: " + pts[HOJE].v + ".";
+  }
+  function desenharFunil(c) {
+    var ol = limpar($("#cb-funil")), base0 = Math.max(1, c.leituras);
+    [["Leituras", c.leituras, "o link ou o QR foi aberto"], ["Visitas", c.visitas, pct(c.visitas, c.leituras, 0) + " das leituras chegaram ao site"], ["Compras", c.compras, pct(c.compras, c.visitas) + " das visitas compraram"]].forEach(function (x) {
+      ol.appendChild(h("li", {}, [
+        h("div", {"class": "cb-funil-rot"}, [h("span", {text: x[0]}), h("b", {text: mil(x[1])})]),
+        h("div", {"class": "cb-funil-barra"}, h("i", {style: "width:" + (x[1] > 0 ? Math.max(2, Math.round(x[1] / base0 * 100)) : 0) + "%"})),
+        h("span", {"class": "cb-funil-taxa", text: x[2]})
+      ]));
+    });
+  }
+  function comprasDe(c) {
+    if (c.compraram) return c.compraram.map(function (x) { return {p: PRODUTOS[x[0]], q: x[1]}; });
+    var r = sorteador(hash(c.id + "p")), mapa = {}, i;
+    for (i = 0; i < c.compras; i++) { var k = Math.floor(r() * (c.site === "oficinasdoterra.com.br" ? 2 : 5)) + (c.site === "oficinasdoterra.com.br" ? 4 : 0); mapa[k] = (mapa[k] || 0) + 1; }
+    return Object.keys(mapa).map(function (k) { return {p: PRODUTOS[+k], q: mapa[k]}; }).sort(function (a, b) { return b.q - a.q; });
+  }
+  function desenharCompras(c) {
+    var ul = limpar($("#cb-compras-lista")), itens = comprasDe(c), tot = limpar($("#cb-compras-total")), soma = 0, qtd = 0;
+    if (!itens.length) {
+      ul.appendChild(h("li", {style: "grid-template-columns:1fr"}, h("span", {text: c.leituras ? "Nenhuma compra atribuída a este carimbo nos últimos 30 dias." : "Ainda sem leituras: as compras aparecem aqui quando alguém ler e comprar em até 7 dias."})));
+      tot.appendChild(h("span", {text: "Total estimado"})); tot.appendChild(h("span", {text: reais(0)})); return;
+    }
+    itens.forEach(function (x) { soma += x.q * x.p.preco; qtd += x.q; ul.appendChild(h("li", {}, [h("span", {style: "color:inherit;font-size:14px", text: x.p.nome}), h("span", {text: "× " + x.q}), h("b", {text: reais(x.q * x.p.preco)})])); });
+    tot.appendChild(h("span", {text: qtd + (qtd === 1 ? " compra" : " compras") + " · estimativa"})); tot.appendChild(h("span", {text: reais(soma)}));
+  }
+  function desenharVersus(c) {
+    var outro = c.id === "feira" ? porId("caixa") : feiraDaSemana(), caixa = limpar($("#cb-versus"));
+    $("#cb-versus-t").textContent = "Lado a lado com " + (outro.id === "caixa" ? "o cartão da caixa" : "a feira");
+    caixa.appendChild(h("div", {"class": "cb-versus-cab"}, [h("div", {}, [selo(c), h("span", {text: c.curto})]), h("em", {text: "CONTRA"}), h("div", {}, [selo(outro), h("span", {text: outro.curto})])]));
+    caixa.appendChild(tabelaComparar(c, outro, "cb-versus-tab"));
+    caixa.appendChild(h("p", {"class": "cb-veredito", text: veredito(c, outro)}));
+  }
+
+  // ── escopo (site) ──
+  function atualizarEscopo() {
+    var st = SITES.filter(function (x) { return x.id === ui.site; })[0] || SITES[0];
+    $("#cb-escopo-nome").textContent = st.nome;
+    var fav = $("#cb-escopo-fav"); fav.textContent = st.fav; fav.style.background = st.id === "todos" ? "" : st.cor;
+    var menu = limpar($("#cb-escopo-menu"));
+    SITES.forEach(function (x) {
+      var n = x.id === "todos" ? ativos().length : ativos().filter(function (c) { return c.site === x.id; }).length;
+      menu.appendChild(h("button", {type: "button", role: "menuitemradio", "aria-checked": String(x.id === ui.site), "data-acao": "site", "data-site": x.id}, [h("span", {"class": "cb-fav", style: x.id === "todos" ? null : "background:" + x.cor, text: x.fav}), x.nome, h("small", {text: n + (n === 1 ? " carimbo" : " carimbos")})]));
+    });
+  }
+  function abrirMenu(abre) {
+    var m = $("#cb-escopo-menu"), b = $(".cb-escopo-btn");
+    // no celular o menu ocupa a largura da barra: a âncora é a borda da barra, não o começo do botão (que vem depois do glifo)
+    if (abre) { var estreito = app.clientWidth <= 700, rb = $(".cb-escopo").getBoundingClientRect(), rt = $(".cb-topo-in").getBoundingClientRect(); var k = app.offsetWidth / (app.getBoundingClientRect().width || app.offsetWidth); m.style.left = estreito ? ((rt.left - rb.left) * k + 12) + "px" : ""; }
+    m.toggleAttribute("data-aberto", abre); b.setAttribute("aria-expanded", String(abre));
+    if (abre) { var x = $('[aria-checked="true"]', m) || $("button", m); if (x) x.focus({preventScroll: true}); }
+  }
+
+  // ── aviso com desfazer ──
+  // o foco de teclado tem endereço: o controle de origem é lembrado pela ação e pelo carimbo, porque o redesenho troca o nó
+  function chaveDe(el) {
+    if (!el || !app.contains(el) || el === document.body) return null;
+    var card = el.closest(".cb-item");
+    if (card && el.getAttribute("data-acao")) return '.cb-item[data-id="' + card.getAttribute("data-id") + '"] [data-acao="' + el.getAttribute("data-acao") + '"]';
+    return el.id ? "#" + el.id : null;
+  }
+  function focar(alvo) {
+    if (!alvo || alvo.offsetParent === null) alvo = ui.tela === 1 ? $("#cb-contagem") : $('.cb-tela[data-tela="' + ui.tela + '"] .cb-titulo');
+    if (!alvo) return;
+    if (!alvo.matches("button,select,input,[tabindex]")) alvo.setAttribute("tabindex", "-1");
+    alvo.focus({preventScroll: true});
+  }
+  function avisar(texto, desfazer, volta) {
+    var a = $("#cb-aviso");
+    $("#cb-aviso-txt").textContent = texto;
+    ui.desfazer = desfazer || null;
+    ui.desfazerVolta = desfazer ? (volta !== undefined ? volta : chaveDe(document.activeElement)) : null;
+    $("#cb-desfazer").hidden = !desfazer;
+    a.setAttribute("data-visivel", "");
+    clearTimeout(ui.avisoT);
+    ui.avisoT = setTimeout(function () { a.removeAttribute("data-visivel"); ui.desfazer = null; }, desfazer ? 6000 : 3600);
+  }
+
+  // ── balão que explica o número ──
+  var EXPLICA = {
+    pxt: "Papel soma os carimbos impressos e os de parceiros; tela soma os digitais. Leitura é cada abertura do link ou do QR. Compra é estimativa: vai para o último carimbo lido em até 7 dias.",
+    horas: "Cada barra é o número de leituras do link ou do QR naquela hora ou dia. Quem lê duas vezes conta duas: leitura não é pessoa.",
+    funil: "Visitas vêm do Contagem (chegaram com a etiqueta do carimbo). Compras vêm da loja: o pedido vai para o último carimbo lido em até 7 dias antes dele. É estimativa."
+  };
+  function balao(botao) {
+    var b = $("#cb-balao");
+    if (ui.balaoDe === botao && b.hasAttribute("data-visivel")) { fecharBalao(); return; }
+    b.textContent = EXPLICA[botao.getAttribute("data-chave")] || "";
+    var casca = $(".cb-casca").getBoundingClientRect(), r = botao.getBoundingClientRect(), largura = Math.min(260, casca.width - 24);
+    var x = Math.max(12, Math.min(casca.width - largura - 12, r.left - casca.left + r.width / 2 - largura / 2)), y = r.bottom - casca.top + 8;
+    b.style.left = x + "px"; b.style.top = y + "px";
+    b.setAttribute("data-visivel", "");
+    if (y + b.offsetHeight > casca.height - 12) b.style.top = Math.max(12, r.top - casca.top - b.offsetHeight - 8) + "px";
+    ui.balaoDe = botao; botao.setAttribute("aria-describedby", "cb-balao");
+  }
+  function fecharBalao() { var b = $("#cb-balao"); b.removeAttribute("data-visivel"); if (ui.balaoDe) ui.balaoDe.removeAttribute("aria-describedby"); ui.balaoDe = null; }
+
+  // ── folha "De onde vêm os dados" ──
+  function abrirFolha() {
+    fecharBalao(); abrirMenu(false);
+    ui.ultimoFoco = document.activeElement;
+    var f = feiraDaSemana(), mudos = carimbos.filter(mudo);
+    $("#cb-azulejo-txt").textContent = "Feira de novembro: " + mil(f.leituras) + " leituras, " + mil(f.compras) + " compras";
+    $("#cb-azulejo-mudo").textContent = mudos.length ? mudos.length + (mudos.length === 1 ? " carimbo mudo" : " carimbos mudos") : "nenhum carimbo mudo";
+    $("#cb-azulejo-quando").textContent = "mudou às " + $("#cb-atualizado").textContent;
+    $(".cb-folha-corpo").scrollTop = 0;
+    app.setAttribute("data-folha", "fontes");
+    $(".cb-miolo").inert = true;
+    setTimeout(function () { var x = $('.cb-folha [data-acao="fechar-folha"]'); if (x) x.focus({preventScroll: true}); }, calmo ? 0 : 60);
+  }
+  function fecharFolha() {
+    if (!app.hasAttribute("data-folha")) return;
+    app.removeAttribute("data-folha");
+    $(".cb-miolo").inert = false;
+    var f = $("#cb-folha"); f.style.transform = ""; f.style.transition = "";
+    if (ui.ultimoFoco && app.contains(ui.ultimoFoco)) ui.ultimoFoco.focus({preventScroll: true});
+  }
+  (function () {
+    var folha = $("#cb-folha"), y0 = null, dy = 0;
+    folha.addEventListener("pointerdown", function (e) {
+      if (app.clientWidth > 700 || !e.target.closest(".cb-puxador,.cb-folha-topo") || e.target.closest("[data-acao]")) return;
+      y0 = e.clientY; dy = 0; folha.setPointerCapture(e.pointerId); folha.style.transition = "none";
+    });
+    folha.addEventListener("pointermove", function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); folha.style.transform = "translateY(" + dy + "px)"; });
+    function soltar() { if (y0 === null) return; y0 = null; folha.style.transition = ""; folha.style.transform = ""; if (dy > 90) fecharFolha(); }
+    folha.addEventListener("pointerup", soltar); folha.addEventListener("pointercancel", soltar);
+  })();
+
+  // ── ações sobre um carimbo (todas com desfazer quando mudam alguma coisa) ──
+  function redesenhar() {
+    atualizarEscopo();
+    if (ui.tela === 1) desenharMesa(); else if (ui.tela === 3) desenharFoco(); else { montarConstrutor(); atualizarConstrutor(); }
+  }
+  function pausar(c) {
+    var antes = c.pausado;
+    c.pausado = !antes;
+    redesenhar();
+    avisar(c.pausado ? c.curto + " pausado: o QR agora leva para " + RESERVA + "." : c.curto + " voltou a levar para " + enderecoDe(c) + ".", function () { c.pausado = antes; redesenhar(); });
+  }
+  function arquivar(c) {
+    var antes = c.arquivado, escolha = ui.escolha.slice(), volta = chaveDe(document.activeElement);
+    // o cartão sai da grade: o foco que estava nele passa ao cartão seguinte (ou ao anterior)
+    var noCartao = document.activeElement && document.activeElement.closest && document.activeElement.closest(".cb-item"), vizinho = null;
+    if (noCartao) { var ids = todos(".cb-item").map(function (x) { return x.getAttribute("data-id"); }), k = ids.indexOf(c.id); vizinho = ids[k + 1] || ids[k - 1] || null; }
+    c.arquivado = !antes;
+    if (c.arquivado) ui.escolha = ui.escolha.filter(function (x) { return x !== c.id; });
+    redesenhar();
+    if (noCartao && !$('.cb-item[data-id="' + c.id + '"]')) focar(vizinho ? $('.cb-item[data-id="' + vizinho + '"] .cb-item-abrir') : null);
+    avisar(c.arquivado ? c.curto + " arquivado: saiu da mesa e das contas." : c.curto + " voltou para a mesa.", function () { c.arquivado = antes; ui.escolha = escolha; redesenhar(); }, volta);
+  }
+  function comparar(c) {
+    var i = ui.escolha.indexOf(c.id);
+    if (i >= 0) ui.escolha.splice(i, 1); else { ui.escolha.push(c.id); if (ui.escolha.length > 2) ui.escolha.shift(); }
+    desenharMesa();
+    if (ui.escolha.length === 2) { var lado = $("#cb-lado"); if (lado && lado.getBoundingClientRect().top < $(".cb-miolo").getBoundingClientRect().top + 60) lado.scrollIntoView({block: "start", behavior: calmo ? "auto" : "smooth"}); }
+  }
+
+  // ── os três estados: 1 Mesa · 2 Novo carimbo · 3 Carimbo em foco ──
+  var primeira = true;
+  function aplicar(n) {
+    n = [1, 2, 3].indexOf(+n) >= 0 ? +n : 1;
+    if (ui.tela === n) return;
+    ui.tela = n;
+    fecharFolha(); fecharBalao(); abrirMenu(false);
+    todos(".cb-nav [data-ir]").forEach(function (b) { if (+b.getAttribute("data-ir") === n) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    // com um site escolhido, o construtor já abre num destino desse site (o app tem a página dele na loja de apps)
+    if (n === 2 && ui.site !== "todos" && destinoDe(novo.destino).site !== ui.site) { var dSite = DESTINOS.filter(function (d) { return d.site === ui.site; })[0]; if (dSite) novo.destino = dSite.id; }
+    redesenhar();
+    var tela = $('.cb-tela[data-tela="' + n + '"]');
+    if (!primeira && !calmo) { tela.removeAttribute("data-entra"); void tela.offsetWidth; tela.setAttribute("data-entra", ""); setTimeout(function () { tela.removeAttribute("data-entra"); }, 400); }
+    if (!primeira) $(".cb-miolo").scrollTop = 0;
+    primeira = false;
+  }
+  function irPara(n) { app.setAttribute("data-estado", String(n)); aplicar(n); }
+  app.addEventListener("maquete:estado", function (e) { aplicar(e.detail && e.detail.estado); });
+  new MutationObserver(function () { aplicar(parseInt(app.getAttribute("data-estado"), 10) || 1); }).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+
+  // ── eventos ──
+  app.addEventListener("click", function (e) {
+    if (!e.target.closest(".cb-escopo")) abrirMenu(false);
+    if (!e.target.closest("[data-acao=explica]") && !e.target.closest(".cb-balao")) fecharBalao();
+    var ir = e.target.closest("[data-ir]");
+    if (ir && app.contains(ir)) { irPara(+ir.getAttribute("data-ir")); return; }
+    var b = e.target.closest("[data-acao]");
+    if (!b || !app.contains(b)) return;
+    var acao = b.getAttribute("data-acao"), dono = b.closest("[data-id]"), id = b.getAttribute("data-id") || (dono && dono.getAttribute("data-id"));
+    var c = id ? porId(id) : (ui.tela === 3 && b.closest('.cb-tela[data-tela="3"]') ? focoAtual() : null);
+    if (acao === "foco" && c) { ui.focoId = c.id; ui.barra = null; if (ui.tela === 3) desenharFoco(); else irPara(3); }
+    else if (acao === "copiar" && c) avisar("Link copiado: " + linkDe(c));
+    else if (acao === "pausar" && c) pausar(c);
+    else if (acao === "arquivar" && c) arquivar(c);
+    else if (acao === "comparar" && c) comparar(c);
+    else if (acao === "limpar-comparar") { ui.escolha = []; desenharMesa(); }
+    else if (acao === "meio") { ui.meio = b.getAttribute("data-meio"); desenharMesa(); var nb = $('#cb-meios [data-meio="' + ui.meio + '"]'); if (nb) nb.focus({preventScroll: true}); }
+    else if (acao === "ver-arquivo") { ui.arquivo = !ui.arquivo; desenharMesa(); $("#cb-arquivo-btn").focus({preventScroll: true}); }
+    else if (acao === "limpar-filtros") { ui.meio = "todos"; ui.campanha = "todas"; ui.arquivo = false; ui.site = "todos"; atualizarEscopo(); desenharMesa(); }
+    else if (acao === "escopo") abrirMenu(!$("#cb-escopo-menu").hasAttribute("data-aberto"));
+    else if (acao === "site") { ui.site = b.getAttribute("data-site"); ui.escolha = []; abrirMenu(false); atualizarEscopo(); if (ui.tela !== 1) irPara(1); else desenharMesa(); $(".cb-escopo-btn").focus({preventScroll: true}); }
+    else if (acao === "fontes") abrirFolha();
+    else if (acao === "como") { abrirFolha(); var corpo = $(".cb-folha-corpo"), alvoComo = $("#cb-como"); corpo.scrollTop = alvoComo.getBoundingClientRect().top - corpo.getBoundingClientRect().top - 6; }
+    else if (acao === "fechar-folha") fecharFolha();
+    else if (acao === "explica") balao(b);
+    else if (acao === "desfazer") { var d = ui.desfazer, volta = ui.desfazerVolta; ui.desfazer = null; $("#cb-aviso").removeAttribute("data-visivel"); if (d) { d(); avisar("Desfeito."); focar(volta ? $(volta) : null); } }
+    else if (acao === "contagem") { var fc = focoAtual(); avisar("Maquete: abriria o Contagem na aba Campanha, filtrado por " + etiquetaDe(fc.campanha) + "."); }
+    else if (acao === "volta-painel") avisar("Maquete: aqui se volta para a entrada do painel.");
+    else if (acao === "exportar") avisar("Maquete: o CSV com " + ativos().length + " carimbos e as leituras por dia seria baixado aqui.");
+    else if (acao === "meio-novo") { novo.meio = b.getAttribute("data-meio"); todos("#cb-meio-novo button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); atualizarConstrutor(); }
+    else if (acao === "campanha-sug") { novo.campanha = b.textContent; $("#cb-camp-in").value = novo.campanha; todos("#cb-sugestoes button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); atualizarConstrutor(); }
+    else if (acao === "criar") criar();
+    else if (acao === "passo-prox") { if (ui.passo === 4) criar(); else irPasso(ui.passo + 1); }
+    else if (acao === "passo-ant") { if (ui.passo === 1) irPara(1); else irPasso(ui.passo - 1); }
+  });
+  $("#cb-campanha").addEventListener("change", function (e) { ui.campanha = e.target.value; desenharMesa(); });
+  $("#cb-ordem").addEventListener("change", function (e) { ui.ordem = e.target.value; desenharMesa(); });
+  $("#cb-foco-sel").addEventListener("change", function (e) { ui.focoId = e.target.value; ui.barra = null; desenharFoco(); });
+  $("#cb-destino").addEventListener("change", function (e) { novo.destino = e.target.value; atualizarConstrutor(); });
+  $("#cb-camp-in").addEventListener("input", function (e) {
+    novo.campanha = e.target.value;
+    todos("#cb-sugestoes button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.textContent === novo.campanha)); });
+    atualizarConstrutor();
+  });
+  $("#cb-lugar").addEventListener("input", function (e) {
+    novo.lugar = e.target.value;
+    if (!novo.slugMexido) { novo.slug = slugificar(novo.lugar, 24); $("#cb-slug").value = novo.slug; }
+    atualizarConstrutor();
+  });
+  $("#cb-slug").addEventListener("input", function (e) {
+    var limpo = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    if (limpo !== e.target.value) e.target.value = limpo;
+    novo.slug = limpo; novo.slugMexido = true;
+    atualizarConstrutor();
+  });
+  app.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      if (app.hasAttribute("data-folha")) { e.stopPropagation(); fecharFolha(); return; }
+      if ($("#cb-escopo-menu").hasAttribute("data-aberto")) { abrirMenu(false); $(".cb-escopo-btn").focus({preventScroll: true}); return; }
+      if (ui.balaoDe) { var bb = ui.balaoDe; fecharBalao(); bb.focus({preventScroll: true}); return; }
+    }
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && e.target.closest("#cb-escopo-menu")) {
+      e.preventDefault();
+      var itens = todos("#cb-escopo-menu button"), i = itens.indexOf(e.target);
+      itens[(i + (e.key === "ArrowDown" ? 1 : itens.length - 1)) % itens.length].focus();
+    }
+    if (e.key === "Enter" && e.target.id === "cb-slug" && ui.passo !== 4 && app.clientWidth > 700) { e.preventDefault(); criar(); }
+  });
+  // a folha prende o foco: o Tab é ouvido no documento (com o foco no corpo da página o evento não passa pelo #app),
+  // e a lista conta o corpo rolável da folha, que o navegador também põe na ordem do Tab
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab" || !app.hasAttribute("data-folha")) return;
+    var folha = $("#cb-folha"), alvos = todos('.cb-folha button:not([tabindex="-1"]), .cb-folha a[href], .cb-folha [tabindex="0"]').filter(function (n) { return n.offsetParent !== null; });
+    if (!alvos.length) return;
+    var i = alvos.indexOf(document.activeElement), dentro = folha.contains(document.activeElement);
+    if (!dentro || i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === alvos.length - 1)) {
+      e.preventDefault();
+      alvos[e.shiftKey ? alvos.length - 1 : 0].focus();
+    }
+  }, true);
+  $(".cb-miolo").addEventListener("scroll", function () { if (ui.balaoDe) fecharBalao(); }, {passive: true});
+  $(".cb-veu").addEventListener("wheel", function (e) { e.preventDefault(); }, {passive: false});
+  $(".cb-veu").addEventListener("touchmove", function (e) { e.preventDefault(); }, {passive: false});
+  function medirAltura() { app.style.setProperty("--cb-alto", app.clientHeight + "px"); }
+  medirAltura();
+  if (window.ResizeObserver) {
+    var largura = app.clientWidth;
+    new ResizeObserver(function () {
+      medirAltura();
+      if (Math.abs(app.clientWidth - largura) < 2) return;
+      largura = app.clientWidth; fecharBalao();
+      if (ui.tela === 3) desenharFoco();
+    }).observe(app);
+  }
+  setInterval(leituraNova, 15000);
+
+  // ── arranque ──
+  $("#cb-atualizado").textContent = hhmm(agoraMin());
+  montarConstrutor(); atualizarConstrutor(); atualizarEscopo();
+  aplicar(parseInt(app.getAttribute("data-estado"), 10) || 1);
+})();
+</script>
+<!-- stand:roteiro:inicio -->
+<script>
+// Stand · roteiro. Monta a moldura em volta do <main id="app">: barra com os três estados, tela ampla/celular,
+// ficha técnica e o código limpo do app. Contrato com o app (ver laboratorio/README.md):
+//   · o estado vive em #app[data-estado="1|2|3"]; o stand escreve ali e avisa com o evento "maquete:estado";
+//   · o app pode mudar de estado sozinho (escrevendo o atributo): o stand só observa e acende o botão certo.
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  if (!app) return;
+  var raiz = document.documentElement;
+  var noPortal = raiz.hasAttribute("data-portal");
+  var ficha = {};
+  try { ficha = JSON.parse((document.getElementById("maquete-ficha") || {}).textContent || "{}"); }
+  catch (e) { console.error("[stand] ficha ilegível: " + e.message); }
+  var estados = Array.isArray(ficha.estados) && ficha.estados.length ? ficha.estados : [{nome: "Estado 1"}, {nome: "Estado 2"}, {nome: "Estado 3"}];
+  // tela cheia só na moldura do portal: é ele quem tem a página do app sozinho (apps/<id>/) e quem abre a aba
+  var comTelaCheia = noPortal && window.parent !== window && !!ficha.id;
+
+  window.addEventListener("error", function (e) {
+    // o aviso benigno do ResizeObserver não é defeito do app: reprová-lo só ensinaria os apps a evitar uma API boa
+    if (/ResizeObserver loop/.test(e.message || "")) return;
+    console.error("[maquete] " + (e.message || "erro") + " @" + (e.lineno || "?"));
+  });
+
+  function el(tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  }
+  function svg(d, w) {
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", w || 16); s.setAttribute("height", w || 16);
+    s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.8");
+    s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.setAttribute("aria-hidden", "true");
+    d.split("|").forEach(function (p) { var path = document.createElementNS(ns, "path"); path.setAttribute("d", p); s.appendChild(path); });
+    return s;
+  }
+  var ICONE = {
+    voltar: "M15 18l-6-6 6-6",
+    ampla: "M3 5h18v12H3z|M8 21h8|M12 17v4",
+    celular: "M7 2h10v20H7z|M11 18h2",
+    ficha: "M6 3h9l4 4v14H6z|M14 3v5h5|M9 13h7|M9 17h5",
+    codigo: "M9 8l-5 4 5 4|M15 8l5 4-5 4",
+    recolher: "M6 15l6-6 6 6",
+    expandir: "M14 4h6v6|M10 20H4v-6|M20 4l-6 6|M4 20l6-6",
+    fechar: "M6 6l12 12|M18 6L6 18",
+    sol: "M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7|M12 2v2.5|M12 19.5V22|M2 12h2.5|M19.5 12H22|M4.9 4.9l1.8 1.8|M17.3 17.3l1.8 1.8|M4.9 19.1l1.8-1.8|M17.3 6.7l1.8-1.8",
+    lua: "M20 13.5A8 8 0 0 1 10.5 4a7 7 0 1 0 9.5 9.5z",
+    copiar: "M9 9h11v11H9z|M5 15H4V4h11v1",
+    baixar: "M12 4v11|M7 11l5 5 5-5|M5 20h14"
+  };
+
+  // navegação: no portal, quem troca a página é ele (postMessage); sozinho, um link relativo comum.
+  function navegar(arquivo) {
+    if (noPortal && window.parent !== window) { window.parent.postMessage({portal: "abrir", file: arquivo}, "*"); return; }
+    location.href = /\/apps\/[^/]+$/.test(location.pathname) ? "../" + arquivo : arquivo;
+  }
+  // tela cheia: o portal abre numa aba nova a página do app sozinho, a versão para iPhone. Daqui de dentro não dá:
+  // a moldura não tem allow-popups, então só se pede (como no "abrir") e quem abre a aba é ele.
+  function telaCheia() {
+    window.parent.postMessage({portal: "tela-cheia", file: "apps/" + ficha.id + ".html"}, "*");
+  }
+
+  // ── barra ────────────────────────────────────────────────────────────────
+  document.body.classList.add("stand-corpo");
+  var barra = el("header", "stand-barra");
+  barra.setAttribute("aria-label", "Stand da maquete");
+  var voltar = el("button", "stand-voltar");
+  voltar.type = "button"; voltar.title = "Voltar à galeria";
+  voltar.append(svg(ICONE.voltar), el("span", "stand-rotulo", "Galeria"));
+  voltar.addEventListener("click", function () { navegar("index.html"); });
+
+  var id = el("div", "stand-id");
+  var olho = ["Maquete", ficha.colecao === "casa" ? "Casa" : "Referência", ficha.tipo].filter(Boolean).join(" · ");
+  id.append(el("span", "stand-olho", olho), el("span", "stand-nome", ficha.nome || document.title));
+
+  var grupo = el("div", "stand-estados");
+  grupo.setAttribute("role", "group"); grupo.setAttribute("aria-label", "Estados da maquete");
+  var botoes = estados.slice(0, 3).map(function (e, i) {
+    var b = el("button", "stand-estado");
+    b.type = "button"; b.title = (e.descricao || e.nome || "") + " · tecla " + (i + 1);
+    b.append(el("b", null, String(i + 1)), el("span", null, e.nome || "Estado " + (i + 1)));
+    b.addEventListener("click", function () { irPara(i + 1); });
+    grupo.appendChild(b);
+    return b;
+  });
+
+  var acoes = el("div", "stand-acoes");
+  var seg = el("div", "stand-seg");
+  seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Tela");
+  var bAmpla = el("button"); bAmpla.type = "button"; bAmpla.title = "Tela ampla"; bAmpla.append(svg(ICONE.ampla));
+  var bCel = el("button"); bCel.type = "button"; bCel.title = "Tela de celular"; bCel.append(svg(ICONE.celular));
+  bAmpla.addEventListener("click", function () { tela("ampla"); });
+  bCel.addEventListener("click", function () { tela("celular"); });
+  seg.append(bAmpla, bCel);
+
+  function acao(rotulo, icone, fn, soIcone) {
+    var b = el("button", "stand-acao" + (soIcone ? " stand-icone" : ""));
+    b.type = "button"; b.title = rotulo; b.setAttribute("aria-label", rotulo);
+    b.append(svg(icone));
+    if (!soIcone) b.append(el("span", "stand-rotulo", rotulo));
+    b.addEventListener("click", fn);
+    return b;
+  }
+  var bTema = acao("Trocar tema", ICONE.sol, function () {
+    raiz.setAttribute("data-tema", raiz.getAttribute("data-tema") === "escuro" ? "claro" : "escuro");
+  }, true);
+  bTema.classList.add("stand-tema");
+  bTema.firstChild.classList.add("stand-sol");
+  var lua = svg(ICONE.lua); lua.classList.add("stand-lua"); bTema.appendChild(lua);
+  acoes.append(seg);
+  if (comTelaCheia) acoes.append(acao("Tela cheia", ICONE.expandir, telaCheia));
+  acoes.append(acao("Ficha", ICONE.ficha, abrirFicha), acao("Código", ICONE.codigo, abrirCodigo), bTema,
+    acao("Recolher o stand", ICONE.recolher, function () { document.body.classList.add("stand-recolhida"); pilula.focus(); }, true));
+  barra.append(voltar, id, grupo, acoes);
+
+  var pilula = el("button", "stand-pilula", "Stand");
+  pilula.type = "button"; pilula.title = "Mostrar o stand";
+  pilula.addEventListener("click", function () { document.body.classList.remove("stand-recolhida"); });
+
+  var palco = el("div", "stand-palco");
+  app.parentNode.insertBefore(palco, app);
+  palco.appendChild(app);
+  document.body.insertBefore(barra, document.body.firstChild);
+  document.body.appendChild(pilula);
+
+  // a altura real da barra (54 px numa linha, ~100 px quando quebra, 0 recolhida) vira --stand-barra: o palco desconta
+  // dela, e um app com cabeçalho grudado usa top: var(--stand-barra, 0px) — sozinho, sem o stand, o recuo some.
+  function medirBarra() {
+    var h = document.body.classList.contains("stand-recolhida") ? 0 : Math.round(barra.getBoundingClientRect().height);
+    raiz.style.setProperty("--stand-barra", h + "px");
+  }
+  if (window.ResizeObserver) new ResizeObserver(medirBarra).observe(barra);
+  new MutationObserver(medirBarra).observe(document.body, {attributes: true, attributeFilter: ["class"]});
+  medirBarra();
+
+  // ── estados ──────────────────────────────────────────────────────────────
+  function estadoAtual() { var n = parseInt(app.getAttribute("data-estado"), 10); return n >= 1 && n <= 3 ? n : 1; }
+  function acender() {
+    var n = estadoAtual();
+    botoes.forEach(function (b, i) { b.setAttribute("aria-pressed", String(i + 1 === n)); });
+  }
+  function irPara(n) {
+    n = Math.max(1, Math.min(3, n | 0));
+    app.setAttribute("data-estado", String(n));
+    app.dispatchEvent(new CustomEvent("maquete:estado", {bubbles: true, detail: {estado: n, origem: "stand"}}));
+    acender();
+    // tela nova começa do topo: na janela e dentro da moldura do celular
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+    app.scrollTop = 0;
+  }
+  new MutationObserver(acender).observe(app, {attributes: true, attributeFilter: ["data-estado"]});
+  if (!app.hasAttribute("data-estado")) app.setAttribute("data-estado", "1");
+  acender();
+
+  function tela(t) {
+    t = t === "celular" ? "celular" : "ampla";
+    palco.setAttribute("data-tela", t);
+    bAmpla.setAttribute("aria-pressed", String(t === "ampla"));
+    bCel.setAttribute("aria-pressed", String(t === "celular"));
+    app.dispatchEvent(new CustomEvent("maquete:tela", {bubbles: true, detail: {tela: t}}));
+  }
+  tela(ficha.tela);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+    var alvo = e.target;
+    if (alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName))) return;
+    // com o foco num controle do app (botão, slider, teclado numérico…), a tecla é do app, não do stand
+    if (alvo && alvo !== app && app.contains(alvo) && (/^(BUTTON|A)$/.test(alvo.tagName) || alvo.hasAttribute("role") || alvo.closest("[data-teclas]"))) return;
+    if (document.querySelector(".stand-gaveta[open]")) return;
+    if (e.key === "1" || e.key === "2" || e.key === "3") { irPara(+e.key); }
+  });
+  window.addEventListener("hashchange", function () {
+    var m = /(?:^#|&)tema=(claro|escuro)/.exec(location.hash);
+    if (m) raiz.setAttribute("data-tema", m[1]);
+  });
+
+  // ── gavetas ──────────────────────────────────────────────────────────────
+  function gaveta(titulo, olhoTxt) {
+    var d = el("dialog", "stand-gaveta");
+    var topo = el("div", "stand-g-topo");
+    var t = el("div");
+    t.append(el("span", "stand-olho", olhoTxt), el("h2", null, titulo));
+    var fechar = acao("Fechar", ICONE.fechar, function () { d.close(); }, true);
+    topo.append(t, fechar);
+    var corpo = el("div", "stand-g-corpo");
+    d.append(topo, corpo);
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+    d.addEventListener("close", function () { d.remove(); });
+    document.body.appendChild(d);
+    return {d: d, corpo: corpo};
+  }
+  function secao(corpo, titulo) { corpo.appendChild(el("h3", null, titulo)); }
+
+  function abrirFicha() {
+    var g = gaveta(ficha.nome || document.title, "Ficha técnica");
+    var c = g.corpo;
+    if (ficha.resumo) c.appendChild(el("p", "stand-resumo", ficha.resumo));
+    var chips = el("div", "stand-chips");
+    [ficha.tipo, ficha.colecao === "casa" ? "Conceito da casa" : "Referência de mercado",
+      ficha.origem ? "Origem: " + ficha.origem : null, ficha.proposta ? "Proposta: " + ficha.proposta : null]
+      .filter(Boolean).forEach(function (t) { chips.appendChild(el("span", "stand-chip", t)); });
+    c.appendChild(chips);
+    if (Array.isArray(ficha.referencias) && ficha.referencias.length) {
+      secao(c, "Na linha de");
+      var r = el("div", "stand-chips");
+      ficha.referencias.forEach(function (ref) {
+        var chip = el("span", "stand-chip", ref.nome);
+        chip.appendChild(el("small", null, [ref.modelo, ref.licenca].filter(Boolean).join(" · ")));
+        r.appendChild(chip);
+      });
+      c.appendChild(r);
+      c.appendChild(el("p", "stand-nota", "Maquete original, desenhada do zero na mesma categoria. Nenhum código, marca ou imagem desses produtos foi copiado."));
+    }
+    if (ficha.proposta || ficha.modelo_negocio) {
+      secao(c, "Modelo proposto" + (ficha.proposta ? " · " + ficha.proposta : ""));
+      if (ficha.modelo_negocio) c.appendChild(el("p", null, ficha.modelo_negocio));
+      c.appendChild(el("p", "stand-nota", "Hipótese para discutir, não decisão comercial."));
+    }
+    if (ficha.direcao) { secao(c, "Direção visual"); c.appendChild(el("p", null, ficha.direcao)); }
+    secao(c, "Os três estados");
+    var ul = el("ol", "stand-lista-estados");
+    estados.slice(0, 3).forEach(function (e, i) {
+      var li = el("li");
+      li.append(el("b", null, String(i + 1)), el("strong", null, e.nome || ""), el("span", null, e.descricao || ""));
+      ul.appendChild(li);
+    });
+    c.appendChild(ul);
+    if (Array.isArray(ficha.paleta) && ficha.paleta.length) {
+      secao(c, "Paleta");
+      var p = el("div", "stand-paleta");
+      ficha.paleta.forEach(function (cor) {
+        var box = el("div", "stand-cor");
+        var i = el("i"); i.style.background = cor.hex;
+        var s = el("span", null, cor.nome || ""); s.appendChild(document.createElement("br"));
+        s.appendChild(el("code", null, cor.hex));
+        box.append(i, s); p.appendChild(box);
+      });
+      c.appendChild(p);
+    }
+    if (ficha.tipografia) { secao(c, "Tipografia"); c.appendChild(el("p", null, ficha.tipografia)); }
+    if (Array.isArray(ficha.componentes) && ficha.componentes.length) {
+      secao(c, "Peças da tela");
+      var k = el("div", "stand-chips");
+      ficha.componentes.forEach(function (t) { k.appendChild(el("span", "stand-chip", t)); });
+      c.appendChild(k);
+    }
+    if (Array.isArray(ficha.replicar) && ficha.replicar.length) {
+      secao(c, "Para virar produto");
+      var ol = el("ol", "stand-passos");
+      ficha.replicar.forEach(function (t) { ol.appendChild(el("li", null, t)); });
+      c.appendChild(ol);
+    }
+    if (comTelaCheia) {
+      // para as sócias: o que o botão faz e como guardar o app no iPhone
+      secao(c, "Em tela cheia");
+      c.appendChild(el("p", null, "O botão Tela cheia abre o app sozinho numa aba nova, sem o stand, do jeito que ele rodaria num iPhone."));
+      c.appendChild(el("p", "stand-nota", "No iPhone, toque em Compartilhar e depois em “Adicionar à Tela de Início”. O app ganha um ícone e abre como aplicativo."));
+      var bTela = acao("Abrir em tela cheia", ICONE.expandir, telaCheia);
+      bTela.classList.add("stand-primario");
+      c.appendChild(bTela);
+    }
+    secao(c, "Atalhos");
+    c.appendChild(el("p", "stand-nota", "Teclas 1, 2 e 3 trocam o estado. O botão Código entrega o app sem o stand: um arquivo HTML só, que abre sozinho no navegador."));
+    g.d.showModal();
+  }
+
+  // o código limpo: o DOM capturado antes do app rodar, sem os blocos do stand, com o script do app de volta
+  function fonte() {
+    var bruto = window.__standFonte || "";
+    var scriptApp = document.getElementById("app-script");
+    // a captura acontece de dentro do próprio bloco "captura": o fim dele e tudo que vem depois ainda não existiam.
+    // \x3c no lugar de "<": este script vive inline, e a abertura de comentário HTML ou a tag de script escritas
+    // por extenso (mesmo num comentário JS) fariam o parser HTML fechar ou engolir o bloco.
+    var LT = "\x3c";
+    var s = bruto
+      .replace(/\x3c!-- stand:captura:inicio -->[\s\S]*?(?=\x3c\/body>)/, "")
+      .replace(/\x3c!-- stand:([a-z]+):inicio -->[\s\S]*?\x3c!-- stand:\1:fim -->/g, "")
+      .replace(/\x3cscript type="application\/json" id="maquete-ficha">[\s\S]*?\x3c\/script>/, "")
+      .replace(/\x3ctemplate id="maquete-miniatura">[\s\S]*?\x3c\/template>/, "")
+      .replace(/\x3chtml([^>]*)>/, function (_, a) { return LT + "html" + a.replace(/\s+data-(tema|portal)(="[^"]*")?/g, "") + ' data-tema="claro">'; })
+      .replace(/\x3c\/head>/, LT + "style>html,body{margin:0}" + LT + "/style>\n" + LT + "script>document.documentElement.dataset.tema = matchMedia(\"(prefers-color-scheme: dark)\").matches ? \"escuro\" : \"claro\";" + LT + "/script>\n" + LT + "/head>");
+    if (scriptApp) s = s.replace(/\x3c\/body>/, function () { return LT + "script>" + scriptApp.textContent + LT + "/script>\n" + LT + "/body>"; });
+    return s.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n");
+  }
+
+  function abrirCodigo() {
+    var g = gaveta("Código do app", "Sem o stand · HTML único");
+    var c = g.corpo;
+    var texto = fonte();
+    var barraC = el("div", "stand-codigo-barra");
+    var aviso = el("span", "stand-nota", Math.round(texto.length / 1024) + " KB · CSS e JS embutidos");
+    var area = el("textarea", "stand-codigo");
+    area.readOnly = true; area.spellcheck = false; area.value = texto;
+    area.setAttribute("aria-label", "Código HTML do app");
+    var copiar = acao("Copiar tudo", ICONE.copiar, function () {
+      var feito = function (ok) { aviso.textContent = ok ? "Copiado." : "Selecionado: use ⌘C para copiar."; };
+      area.focus(); area.select();
+      // na moldura do portal a Clipboard API é barrada pela política de permissões: vai direto ao execCommand
+      if (!noPortal && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(function () { feito(true); }, function () { var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} feito(ok); });
+      } else { var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} feito(ok); }
+    });
+    copiar.classList.add("stand-primario");
+    barraC.appendChild(copiar);
+    if (!noPortal) {
+      barraC.appendChild(acao("Baixar .html", ICONE.baixar, function () {
+        var a = el("a");
+        a.href = URL.createObjectURL(new Blob([texto], {type: "text/html"}));
+        a.download = (ficha.id || "maquete") + ".html";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      }));
+    }
+    barraC.appendChild(aviso);
+    c.append(barraC, area);
+    g.d.showModal();
+    area.scrollTop = 0;
+  }
+
+  // para as ferramentas (fotografar.mjs) e para quem inspeciona no console
+  window.Stand = {irPara: irPara, tela: tela, fonte: fonte, ficha: ficha};
+})();
+</script>
+<!-- stand:roteiro:fim -->
+</body>
+</html>
