@@ -601,11 +601,11 @@ Todo arredondamento é feito **uma vez**, meio para longe do zero, como o `round
 ### 6.1 Identidade mantida
 
 Fica tudo o que já define o portal:
-- títulos e cifras na mesma letra do texto (Avenir), em peso 600, e texto em peso 500 (reforma de letras de 04/12/2026; até então, serifa
+- títulos e cifras na mesma letra do texto (General Sans, a do site; Avenir de reserva), em peso 600, e texto em peso 500 (reforma de letras de 04/12/2026; até então, serifa
   Iowan em títulos e cifras, em peso 400). Onde este plano diz «serifa», leia a variável `--serif`, que hoje aponta para a letra do texto;
 - tema claro creme `#f4f3ee` com cartões brancos e sombra (o padrão), tema escuro verde-floresta `#0c1913` / `#14271d`, ouro como acento;
 - numeração da gaveta e raios de 18 / 14 / 10 / 999px;
-- só fontes do sistema (`font-src 'none'`) e **nenhuma biblioteca externa**, porque o CSP proíbe CDN.
+- a letra do site (General Sans) servida pelo próprio Portal (`font-src 'self'`; até 04/12/2026 era `'none'`, só fontes do sistema) e **nenhuma biblioteca externa**, porque o CSP proíbe CDN.
 
 O **ouro fica reservado ao destaque**: sua parte, resultado, cenário escolhido e linha de saldo.
 
