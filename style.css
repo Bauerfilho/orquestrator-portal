@@ -312,6 +312,12 @@ html[data-surface="grid"] body{background-image:linear-gradient(rgba(151,182,148
 .one-off-what{display:block;overflow-wrap:anywhere}
 .one-off-value{font-family:var(--serif);font-size:17px;white-space:nowrap}
 @media(max-width:620px){.write-grid{grid-template-columns:1fr}.write-notice{flex-direction:column;align-items:flex-start}.one-off-item{grid-template-columns:1fr auto}.one-off-date{grid-column:1/-1}}
+/* Painel administrativo (administracao.js): as portas para as ferramentas dos sites. O cartão é um .product-numero. */
+.adm-portas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.adm-porta{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:20px 20px 18px}
+.adm-porta-titulo{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2;color:var(--ink)}
+.adm-porta .product-numero-nota{margin:0 0 8px;font-size:14px;line-height:1.55;flex:1}
+.adm-porta .button{margin-top:auto;text-decoration:none}
 /* Letras cheias (dezembro de 2026): títulos e valores deixam a serifa fina e passam para a letra do texto, em peso 600; o texto sobe para 500. */
 body{font-weight:500}
 .optional,.header-identity .eyebrow span{font-weight:500}
